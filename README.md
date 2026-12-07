@@ -20,6 +20,7 @@ over exactly, what was approximated and what could not be carried over.
 - [Roadmap](#roadmap)
 - [For developers](#for-developers)
 - [Credits](#credits)
+- [License](#license)
 
 ## Quick start
 
@@ -33,8 +34,9 @@ The Tri save is the file `data00` in the game's Wii save folder.
 
 ### Run the converter
 
-**App.** Download it from the Releases page when a release is available: a `.exe` for Windows, an `.AppImage`
-for Linux. You can also run it from source with Python 3.10+ and Tk:
+**App.** Download it from the Releases page: a `.exe` for Windows, an `.AppImage` for Linux. The Windows
+executables are not signed yet (see the [code signing policy](CODE_SIGNING_POLICY.md)), so Windows SmartScreen may
+warn about them. You can also run it from source with Python 3.10+ and Tk:
 
 ```
 python -m tri2u3.gui
@@ -249,3 +251,16 @@ app/               packaging (PyInstaller); .github/workflows builds Windows and
 
 Monster Hunter is a trademark of Capcom. This is an unofficial fan project, not affiliated with or endorsed by Capcom.
 No game files are distributed: the tables in `tri2u3/data/` hold ids, offsets and names needed for the conversion.
+
+## License
+
+Copyright (C) 2026 SShikari-hue
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, version 3 of the License or (at your option) any later version.
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for details.
+
+The license covers the code and documentation of this project. Monster Hunter names and game data referenced in
+`tri2u3/data/` belong to Capcom.
+
+Code signing policy: [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
