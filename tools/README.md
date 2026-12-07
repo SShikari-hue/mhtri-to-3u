@@ -1,0 +1,36 @@
+# Developer tools
+
+The app (`tri2u3/`) needs nothing but the Tri save: everything it knows about the two games is in `tri2u3/data/`.
+These tools rebuild that data from the games and check the app against the game's own code.
+
+They need files extracted from your own copies of the games. None are included.
+
+| Variable | Default | What it points to |
+|---|---|---|
+| `MH3U_CODE` | `rom3u/code.bin` | the decrypted, decompressed `code.bin` of MH3 Ultimate (USA, sha1 `fa3c347c61a61ed85a163d24192e822d9e73948a`) |
+| `MH3U_ROMFS` | `rom3u/` | the extracted MH3U RomFS (decompressed arc files) plus `code.bin` |
+| `MHTRI_DATA` | none | the DATA partition of the Tri PAL disc: the folder holding `files/` and `sys/main.dol` |
+
+The tools that run game code also need `unicorn` (`pip install unicorn`).
+
+## Table generators
+
+| Tool | Writes | What it records |
+|---|---|---|
+| `gen_story_tables.py` | `data/story_tables.json` | the 3U story chain (village/port) for every target, and which key quests let the game advance by itself |
+| `gen_award_tables.py` | `data/award_tables.json` | which quests each quest-based award check needs |
+| `gen_card_tables.py` | `data/card_tables.json` | guild card monster rows, crown thresholds, title unlock rows |
+| `gen_armor_slots.py` | `data/armor_slots.json` | jewel slots of every 3U armour piece |
+| `gen_bowgun_tables.py` | `data/bowguns.json` | Tri bowgun part make costs and frame upgrade costs |
+| `build_maps.py` | `data/maps.json` | Tri → 3U item, equipment, skill, jewel, quest and monster maps |
+
+`build_maps.py` uses the quest title lists of both games in `tools/data/`, and `textfmt.py` reads the two games' text
+formats.
+
+## Checks
+
+- **`oracle/`**: the same conversion steps, done by running the game's own code in an ARM emulator (unicorn).
+- **`compare_engines.py <data00> [n]`**: converts the given Tri save and `n` random variants of it with both the app
+  and the oracle, and checks that the outputs are identical byte for byte.
+
+See [GAME_DATA.md](../GAME_DATA.md) for what each table means.

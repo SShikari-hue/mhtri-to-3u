@@ -1,0 +1,251 @@
+# MH Tri → MH3 Ultimate save converter
+
+This program converts a **Monster Hunter Tri** (Wii) hunter into a **brand-new Monster Hunter 3 Ultimate** (3DS)
+hunter file. The 3U game has no way to import a Tri save, and this program fills that gap.
+
+It reads your Tri save and nothing else: no game files are needed. It writes a separate 3U hunter file
+(`user1`, `user2` or `user3`) that you put into an empty save slot. It then writes a report of what was carried
+over exactly, what was approximated and what could not be carried over.
+
+> **Status**: working, tested in the real game on a European (PAL) Tri save converted for the North American 3U.
+> Other regions are untested (see [Limits](#limits)). Always back up your 3U saves first.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [What is carried over](#what-is-carried-over)
+- [Design choices](#design-choices)
+- [Limits](#limits)
+- [Roadmap](#roadmap)
+- [For developers](#for-developers)
+- [Credits](#credits)
+
+## Quick start
+
+### Get the Tri save
+
+The Tri save is the file `data00` in the game's Wii save folder.
+
+- **Dolphin**: `<Dolphin user folder>/Wii/title/00010000/<title>/data/nocopy/data00`. The title folder is `524d4850` for
+  the European game, `524d4845` for the American one and `524d484a` for the Japanese one.
+- **Real Wii**: you need a NAND dump made with homebrew. The SD-card export from the Wii menu is encrypted.
+
+### Run the converter
+
+**App.** Download it from the Releases page when a release is available: a `.exe` for Windows, an `.AppImage`
+for Linux. You can also run it from source with Python 3.10+ and Tk:
+
+```
+python -m tri2u3.gui
+```
+
+1. Pick **Automatic** or **Manual** conversion (see [Port story](#port-story-automatic-or-manual)).
+2. Choose the Tri `data00` file, the character, the hunter name, the 3U slot and an output folder.
+3. The app creates a new folder containing:
+   - the 3U hunter file;
+   - `report.txt`;
+   - `README.txt`, with the install steps for a 3DS (Checkpoint) or a 3DS emulator.
+
+**Command line:**
+
+```
+python -m tri2u3 data00 user2 --port auto --report report.json
+```
+
+| Option | Meaning |
+|---|---|
+| `--slot N` | Tri character slot, 1-3 |
+| `--port auto\|manual` | how the port story is converted |
+| `--name NAME` | hunter name in 3U (at most 10 characters) |
+| `--no-story` | do not advance the 3U story (not recommended) |
+| `--hr N` | force the Hunter Rank (not recommended, see below) |
+| `--force` | overwrite an existing output file |
+
+### Install the 3U file
+
+The slot you write into **must be empty** in 3U. The program never touches existing hunters; slot 1 (`user1`) is
+usually your main hunter.
+
+- **3DS with Checkpoint**:
+  1. Make a backup of MH3U.
+  2. Copy the file into that backup's folder.
+  3. Restore the backup.
+- **Azahar, Lime3DS, Citra**:
+  1. Close the game.
+  2. Right-click MH3U and choose *Open Save Data Location*.
+  3. Copy the file there.
+
+## How it works
+
+The converter **builds the 3U file from scratch** and never patches an existing one.
+
+1. **Start from a new 3U hunter.** It starts from the exact state the 3U new-game routine writes, recorded once from
+   the game's own code.
+2. **Copy what both games store the same way.** Name, looks, zenny, play time, resource points, hunting log, Cha-Cha
+   experience and the equipment register can be copied directly, because both games record them the same way.
+3. **Translate ids.** Tri and 3U number items, equipment, jewels, skills, monsters and quests differently. Every id
+   goes through a map built from the official English names of both games. Where 3U renamed something, a manual
+   override is used, added only after comparing the full game texts.
+4. **Replay progress with 3U's own rules.** Story progress, farm levels, argosy ships, Cha-Cha masks and skills, and
+   Poogie costumes are not copied as raw bits:
+   - They are reproduced the way 3U itself would unlock them.
+   - The 3U story chain, for example, advances one step at a time and only when its key quests are cleared. The
+     converter replays it with tables recorded from the game's own code.
+   - So the result is a state the game can actually reach, not an arbitrary one.
+5. **Verify instead of assuming.** The guild card is filled in by a reimplementation of the game's own card
+   routine. A Tri award is carried over only if 3U has the same award *and* 3U's own requirement check accepts the
+   converted hunter.
+6. **Report everything.** Each item in the report falls into one of four groups:
+   - *Done*;
+   - *Carried over approximately*;
+   - *Not carried over*;
+   - *Deep discrepancies*: things that differ in a way you should know about before playing.
+
+The 3U-side logic was rebuilt from 3U's `code.bin` and checked against an ARM emulator running the original game code
+(`tools/oracle/`). On hundreds of randomised conversions both produce byte-identical files. The app itself ships only
+the resulting tables, so it needs neither the game nor an emulator.
+
+All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.md)**.
+
+## What is carried over
+
+| Area | What happens |
+|---|---|
+| Character | Name, sex, face, hair and hair colour, voice and clothing colour are copied. The skin colour is approximated. |
+| Zenny, play time, resource points | Copied (zenny is capped at 9,999,999). |
+| Items | The pouches and the box all go into the 3U item box, merged in stacks of 99. |
+| Equipment | Weapons, armour and talismans are converted, and the worn set stays worn. |
+| Jewels | Socketed jewels go back into the same pieces, following 3U's slot rules; jewels that no longer fit go to the box. |
+| Bowguns | A frame, barrel and stock from the same series become that series' first 3U bowgun. The cost of the frame upgrades is refunded. Other parts are refunded (see below). |
+| Quests | Every Tri quest that exists in 3U is marked as cleared, including the Loc Lac online quests that 3U kept under a new name. |
+| Story | The village and port stories are advanced to where you were in Tri, using 3U's own rules. |
+| Hunter Rank | Comes from the port urgent quests, as in 3U (see below). |
+| Farm, argosy | The Chief's Son's farm requests and the argosy ships are unlocked as in Tri. |
+| Cha-Cha | Experience, masks and skills are carried over. Kayamba gets Cha-Cha's experience when he joins, as the game does. |
+| Poogie | Name, worn costume and unlocked costumes are carried over. |
+| Canteen | The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared, with its ingredient level. |
+| Logs | The hunting log (kills, captures, sizes), item log, equipment register and known combination recipes are carried over. |
+| Guild card | Filled in as the game does. Awards are carried over when 3U confirms them. |
+
+## Design choices
+
+### Never overwrite
+
+- The Tri save is only read.
+- The output is a new file. On the command line it refuses to replace an existing file unless you pass `--force`.
+- The app always creates a new folder.
+
+Write into an empty 3U slot only. Your other hunters and the 3U `system` file are never touched.
+
+### Port story: automatic or manual
+
+In 3U, Hunter Rank rises **only** by clearing the port urgent quests, one rank at a time. Tri's online HR has no
+direct equivalent, so the converter offers two modes:
+
+- **Automatic** (`--port auto`): your hunter arrives where you were in Tri.
+  - The port key quests you are missing are marked as cleared, with no rewards, and listed in the report.
+  - The Tanzia story and HR advance up to that point.
+- **Manual** (`--port manual`): every quest you cleared in Tri stays cleared, but the port story starts over.
+  - The story advances by itself through the key quests you already have and stops at the first missing one.
+  - The urgent quests must be replayed to raise HR.
+  - The urgents are held back on purpose. If an urgent quest were already cleared, 3U would open the next rank but
+    leave you at the lower HR.
+
+`--hr` can force a rank, but a rank above the urgent quests you have cleared can unlock quests out of order.
+
+### Only exact matches
+
+Something is carried over only when the two games really have the same thing:
+
+- **Quests**: a quest is mapped when 3U has the same title. A renamed quest is mapped only if its objective, client
+  and description are identical; partial matches are left out.
+- **Awards**: an award needs the same award in 3U plus 3U's own check.
+- **Canteen**: 3U's canteen levels come from "[Canteen]" quests and from talking to villagers. Only one of those
+  quests also exists in Tri, so only that level is raised.
+
+Everything else is listed in the report instead of guessed.
+
+### Bowguns become complete bowguns
+
+Tri assembles a bowgun from three parts and only the frame levels up. 3U has finished bowguns on an upgrade tree.
+
+- **Complete sets**: a frame, barrel and stock of the same series become the **first** 3U bowgun of that series, at
+  its base level. The worn parts are used first.
+- **Frame upgrades**: the zenny and materials Tri spent on them are refunded, so you can upgrade the bowgun again in
+  3U as you like.
+- **Other parts**: parts that are not part of such a set have no 3U equivalent. What they cost in Tri (making them,
+  plus any frame upgrades) is refunded.
+- **Never made**: parts that can't be made at the Tri smithy, such as some event rewards, were never paid for, so
+  nothing is refunded for them.
+- **Missing materials**: materials that don't exist in 3U are listed as lost.
+
+### Jewels
+
+Socketed jewels are put back in their original order, following 3U's socket rule. A jewel fits if the jewels already
+socketed plus the new one take no more slots than the piece has. Jewels that don't fit, and jewels 3U doesn't have,
+go to the item box or into the report.
+
+### Approximations
+
+- **Skin colour**: Tri uses a slider across four skin textures, while 3U stores a free colour. The slider is laid over
+  matching 3U preset colours.
+- **Hunting log**: sizes are copied as they are. 3U's crown thresholds can differ from Tri's.
+
+## Limits
+
+- **Regions**: developed and tested with a **European (PAL) Tri** save and the **North American 3U** (the only
+  English 3DS release). American and Japanese Tri saves have not been tested; they are expected to work only if their save layout is
+  the same. Other 3U
+  regions are not supported.
+- **One character per run**: run it again for another Tri character, with another empty 3U slot.
+- **Not carried over**, because 3U has no equivalent:
+  - Loc Lac online quests that don't exist in 3U, and arena quests;
+  - Tri's kitchen tier;
+  - Tri titles, which were tied to Tri's HR and hunt counts (3U unlocks its own title words from the converted
+    progress);
+  - weapon usage counts (Tri doesn't record them);
+  - ongoing argosy trades and fleet levels;
+  - items, equipment and jewels missing from 3U;
+  - awards that 3U grants elsewhere or whose 3U requirements aren't met.
+- **Not converted yet**: Tri make-up (see the roadmap).
+- **Story fill-in**: in automatic mode, some 3U-only key quests may be marked as cleared without rewards. You can
+  replay them at any time.
+
+## Roadmap
+
+- [ ] **Make-up → 3U facial features**: Tri make-up (type 0-9, colour 0-12) and 3U features use different images and
+  colour sets. This needs a visual comparison of the two games' face paints.
+- [ ] Test with American and Japanese Tri saves.
+- [ ] Canteen levels that 3U gives through talks, if a Tri equivalent turns up.
+- [ ] More renamed Loc Lac quests, if a full text comparison finds them.
+
+## For developers
+
+```
+tri2u3/            the converter (standard library only; Tk for the GUI)
+  convert.py       conversion steps and report
+  trisave.py       Tri save reader
+  u3save.py        3U hunter file writer
+  story.py         3U story chain, replayed from data/story_tables.json
+  card.py          3U guild card refresh
+  awards.py        3U award checks
+  gui.py           the app
+  data/            tables generated from the games (see GAME_DATA.md)
+tools/             developer tools: rebuild the tables and check the converter against the game's own code
+app/               packaging (PyInstaller); .github/workflows builds Windows and Linux releases
+```
+
+- **Rebuilding the tables**: see [tools/README.md](tools/README.md). This needs game files extracted from your own
+  copies of both games, which are not included.
+- **Offsets and tables**: every save offset, game table and code address used is documented in
+  [GAME_DATA.md](GAME_DATA.md).
+
+## Credits
+
+- [mhtri-decomp](https://github.com/InusualZ/mhtri-decomp) by InusualZ: the Tri save layout and game logic.
+- The MH3U decompilation by Cheeenxiii: names and structure of the 3U code.
+- The MH3U save editors by Annihyls and alecddss: the first map of the 3U hunter file.
+
+Monster Hunter is a trademark of Capcom. This is an unofficial fan project, not affiliated with or endorsed by Capcom.
+No game files are distributed: the tables in `tri2u3/data/` hold ids, offsets and names needed for the conversion.

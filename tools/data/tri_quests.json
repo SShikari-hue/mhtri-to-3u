@@ -1,0 +1,974 @@
+{
+"1000": {
+"file": "quest00",
+"idx": 0,
+"eng": "Harvest 'Shroom",
+"ita": "Raccolta funghi"
+},
+"1001": {
+"file": "quest00",
+"idx": 1,
+"eng": "Prescription Pick-up",
+"ita": "Un salto in farmacia"
+},
+"1002": {
+"file": "quest00",
+"idx": 2,
+"eng": "Goldenfish Opportunity",
+"ita": "Occasione d'oro"
+},
+"1003": {
+"file": "quest00",
+"idx": 3,
+"eng": "Farm Aid",
+"ita": "Dai una mano in fattoria"
+},
+"1004": {
+"file": "quest00",
+"idx": 4,
+"eng": "Guts: It's What's for Dinner",
+"ita": "Menu del giorno: frattaglie"
+},
+"1005": {
+"file": "quest00",
+"idx": 5,
+"eng": "Sunken Treasures",
+"ita": "Tesori degli abissi"
+},
+"1010": {
+"file": "quest00",
+"idx": 6,
+"eng": "Bug Hunt",
+"ita": "Caccia all'insetto"
+},
+"1011": {
+"file": "quest00",
+"idx": 7,
+"eng": "Secret of the Crystal Bones",
+"ita": "Misteri delle ossa cristallo"
+},
+"1012": {
+"file": "quest00",
+"idx": 8,
+"eng": "No Guts, No Glory",
+"ita": "Ci vuole fegato e budella"
+},
+"1013": {
+"file": "quest00",
+"idx": 9,
+"eng": "Big Game Hunting",
+"ita": "Caccia grossa"
+},
+"1014": {
+"file": "quest00",
+"idx": 10,
+"eng": "Who's the Boss?",
+"ita": "Chi Ã¨ che comanda?"
+},
+"1020": {
+"file": "quest00",
+"idx": 11,
+"eng": "Rhenoplos Rampage!",
+"ita": "Rhenoplos imbizzarriti!"
+},
+"1021": {
+"file": "quest00",
+"idx": 12,
+"eng": "Herbivore Egg Hunt!",
+"ita": "Caccia alle uova d'erbivoro!"
+},
+"1022": {
+"file": "quest00",
+"idx": 13,
+"eng": "Pest Control",
+"ita": "Disinfestazione"
+},
+"1023": {
+"file": "quest00",
+"idx": 14,
+"eng": "The Deadliest Catch",
+"ita": "La preda piÃ¹ pericolosa"
+},
+"1024": {
+"file": "quest00",
+"idx": 15,
+"eng": "Playing with Fire",
+"ita": "Giocare col fuoco"
+},
+"1025": {
+"file": "quest00",
+"idx": 16,
+"eng": "Trapping a Trickster",
+"ita": "Infide insidie"
+},
+"1026": {
+"file": "quest00",
+"idx": 17,
+"eng": "Save Our Boat",
+"ita": "SOS"
+},
+"1027": {
+"file": "quest00",
+"idx": 18,
+"eng": "Leading the Charge",
+"ita": "Alla carica!"
+},
+"1028": {
+"file": "quest00",
+"idx": 19,
+"eng": "A Royal Pain",
+"ita": "Il peso della corona"
+},
+"1030": {
+"file": "quest00",
+"idx": 20,
+"eng": "Lost in Blue",
+"ita": "Nel blu dipinto di blu"
+},
+"1031": {
+"file": "quest00",
+"idx": 21,
+"eng": "Leader of the Icepack",
+"ita": "Il capobranco dei ghiacci"
+},
+"1032": {
+"file": "quest00",
+"idx": 22,
+"eng": "Cold Stones",
+"ita": "Pietra fredda"
+},
+"1033": {
+"file": "quest00",
+"idx": 23,
+"eng": "Hunter Killer",
+"ita": "Il cacciatore e l'assassino"
+},
+"1034": {
+"file": "quest00",
+"idx": 24,
+"eng": "Harvest Tour: Sandy Plains",
+"ita": "Tour: Piane sabbiose"
+},
+"1035": {
+"file": "quest00",
+"idx": 25,
+"eng": "Harvest Tour: Flooded Forest",
+"ita": "Tour: Foresta inondata"
+},
+"1036": {
+"file": "quest00",
+"idx": 26,
+"eng": "Dragon Lady",
+"ita": "Lady drago"
+},
+"1037": {
+"file": "quest00",
+"idx": 27,
+"eng": "The Creeping Venom",
+"ita": "Veleno insidioso"
+},
+"1038": {
+"file": "quest00",
+"idx": 28,
+"eng": "A Royal Rumble",
+"ita": "Lotta selvaggia"
+},
+"1039": {
+"file": "quest00",
+"idx": 29,
+"eng": "Poached Wyvern Eggs",
+"ita": "Uova di wyvern in camicia"
+},
+"1040": {
+"file": "quest00",
+"idx": 30,
+"eng": "Best the Lava Beasts!",
+"ita": "Vinci le bestie vulcaniche"
+},
+"1041": {
+"file": "quest00",
+"idx": 31,
+"eng": "Heat Exhaustion",
+"ita": "Il caldo sfianca"
+},
+"1042": {
+"file": "quest00",
+"idx": 32,
+"eng": "The Lord of the Seas",
+"ita": "Il Signore dei mari"
+},
+"1043": {
+"file": "quest00",
+"idx": 33,
+"eng": "Harvest Tour: Tundra",
+"ita": "Tour: Tundra"
+},
+"1044": {
+"file": "quest00",
+"idx": 34,
+"eng": "The Wrath of Rathalos",
+"ita": "L'ira del Rathalos"
+},
+"1045": {
+"file": "quest00",
+"idx": 35,
+"eng": "A Bard's Tale",
+"ita": "Il racconto del bardo"
+},
+"1046": {
+"file": "quest00",
+"idx": 36,
+"eng": "The Horned Dragon",
+"ita": "Le corna del drago"
+},
+"1047": {
+"file": "quest00",
+"idx": 37,
+"eng": "The Omen",
+"ita": "Il presagio"
+},
+"1048": {
+"file": "quest00",
+"idx": 38,
+"eng": "Denizen of the Molten Deep",
+"ita": "Abitatori delle profonditÃ "
+},
+"1049": {
+"file": "quest00",
+"idx": 39,
+"eng": "The Volcano's Fury",
+"ita": "La furia del vulcano"
+},
+"1050": {
+"file": "quest00",
+"idx": 40,
+"eng": "Uragaan's Trail",
+"ita": "Sulle tracce dell'Uragaan"
+},
+"1060": {
+"file": "quest00",
+"idx": 41,
+"eng": "Mating Season",
+"ita": "Stagione degli amori"
+},
+"1061": {
+"file": "quest00",
+"idx": 42,
+"eng": "Four Horns",
+"ita": "Quattro corna"
+},
+"1062": {
+"file": "quest00",
+"idx": 43,
+"eng": "Dangerous Waters",
+"ita": "Acque pericolose"
+},
+"1063": {
+"file": "quest00",
+"idx": 44,
+"eng": "White Wind of the Tundra",
+"ita": "Il vento bianco della tundra"
+},
+"1064": {
+"file": "quest00",
+"idx": 45,
+"eng": "The Death of Sky and Sea",
+"ita": "Morte dal cielo e dal mare"
+},
+"1065": {
+"file": "quest00",
+"idx": 46,
+"eng": "A Burnt Offering",
+"ita": "Fuoco sacrificale"
+},
+"2000": {
+"file": "quest00",
+"idx": 47,
+"eng": "No Love for Ludroth",
+"ita": "Nessuno ama i Ludroth"
+},
+"2001": {
+"file": "quest00",
+"idx": 48,
+"eng": "Shakalaka Savior!",
+"ita": "Salvatore Shakalaka!"
+},
+"2002": {
+"file": "quest00",
+"idx": 49,
+"eng": "Accident Investigation",
+"ita": "Indagini sull'incidente"
+},
+"2003": {
+"file": "quest00",
+"idx": 50,
+"eng": "Trial of the Sea Dragon",
+"ita": "La prova del drago marino"
+},
+"2004": {
+"file": "quest00",
+"idx": 51,
+"eng": "Fell the Lagiacrus!",
+"ita": "Abbatti il Lagiacrus!"
+},
+"2005": {
+"file": "quest00",
+"idx": 52,
+"eng": "Save Moga Village!",
+"ita": "Salva il villaggio Moga!"
+},
+"2006": {
+"file": "quest00",
+"idx": 53,
+"eng": "The Decisive Battle",
+"ita": "Lo scontro decisivo"
+},
+"10000": {
+"file": "quest01",
+"idx": 0,
+"eng": "Harvest 'Shroom",
+"ita": "Raccolta funghi"
+},
+"10001": {
+"file": "quest01",
+"idx": 1,
+"eng": "Sunken Treasures",
+"ita": "Tesori degli abissi"
+},
+"10002": {
+"file": "quest01",
+"idx": 2,
+"eng": "The Perfect Panacea",
+"ita": "La panacea per tutti i mali"
+},
+"10003": {
+"file": "quest01",
+"idx": 3,
+"eng": "The Jaggi Menace",
+"ita": "La minaccia Jaggi"
+},
+"10004": {
+"file": "quest01",
+"idx": 4,
+"eng": "Help the \"Hunter\"",
+"ita": "Aiuta il \"cacciatore\""
+},
+"10005": {
+"file": "quest01",
+"idx": 5,
+"eng": "Playing with Fire",
+"ita": "Giocare col fuoco"
+},
+"10006": {
+"file": "quest01",
+"idx": 6,
+"eng": "The Fisherman's Tale",
+"ita": "Il racconto del pescatore"
+},
+"10007": {
+"file": "quest01",
+"idx": 7,
+"eng": "Secret of the Crystal Bones",
+"ita": "Misteri delle ossa cristallo"
+},
+"10008": {
+"file": "quest01",
+"idx": 8,
+"eng": "No Guts, No Glory",
+"ita": "Ci vuole fegato e budella"
+},
+"10009": {
+"file": "quest01",
+"idx": 9,
+"eng": "Jaggi Population Control",
+"ita": "Jaggi da sfoltire"
+},
+"10010": {
+"file": "quest01",
+"idx": 10,
+"eng": "Tracking the Trickster",
+"ita": "Infido inseguimento"
+},
+"10011": {
+"file": "quest01",
+"idx": 11,
+"eng": "Goldenfish Opportunity",
+"ita": "Occasione d'oro"
+},
+"10012": {
+"file": "quest01",
+"idx": 12,
+"eng": "No Love for Ludroth",
+"ita": "Nessuno ama i Ludroth"
+},
+"10013": {
+"file": "quest01",
+"idx": 13,
+"eng": "The Fisherman's Tale",
+"ita": "Il racconto del pescatore"
+},
+"10050": {
+"file": "quest01",
+"idx": 14,
+"eng": "Harvest Tour: Deserted Isle",
+"ita": "Tour: Isola deserta"
+},
+"10051": {
+"file": "quest01",
+"idx": 15,
+"eng": "Bug Hunt",
+"ita": "Caccia all'insetto"
+},
+"10052": {
+"file": "quest01",
+"idx": 16,
+"eng": "Wyvern Conservation",
+"ita": "Wyvern da proteggere"
+},
+"10053": {
+"file": "quest01",
+"idx": 17,
+"eng": "A Royal Pain",
+"ita": "Il peso della corona"
+},
+"10054": {
+"file": "quest01",
+"idx": 18,
+"eng": "Harvest Tour: Sandy Plains",
+"ita": "Tour: Piane sabbiose"
+},
+"10055": {
+"file": "quest01",
+"idx": 19,
+"eng": "Rhenoplos Rampage!",
+"ita": "Rhenoplos imbizzarriti!"
+},
+"10056": {
+"file": "quest01",
+"idx": 20,
+"eng": "Poached Herbivore Eggs",
+"ita": "Uova d'erbivoro in camicia"
+},
+"10057": {
+"file": "quest01",
+"idx": 21,
+"eng": "Specimen Collection",
+"ita": "Raccolta di esemplari"
+},
+"10058": {
+"file": "quest01",
+"idx": 22,
+"eng": "Flooded Forest Extermination",
+"ita": "Morte nella Foresta inondata"
+},
+"10059": {
+"file": "quest01",
+"idx": 23,
+"eng": "Scene of the Crime",
+"ita": "La scena del delitto"
+},
+"10060": {
+"file": "quest01",
+"idx": 24,
+"eng": "Lady and the Gobul",
+"ita": "La dama e il Gobul"
+},
+"10061": {
+"file": "quest01",
+"idx": 25,
+"eng": "The Merchant's Mission",
+"ita": "La missione del mercante"
+},
+"10062": {
+"file": "quest01",
+"idx": 26,
+"eng": "Blood From a Stone",
+"ita": "Sangue dalla pietra"
+},
+"10063": {
+"file": "quest01",
+"idx": 27,
+"eng": "Leader of the Icepack",
+"ita": "Il capobranco dei ghiacci"
+},
+"10064": {
+"file": "quest01",
+"idx": 28,
+"eng": "The Butler's Great Baggi",
+"ita": "Gran Baggi del maggiordomo"
+},
+"10100": {
+"file": "quest01",
+"idx": 29,
+"eng": "We Need a Hero",
+"ita": "Ci serve un eroe"
+},
+"10101": {
+"file": "quest01",
+"idx": 30,
+"eng": "Into the Danger Zone",
+"ita": "Nella zona del pericolo"
+},
+"10102": {
+"file": "quest01",
+"idx": 31,
+"eng": "Wanted Alive",
+"ita": "Lo voglio vivo"
+},
+"10103": {
+"file": "quest01",
+"idx": 32,
+"eng": "Harvest Tour: Flooded Forest",
+"ita": "Tour: Foresta inondata"
+},
+"10104": {
+"file": "quest01",
+"idx": 33,
+"eng": "Rotten Fish",
+"ita": "Pesce marcio"
+},
+"10105": {
+"file": "quest01",
+"idx": 34,
+"eng": "Harvest Tour: Tundra",
+"ita": "Tour: Tundra"
+},
+"10106": {
+"file": "quest01",
+"idx": 35,
+"eng": "The Creeping Venom",
+"ita": "Veleno insidioso"
+},
+"10107": {
+"file": "quest01",
+"idx": 36,
+"eng": "The Lost Expedition",
+"ita": "La spedizione sperduta"
+},
+"10108": {
+"file": "quest01",
+"idx": 37,
+"eng": "The Bard's Barioth",
+"ita": "Il Barioth del bardo"
+},
+"10109": {
+"file": "quest01",
+"idx": 38,
+"eng": "Roll the Uroktor",
+"ita": "Batti gli Uroktor"
+},
+"10110": {
+"file": "quest01",
+"idx": 39,
+"eng": "Powder Burns",
+"ita": "Polvere rovente"
+},
+"10111": {
+"file": "quest01",
+"idx": 40,
+"eng": "The Volcano's Fury",
+"ita": "La furia del vulcano"
+},
+"10112": {
+"file": "quest01",
+"idx": 41,
+"eng": "To Catch an Uragaan",
+"ita": "A caccia di Uragaan"
+},
+"10113": {
+"file": "quest01",
+"idx": 42,
+"eng": "[Advanced] Double Trouble",
+"ita": "[Avanzata] Guai per due"
+},
+"10114": {
+"file": "quest01",
+"idx": 43,
+"eng": "[Advanced] Fort Gigginox",
+"ita": "[Avanzata] Forte Gigginox"
+},
+"10115": {
+"file": "quest01",
+"idx": 44,
+"eng": "[Advanced] Rathalos Alert",
+"ita": "[Avanzata] Allarme Rathalos"
+},
+"10116": {
+"file": "quest01",
+"idx": 45,
+"eng": "[Advanced] Agnaktor Alert",
+"ita": "[Avanzata] Allarme Agnaktor"
+},
+"14000": {
+"file": "quest01",
+"idx": 46,
+"eng": "Leading the Charge",
+"ita": "Alla carica!"
+},
+"14001": {
+"file": "quest01",
+"idx": 47,
+"eng": "The Fisherman's Fiend",
+"ita": "Il nemico del pescatore"
+},
+"14002": {
+"file": "quest01",
+"idx": 48,
+"eng": "The Festival of Fear",
+"ita": "Il festival della paura"
+},
+"15000": {
+"file": "quest01",
+"idx": 49,
+"eng": "Harvest Tour: Deserted Isle",
+"ita": "Tour: Isola deserta"
+},
+"15001": {
+"file": "quest01",
+"idx": 50,
+"eng": "Jump a Jaggi",
+"ita": "Prendi un Jaggi al balzo"
+},
+"15002": {
+"file": "quest01",
+"idx": 51,
+"eng": "Playing with Fire",
+"ita": "Giocare col fuoco"
+},
+"15003": {
+"file": "quest01",
+"idx": 52,
+"eng": "Reel In a Rathian",
+"ita": "Porta a casa un Rathian"
+},
+"15004": {
+"file": "quest01",
+"idx": 53,
+"eng": "Harvest Tour: Sandy Plains",
+"ita": "Tour: Piane sabbiose"
+},
+"15005": {
+"file": "quest01",
+"idx": 54,
+"eng": "No Guts, No Glory",
+"ita": "Ci vuole fegato e budella"
+},
+"15006": {
+"file": "quest01",
+"idx": 55,
+"eng": "Jumping for Jaggi",
+"ita": "Balza sui Jaggi"
+},
+"15007": {
+"file": "quest01",
+"idx": 56,
+"eng": "The Mysterious Mimic",
+"ita": "Il misterioso imitatore"
+},
+"15008": {
+"file": "quest01",
+"idx": 57,
+"eng": "Ambush the Ambusher",
+"ita": "Agguato contro agguato"
+},
+"15009": {
+"file": "quest01",
+"idx": 58,
+"eng": "Avenging the Fallen Hunter",
+"ita": "Vendica il cacciatore caduto"
+},
+"15010": {
+"file": "quest01",
+"idx": 59,
+"eng": "Neopteron Pest Control",
+"ita": "Disinfestazione Neopteron"
+},
+"15011": {
+"file": "quest01",
+"idx": 60,
+"eng": "A Ludroth Lickin'",
+"ita": "Un Ludroth dopo l'altro"
+},
+"15012": {
+"file": "quest01",
+"idx": 61,
+"eng": "Fine Kettle of Fish",
+"ita": "Una bella zuppa di pesce"
+},
+"15013": {
+"file": "quest01",
+"idx": 62,
+"eng": "The Fisherman's Tale",
+"ita": "Il racconto del pescatore"
+},
+"15014": {
+"file": "quest01",
+"idx": 63,
+"eng": "Grab a Gobul",
+"ita": "Agguanta un Gobul"
+},
+"15015": {
+"file": "quest01",
+"idx": 64,
+"eng": "[Advanced] Fearsome Twosome",
+"ita": "[Avanzata] Terrore per due"
+},
+"15016": {
+"file": "quest01",
+"idx": 65,
+"eng": "[Advanced] Barroth Buster",
+"ita": "[Avanzata] Il cacciatore"
+},
+"15017": {
+"file": "quest01",
+"idx": 66,
+"eng": "[Advanced] Grab a Gobul",
+"ita": "[Avanzata] Agguanta un Gobul"
+},
+"15018": {
+"file": "quest01",
+"idx": 67,
+"eng": "[Advanced] The Jaggia Menace",
+"ita": "[Avanzata] Minaccia Jaggia"
+},
+"15050": {
+"file": "quest01",
+"idx": 68,
+"eng": "Rathalos Research",
+"ita": "Ricerca sui Rathalos"
+},
+"15051": {
+"file": "quest01",
+"idx": 69,
+"eng": "Into the Danger Zone",
+"ita": "Nella zona del pericolo"
+},
+"15052": {
+"file": "quest01",
+"idx": 70,
+"eng": "Harvest Tour: Flooded Forest",
+"ita": "Tour: Foresta inondata"
+},
+"15053": {
+"file": "quest01",
+"idx": 71,
+"eng": "Rotten Fish",
+"ita": "Pesce marcio"
+},
+"15054": {
+"file": "quest01",
+"idx": 72,
+"eng": "Harvest Tour: Tundra",
+"ita": "Tour: Tundra"
+},
+"15055": {
+"file": "quest01",
+"idx": 73,
+"eng": "Leader of the Icepack",
+"ita": "Il capobranco dei ghiacci"
+},
+"15056": {
+"file": "quest01",
+"idx": 74,
+"eng": "The Creeping Venom",
+"ita": "Veleno insidioso"
+},
+"15057": {
+"file": "quest01",
+"idx": 75,
+"eng": "Gigginox RX",
+"ita": "Richiesta Gigginox"
+},
+"15058": {
+"file": "quest01",
+"idx": 76,
+"eng": "The Lost Expedition",
+"ita": "La spedizione sperduta"
+},
+"15059": {
+"file": "quest01",
+"idx": 77,
+"eng": "Roll the Uroktor",
+"ita": "Sbaraglia gli Uroktor"
+},
+"15060": {
+"file": "quest01",
+"idx": 78,
+"eng": "Run Down a Rathalos",
+"ita": "Abbatti un Rathalos"
+},
+"15061": {
+"file": "quest01",
+"idx": 79,
+"eng": "The Thrill of the Hunt",
+"ita": "Il brivido della caccia"
+},
+"15062": {
+"file": "quest01",
+"idx": 80,
+"eng": "The Molten Monstrosity",
+"ita": "La mostruositÃ  vulcanica"
+},
+"15063": {
+"file": "quest01",
+"idx": 81,
+"eng": "Agnaktor Alert",
+"ita": "Allarme Agnaktor"
+},
+"15064": {
+"file": "quest01",
+"idx": 82,
+"eng": "[Advanced] Run Down Rathalos",
+"ita": "[Avan.] Abbatti un Rathalos"
+},
+"15065": {
+"file": "quest01",
+"idx": 83,
+"eng": "[Advanced] Lick a Lagiacrus",
+"ita": "[Avan.] Lotta col Lagiacrus"
+},
+"15066": {
+"file": "quest01",
+"idx": 84,
+"eng": "[Advanced] Bump Off Barioth",
+"ita": "[Avanzata] Batti un Barioth"
+},
+"15067": {
+"file": "quest01",
+"idx": 85,
+"eng": "[Advanced] Heroes Wanted",
+"ita": "[Avanzata] Si cercano eroi"
+},
+"15100": {
+"file": "quest01",
+"idx": 86,
+"eng": "Deep-six a Deviljho",
+"ita": "Sbarazzati di un Deviljho"
+},
+"15101": {
+"file": "quest01",
+"idx": 87,
+"eng": "Bedevil a Deviljho",
+"ita": "Distruggi un Deviljho"
+},
+"15102": {
+"file": "quest01",
+"idx": 88,
+"eng": "Into the Fire",
+"ita": "Nella brace"
+},
+"15103": {
+"file": "quest01",
+"idx": 89,
+"eng": "Double Trouble",
+"ita": "Guai per due"
+},
+"15105": {
+"file": "quest01",
+"idx": 90,
+"eng": "The Princess's Pride",
+"ita": "L'orgoglio della principessa"
+},
+"15106": {
+"file": "quest01",
+"idx": 91,
+"eng": "A Sea of Dragons",
+"ita": "Un mare di draghi"
+},
+"15107": {
+"file": "quest01",
+"idx": 92,
+"eng": "Tragedy on the Tundra",
+"ita": "Tragedia nella tundra"
+},
+"15108": {
+"file": "quest01",
+"idx": 93,
+"eng": "A Burnt Offering",
+"ita": "Fuoco sacrificale"
+},
+"16000": {
+"file": "quest01",
+"idx": 94,
+"eng": "The Festival of Fear",
+"ita": "Il festival della paura"
+},
+"16001": {
+"file": "quest01",
+"idx": 95,
+"eng": "Rumble in the Great Desert",
+"ita": "Lotta nel Grande deserto"
+},
+"19000": {
+"file": "quest01",
+"idx": 96,
+"eng": "Double Trouble",
+"ita": "Guai per due"
+},
+"19001": {
+"file": "quest01",
+"idx": 97,
+"eng": "The Brilliant Darkness",
+"ita": "Luce nell'oscuritÃ "
+},
+"9000": {
+"file": "quest03",
+"idx": 0,
+"eng": "Great Jaggi Team Takedown",
+"ita": "Gioco di squadra: Gran Jaggi"
+},
+"9001": {
+"file": "quest03",
+"idx": 1,
+"eng": "Qurupeco Team Takedown",
+"ita": "Gioco di squadra: Qurupeco"
+},
+"9002": {
+"file": "quest03",
+"idx": 2,
+"eng": "Barroth Team Takedown",
+"ita": "Gioco di squadra: Barroth"
+},
+"9003": {
+"file": "quest03",
+"idx": 3,
+"eng": "Royal Ludroth Team Takedown",
+"ita": "Gioco di squadra: Ludroth r."
+},
+"9004": {
+"file": "quest03",
+"idx": 4,
+"eng": "Rathian Team Takedown",
+"ita": "Gioco di squadra: Rathian"
+},
+"9005": {
+"file": "quest03",
+"idx": 5,
+"eng": "Lagiacrus Team Takedown",
+"ita": "Gioco di squadra: Lagiacrus"
+},
+"9006": {
+"file": "quest03",
+"idx": 6,
+"eng": "Uragaan Team Takedown",
+"ita": "Gioco di squadra: Uragaan"
+},
+"9007": {
+"file": "quest03",
+"idx": 7,
+"eng": "Wyvern Team Takedown",
+"ita": "Gioco di squadra: Wyvern"
+},
+"9008": {
+"file": "quest03",
+"idx": 8,
+"eng": "Water Arena Rumble",
+"ita": "Lotta nell'Arena acquatica"
+},
+"9009": {
+"file": "quest03",
+"idx": 9,
+"eng": "Arena Free-for-all",
+"ita": "Tutti contro tutti"
+}
+}

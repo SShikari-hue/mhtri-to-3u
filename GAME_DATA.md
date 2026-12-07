@@ -1,0 +1,285 @@
+# Game data reference
+
+The save layouts, game tables and code addresses the converter relies on, and where each one was found.
+The [README](README.md) explains what the program does with them.
+
+Conventions:
+
+- **Tri**: Monster Hunter Tri, Wii, European (PAL) disc. Addresses like `0x805D0C68` are PAL `main.dol` RAM addresses.
+  Save offsets are relative to the start of a character slot unless written "file".
+  Names in `snake_case` come from the [mhtri-decomp](https://github.com/InusualZ/mhtri-decomp) project.
+- **3U**: Monster Hunter 3 Ultimate, 3DS, North American release. Addresses like `0x99ac20` are `code.bin` virtual
+  addresses (sha1 `fa3c347c61a61ed85a163d24192e822d9e73948a`).
+  Names like `func_0099b78c` follow the 3U decompilation by Cheeenxiii.
+- **3U hunter file vs block**: the hunter file (`user1`..`user3`) starts with a 4-byte header and then holds the
+  in-memory user block, so *file offset = block offset + 4*. Both are given where the code uses both.
+
+## Contents
+
+1. [Tri save](#1-tri-save-data00)
+2. [3U hunter file](#2-3u-hunter-file-user1user3)
+3. [Items and equipment](#3-items-and-equipment)
+4. [Jewels and slots](#4-jewels-and-slots)
+5. [Bowguns](#5-bowguns)
+6. [Quests](#6-quests)
+7. [Story chain and Hunter Rank](#7-story-chain-and-hunter-rank)
+8. [Unlocks: farm, argosy, Cha-Cha, Poogie](#8-unlocks-farm-argosy-cha-cha-poogie)
+9. [Canteen](#9-canteen)
+10. [Logs and recipes](#10-logs-and-recipes)
+11. [Looks](#11-looks)
+12. [Guild card and awards](#12-guild-card-and-awards)
+13. [Files in `tri2u3/data/`](#13-files-in-tri2u3data)
+
+## 1. Tri save (`data00`)
+
+- Size 0x14000, big-endian.
+- Checksum: a be32 at file +4 equal to `sum(file[8:])`.
+- "Slot used" flags at file 0x1A..0x1C.
+- Character slot *i* starts at file `0x48 + 0x6000 * i`. The layout is `Q_UserData` (decomp `quest/quest_types.h`).
+- Text: `files/00/data00_eng.bin`.
+  - block 0, list 0: items (747);
+  - block 1, lists 0-5: great sword, sword & shield, hammer, long sword, switch axe, lance;
+  - block 2, lists 0-2: bowgun frames, barrels, stocks;
+  - block 3, lists 0-5: chest, arms, waist, legs, head, talisman.
+
+| Slot offset | Field |
+|---|---|
+| +3 | name |
+| 0x18 | zenny |
+| 0x20 | worn gear, `_EQUIP` records of 12 bytes |
+| 0xA0 / 0x100 | item pouches (blademaster / gunner) |
+| 0x180 | item box, 800 × (u16 item, u16 count) |
+| 0xE00 | equipment box, 800 × 12-byte `_EQUIP` |
+| 0x3960 | known combination recipes (64-byte bitset) |
+| 0x39A0, 0x39A1 | skin slider (`face_type`, `face_eye`) |
+| 0x39BC | innerwear colour, RGBA |
+| 0x39C0 / 0x3AC0 | kills / captures per monster |
+| 0x3BC0 | smallest / largest size per monster (u16, u16) |
+| 0x3DE0 / 0x3DE4 | HR points / HR |
+| 0x3DE6, 0x3DE7 | make-up type and colour |
+| 0x3F04 | resource points |
+| 0x40F8 / 0x40FA | guild card awards (12 bits each) |
+| 0x4104 | titles |
+| 0x4654 | farm levels: fields, mushrooms, honey, insects. The decomp calls it `ship_0x4654`. |
+| 0x47DA | progress flags: u16 BE, flag *n* = bit `n & 15` of halfword `n / 16` |
+| 0x483A, 0x483B | Poogie name (index in the name list), Poogie costume (0-7) |
+| 0x4AD8 | items already seen: u32[30] BE |
+| 0x4B50 | equipment register, u8[1500]: bit 0 = obtained once, bit 1 = seen at the smithy |
+| 0x512C | event flags (quest clears) |
+| 0x51A0 | Cha-Cha experience (u16) |
+
+- **`_EQUIP` (12 bytes)**: u8 kind, u8 `deco_count`, u16 id, 4 × u16.
+  - Kinds: 1-5 armour (chest, arms, waist, legs, head), 6 talisman, 7 great sword, 8 sword & shield, 9 hammer,
+    10 lance, 11 bowgun frame, 12 barrel, 13 stock, 14 long sword, 15 switch axe.
+  - On a bowgun frame, byte 1 is the upgrade level.
+  - On a talisman, `deco_count` is the slot count. The jewels come first, followed by the two skills. The two
+    skill-point values are packed in the low and high bytes of the last word, each stored as value + 10.
+- **Jewels**: Tri jewel *d* is item `615 + d`.
+- **Quest clears**: bit *i* of the event flags means event id `event_flag_id_table[i]` (PAL 0x80581940, 160 ids).
+  - 1000-1065: village quests;
+  - 2000-2006: village urgent quests;
+  - 9000s: arena;
+  - 10000-10116 and 15000-15108: Loc Lac online quests;
+  - 14000-14002 and 19000-19001: events.
+- **Per-equipment flag table base by kind**: PAL `main.dol` (`TRI_EQ_BASE` in `convert.py`).
+
+## 2. 3U hunter file (`user1`..`user3`)
+
+- Size 0x8A00 bytes, little-endian, no checksum.
+- File +0 is u32 0x2C; the user block follows from file +4.
+- New-game state: `init_0099b128(obj, sex)`. It was run in an emulator once and stored as
+  `tri2u3/data/newgame_block.bin`, so the converter starts from exactly what the game writes for a new hunter.
+
+| File offset | Field |
+|---|---|
+| 4, 5, 6 | sex, face, hair |
+| 7 | name |
+| 0x20 | hair colour, RGBA (u32 value 0xRRGGBBAA) |
+| 0x24 | zenny |
+| 0x28 | play time (seconds) |
+| 0x2C | worn weapon (16-byte record) |
+| 0x3C..0x8C | worn armour and talisman |
+| 0x9C | box index of each worn piece (7 × u16) |
+| 0xAB | voice |
+| 0xAC / 0x10C | item pouch (24) / second pouch (32), (u16 item, u16 count) |
+| 0x18C | item box, 1000 × (u16, u16) |
+| 0x112C | equipment box, 1000 × 16 bytes |
+| 0x570C | known combination recipes (block 0x5708) |
+| 0x5770 / 0x581C / 0x58C8 | kills / captures / (min, max) size per monster (86 monsters, `Monster_eng` order) |
+| 0x5A24 | HR (u16) |
+| 0x5B2C | resource points |
+| 0x5E28..0x5E2B | farm area levels (block 0x5E24) |
+| 0x5E4A | story flag bitfield (block 0x5E46, 0xE8 bytes) |
+| 0x60B8 | items already seen: bit per item, ids < 0x5FD (block 0x60B4) |
+| 0x6180 | equipment register: one byte per piece (block 0x617C) |
+| 0x6E78 | quest-clear bitset (block 0x6E74) |
+| 0x6F44 / 0x708C | Cha-Cha / Kayamba record, stride 0x148 |
+| 0x747C | unlocked guild card title words |
+| 0x7A04..0x8804 | own guild card |
+
+- **Equipment record (16 bytes)**: u8 kind, u8 slots/upgrade, u16 id, 4 bytes of talisman skills
+  (u8 skill, s8 points, × 2), then 3 × u16 jewel ids at +8.
+- **Item ids** are indices in `GUI/font/Item00_eng`.
+
+## 3. Items and equipment
+
+- **Matching**: items, equipment, skills, jewels and monsters are matched by their official English names in both
+  games, with a few manual overrides (`tools/build_maps.py`).
+- **Equipment register**: the Tri per-piece byte (bit 0 obtained once, bit 1 seen at the smithy) has the same
+  meaning in 3U. Setter `func_0099b78c(kind, id, bit)`; byte index = `base[kind] + id`, with `base` the u16 table
+  at 0xc43a00.
+
+## 4. Jewels and slots
+
+- **Jewel table**: 3U `code.bin` file 0xa920F4 (address 0xb920f4), 12-byte rows:
+  - u8 size, u8 ?, u16 item, u16 price, u16 ?, then u8 skill1, s8 points1, u8 skill2, s8 points2;
+  - jewel id = row index (row 0 is empty).
+- **Armour data**: it lives in `code.bin`. `createInstance` 0x895a08 (global 0xc40738) points +0x84 at 0xbc0038:
+  one pointer per armour kind 1-6 to 24-byte rows. Row counts per kind are at 0xb02854 (accessor 0x893008).
+- **Slot count**:
+  - armour: byte +0xD of the armour row;
+  - talisman: byte 1 of its record (`func_00894d64`).
+- **Socket rule** (smithy 0x894378 / 0x8958ec): a jewel fits if the sizes already socketed plus its own size are at
+  most the slot count. Size 0 or more than 3 counts as 1. A jewel that fits goes into the first empty entry.
+- Generated by `tools/gen_armor_slots.py` into `data/armor_slots.json`.
+
+## 5. Bowguns
+
+- **Parts**: Tri builds a bowgun from a frame (kind 11), a barrel (12) and a stock (13).
+  - Only frames are upgraded: their level is byte 1 of `_EQUIP`.
+  - Barrels and stocks have no upgrade tree (no `kakou_tbl` for kinds 11-13).
+- **Part records** (RSO exports of `files/01/com_data.rso`): `frame_data`, `stock_data` and `barrel_data`, in that
+  order, with 20/20/21 rows of 0x24 bytes. Each row has the growth row at +3 and the price (s32) at +0xC.
+- **Make recipes** (`files/01/lobby_data.rso`): `buki_sei_tbl04/05/06` for frames, barrels and stocks.
+  - Rows are 0x24 bytes: u8 kind, pad, u16 item, 6 × (u16 item, u16 count), 6 condition bytes.
+  - `lb_seisan_materials_get(kind, id, level)` keeps the first 4 materials whose condition nibble applies at that
+    level. The rule is copied in `tools/gen_bowgun_tables.py`.
+- **Upgrade cost to level L**: `int(f32 price × factor[L])` zenny, with factors `[0.5, 0.2, 0.3, 0.8, 1.5, 2.0, 3.0]`,
+  plus `lb_seisan_materials_get(11, id, L)`. The table `gun_level_bonus_tbl` is in the decomp and is identical in the
+  PAL `main.dol`.
+- **3U equivalents** (the first bowgun of each series):
+  - light bowguns, kind 13: Royal Launcher 22, Thundacrus 60, Rathling Gun 65;
+  - heavy bowguns, kind 11: Tropeco Gun 27, Diablazooka 48, Jhen Cannon 65, Vulcannon 68, Chaos Wing 77,
+    Aquamatic "Needler" 85;
+  - the table is `BOWGUN_SERIES` in `convert.py`.
+- Generated by `tools/gen_bowgun_tables.py` into `data/bowguns.json`.
+
+## 6. Quests
+
+- **Tri text**: quest titles, objectives, clients and descriptions are in `quest01_eng.bin`.
+- **3U quest files**: `quest/us/q_NNNNN` in the arc files.
+  - QTDS format: u32 version 5, then five (u32 length, string) titles in eng/fre/ger/ita/spa.
+  - Ids: 1101-1913 village (the second digit is the star level), 2201-2906 village urgent, 11xxx port,
+    12xxx port urgent.
+- **Quest-clear bit**:
+  - bit *i* of block 0x6E74 means quest `table[i]`, where `table` is the u16 table at 0xc43370 (504 entries, ending
+    with 0xFFFF);
+  - setter `func_0099bb0c` / `setFlagBit_0099b73c`, checker `isFlagSet_0099b62c`.
+- **Matching**: by title, then by manual overrides for quests renamed in 3U. An override is added only when the
+  objective, client and description are identical. See `QUEST_OVERRIDE` in `tools/build_maps.py`.
+
+## 7. Story chain and Hunter Rank
+
+- **Story flags**: bitfield at block 0x5E46. `isFlag` is 0x99889c and `setFlagBit` is 0x998e54.
+- **Unlock helper**: 0x5f2cb0(self, flag) sets a flag together with its side effects: farm levels, argosy ships,
+  village mode.
+- **Phases**:
+  - village phase = the highest *k* (0..0x30) whose flags, listed in the pointer table 0xbffdb8, are all set;
+  - port phases are 0x31..0x47 (table 0xbffe7c, flags 0x60..0x75).
+- **Chains**: the village chain is `updateKey` 0x60c4c4 (case = phase − 5) and the port chain is 0x606f3c
+  (case = phase). Each call advances one step, when the step's key quests are cleared or its event flag is set.
+- **Recorded data**: `tools/gen_story_tables.py` runs both chains in an ARM emulator for every target and records the
+  result in `data/story_tables.json`:
+  - the flags and bytes each target leaves set;
+  - which subsets of each case's key quests let the game advance by itself.
+- **Port key quests by case**: `tri2u3/keys.py`.
+- **Intro steps**: village phases 1-6 use flags `[0x13, 0xad, 0x15, 0x16, 0x17, 0x18]`. Flag 0x17 also opens farm
+  areas 0 and 1.
+- **Kayamba**: he joins with flag 0x28. The game then merges Cha-Cha's record (+0xC..+0x3F) into Kayamba's.
+- **HR**: it rises only by clearing the port urgent quests 12201, 12202, 12401, 12501 and 12502, in that order. If an
+  urgent quest is already cleared, 0x606f3c opens the next phase but HR stays where it is.
+
+## 8. Unlocks: farm, argosy, Cha-Cha, Poogie
+
+All of these are Tri progress flags that match 3U story flags. Each is set through the unlock helper 0x5f2cb0.
+
+| Tri progress flags | 3U flags | Meaning |
+|---|---|---|
+| 0x4D-0x56 | 0x7F-0x88 | farm requests from the Chief's Son: fields 0x81/0x82, mushrooms 0x7F/0x80, honey 0x86-0x88, insects 0x83-0x85 |
+| 0x5D, 0x5E | 0x8F, 0x90 | argosy ships 2 and 3 |
+| 0x57-0x5C | 0x89-0x8E | Cha-Cha masks (Tri `lb_entry_unlock_flags`, 3U table 0xb049e0) |
+| 0x115-0x12B | 0x20F-0x225 | Cha-Cha skills (3U triples at 0xb04926) |
+| 0x46-0x4A | 0x78-0x7C | Poogie costumes 3-7 (3U menu 0x5E3614, table 0xC06CA0) |
+
+- **Farm levels**: the 3U levels sit at block 0x5E24..0x5E27 (0-3 each). Award 32 needs every area at 3 or more.
+- **Cha-Cha**: experience is the u32 at record +0xC. The level curve is the same in both games for levels 1-30
+  (Tri 0x805D0C68, 3U 0xb00698).
+- **Poogie**:
+  - in both games the 8 costumes come in the same order; Tri flag 0x46 matches 3U flag 0x78, up to 0x4A → 0x7C;
+  - worn costume at 3U block 0x5EC3, name at block 0x5EC2;
+  - the 3U name list has three empty entries at 50-52, so a Tri name index of 50 or more moves up by 3.
+
+## 9. Canteen
+
+- **3U ingredient levels**: each category's level is the number of its three story flags that are set
+  (function 0x606698). The flags are set by 0x6013DC.
+  - meat 0x2E4-0x2E6, fish 0x2E7-0x2E9, grain 0x2EA-0x2EC, vegetables 0x2ED-0x2EF, dairy 0x2F0-0x2F2;
+  - drinks 0x2F4-0x2F6, which need 0x2F3.
+  - The flags come from "[Canteen]" quests and from talking to villagers.
+- **The one Tri match**: "[Canteen] The Fisher King" (11107) is the same quest as Tri "Goldenfish Opportunity"
+  (1002, 10011) and "Fine Kettle of Fish" (15012), with the same client and text. It sets fish flag 0x2E8.
+- **Tri kitchen tier**: progress flags 0x23/0x28, set after the village urgent quests 2002/2004. There is no 3U
+  counterpart.
+
+## 10. Logs and recipes
+
+- **Combination list**:
+  - Tri recipes: PAL `main.dol` 0x6004d0 − 8 × 0x31 (131 × 8 bytes);
+  - 3U recipes: `code.bin` file 0xa91ada − 8 × 0x6f (176 × 8 bytes, known bit at +6);
+  - matched on both ingredients and the result through the item map into `data/combos.json` (117 of 131).
+- **Item log**: the 3U bitset at block 0x60B4 is checked by 0x99b5c0.
+
+## 11. Looks
+
+- **3U player model setup** (0x99B8B4) reads:
+
+  | Block offset | Field |
+  |---|---|
+  | 0x1C | hair colour |
+  | 0xA6 | clothing type |
+  | 0xA7 | voice |
+  | 0x5766 | facial features |
+  | 0x5768 | skin colour, RGBA |
+  | 0x73E0 | clothing colour, RGBA |
+  | 0x73E8 / 0x73EC | feature colours 1 and 2 (alpha 0 = off) |
+
+- **Tri skin**: `tone = face_type + face_eye / 100` (0..3) blends the four textures `08/skin/?_skin.tpl`, from the
+  darkest to the lightest.
+- **3U skin**: a free colour. The converter lays the slider over four preset 3U skin colours (`SKIN_RAMP`).
+
+## 12. Guild card and awards
+
+- **Own card**: file 0x7A04..0x8804.
+  - The card refresh `func_0099ac20` copies name, HR, gear, looks and play time, and unlocks title words.
+    `tri2u3/card.py` reimplements it, with tables in `data/card_tables.json`.
+  - Earned awards: 2 × u32 at card +0x7AC.
+  - "Already announced" bits: block 0x7574.
+  - Log entries: stride 0xA0 from card +0x168.
+- **Award checks**: `func_00898d7c(this, i)`, 44 awards. Awards 2, 12, 24-28, 32-38 and 40 are granted by other
+  game code, so the converter never carries them.
+  - `tools/gen_award_tables.py` records the quests each check needs into `data/award_tables.json`.
+  - `data/awards.json` maps Tri awards to 3U awards.
+
+## 13. Files in `tri2u3/data/`
+
+| File | Content | Built by |
+|---|---|---|
+| `maps.json` | Tri → 3U ids: items, equipment, skills, jewels, quests, monsters, plus names | `tools/build_maps.py` |
+| `story_tables.json` | story chain results and advance rules | `tools/gen_story_tables.py` |
+| `card_tables.json` | guild card monster rows, crown thresholds, title rows | `tools/gen_card_tables.py` |
+| `award_tables.json` | quests needed by each award check | `tools/gen_award_tables.py` |
+| `awards.json` | Tri award names and their 3U equivalents | by hand, from both games' texts |
+| `armor_slots.json` | jewel slots of every 3U armour piece | `tools/gen_armor_slots.py` |
+| `bowguns.json` | Tri bowgun part make costs and frame upgrade costs | `tools/gen_bowgun_tables.py` |
+| `combos.json` | Tri recipe bit → 3U recipe bit | one-off matching of both recipe tables (section 10) |
+| `newgame_block.bin` | 3U new-game user block | the game's new-game routine, run in an emulator |

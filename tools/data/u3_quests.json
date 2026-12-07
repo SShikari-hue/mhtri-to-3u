@@ -1,0 +1,2557 @@
+{
+"1": {
+"eng": "Tutorial 1",
+"fre": "Didacticiel 1",
+"ger": "Tutorial 1",
+"ita": "Tutorial 1",
+"spa": "Tutorial 1"
+},
+"2": {
+"eng": "Tutorial 2",
+"fre": "Didacticiel 2",
+"ger": "Tutorial 2",
+"ita": "Tutorial 2",
+"spa": "Tutorial 2"
+},
+"4": {
+"eng": "Tutorial 4",
+"fre": "Didacticiel 4",
+"ger": "Tutorial 4",
+"ita": "Tutorial 4",
+"spa": "Tutorial 4"
+},
+"101": {
+"eng": "Tutorial 1",
+"fre": "Didacticiel 1",
+"ger": "Tutorial 1",
+"ita": "Tutorial 1",
+"spa": "Tutorial 1"
+},
+"102": {
+"eng": "Tutorial 2",
+"fre": "Didacticiel 2",
+"ger": "Tutorial 2",
+"ita": "Tutorial 2",
+"spa": "Tutorial 2"
+},
+"103": {
+"eng": "Tutorial 3",
+"fre": "Didacticiel 3",
+"ger": "Tutorial 3",
+"ita": "Tutorial 3",
+"spa": "Tutorial 3"
+},
+"104": {
+"eng": "Tutorial 4",
+"fre": "Didacticiel 4",
+"ger": "Tutorial 4",
+"ita": "Tutorial 4",
+"spa": "Tutorial 4"
+},
+"110": {
+"eng": "Moga Quest 1",
+"fre": "Quête Moga 1",
+"ger": "Moga-Quest 1",
+"ita": "Missione Moga 1",
+"spa": "Misión Moga 1"
+},
+"111": {
+"eng": "Moga Quest 2",
+"fre": "Quête Moga 2",
+"ger": "Moga-Quest 2",
+"ita": "Missione Moga 2",
+"spa": "Misión Moga 2"
+},
+"112": {
+"eng": "Moga Quest 3",
+"fre": "Quête Moga 3",
+"ger": "Moga-Quest 3",
+"ita": "Missione Moga 3",
+"spa": "Misión Moga 3"
+},
+"113": {
+"eng": "Moga Quest 4",
+"fre": "Quête Moga 4",
+"ger": "Moga-Quest 4",
+"ita": "Missione Moga 4",
+"spa": "Misión Moga 4"
+},
+"114": {
+"eng": "Moga Quest 5",
+"fre": "Quête Moga 5",
+"ger": "Moga-Quest 5",
+"ita": "Missione Moga 5",
+"spa": "Misión Moga 5"
+},
+"115": {
+"eng": "Moga Quest 6",
+"fre": "Quête Moga 6",
+"ger": "Moga-Quest 6",
+"ita": "Missione Moga 6",
+"spa": "Misión Moga 6"
+},
+"116": {
+"eng": "Moga Quest 7",
+"fre": "Quête Moga 7",
+"ger": "Moga-Quest 7",
+"ita": "Missione Moga 7",
+"spa": "Misión Moga 7"
+},
+"117": {
+"eng": "Moga Quest 8",
+"fre": "Quête Moga 8",
+"ger": "Moga-Quest 8",
+"ita": "Missione Moga 8",
+"spa": "Misión Moga 8"
+},
+"310": {
+"eng": "Moga (Night) Quest 1",
+"fre": "Quête Moga (nuit) 1",
+"ger": "Moga-Quest (Nacht) 1",
+"ita": "Missione Moga (notte) 1",
+"spa": "Misión Moga (noche) 1"
+},
+"311": {
+"eng": "Moga (Night) Quest 2",
+"fre": "Quête Moga (nuit) 2",
+"ger": "Moga-Quest (Nacht) 2",
+"ita": "Missione Moga (notte) 2",
+"spa": "Misión Moga (noche) 2"
+},
+"312": {
+"eng": "Moga (Night) Quest 3",
+"fre": "Quête Moga (nuit) 3",
+"ger": "Moga-Quest (Nacht) 3",
+"ita": "Missione Moga (notte) 3",
+"spa": "Misión Moga (noche) 3"
+},
+"313": {
+"eng": "Moga (Night) Quest 4",
+"fre": "Quête Moga (nuit) 4",
+"ger": "Moga-Quest (Nacht) 4",
+"ita": "Missione Moga (notte) 4",
+"spa": "Misión Moga (noche) 4"
+},
+"314": {
+"eng": "Moga (Night) Quest 5",
+"fre": "Quête Moga (nuit) 5",
+"ger": "Moga-Quest (Nacht) 5",
+"ita": "Missione Moga (notte) 5",
+"spa": "Misión Moga (noche) 5"
+},
+"315": {
+"eng": "Moga (Night) Quest 6",
+"fre": "Quête Moga (nuit) 6",
+"ger": "Moga-Quest (Nacht) 6",
+"ita": "Missione Moga (notte) 6",
+"spa": "Misión Moga (noche) 6"
+},
+"316": {
+"eng": "Moga (Night) Quest 7",
+"fre": "Quête Moga (nuit) 7",
+"ger": "Moga-Quest (Nacht) 7",
+"ita": "Missione Moga (notte) 7",
+"spa": "Misión Moga (noche) 7"
+},
+"317": {
+"eng": "Moga (Night) Quest 8",
+"fre": "Quête Moga (nuit) 8",
+"ger": "Moga-Quest (Nacht) 8",
+"ita": "Missione Moga (notte) 8",
+"spa": "Misión Moga (noche) 8"
+},
+"1101": {
+"eng": "Harvest 'Shroom",
+"fre": "Champi récolte",
+"ger": "Pilzernte",
+"ita": "Raccolta funghi",
+"spa": "Recogida de setas"
+},
+"1102": {
+"eng": "Farm Aid",
+"fre": "Aide à la ferme",
+"ger": "Farmhelfer",
+"ita": "Dai una mano in fattoria",
+"spa": "Ayuda en la granja"
+},
+"1103": {
+"eng": "Guts: It's What's for Dinner",
+"fre": "Tripes : c'est au menu",
+"ger": "Innereien zum Abendessen",
+"ita": "Menu del giorno: frattaglie",
+"spa": "Tripas para cenar"
+},
+"1104": {
+"eng": "Prescription Pick-up",
+"fre": "Chasse à l'ordonnance",
+"ger": "Rezept-Lieferung",
+"ita": "Un salto in farmacia",
+"spa": "Receta médica especial"
+},
+"1105": {
+"eng": "Goldenfish Opportunity",
+"fre": "Opportunité poissondor",
+"ger": "Goldenfisch-Chance",
+"ita": "Occasione d'oro",
+"spa": "Oportunidad del Pez dorado"
+},
+"1106": {
+"eng": "Sunken Treasures",
+"fre": "Trésors immergés",
+"ger": "Versunkene Schätze",
+"ita": "Tesori degli abissi",
+"spa": "Tesoros hundidos"
+},
+"1201": {
+"eng": "Harvest Tour: Sandy Plains",
+"fre": "Visite : Plaines de sable",
+"ger": "Erntetour: Sandebene",
+"ita": "Tour: Piane sabbiose",
+"spa": "Tour: Llanos arenosos"
+},
+"1202": {
+"eng": "Bug Hunt",
+"fre": "Chasse aux insectes",
+"ger": "Käferjagd",
+"ita": "Caccia all'insetto",
+"spa": "Cazando bichos"
+},
+"1203": {
+"eng": "My Lord's Errand",
+"fre": "Pour mon Seigneur",
+"ger": "Auftrag für den Herrn",
+"ita": "Una commissione pericolosa",
+"spa": "El recado de mi señor"
+},
+"1204": {
+"eng": "Bear Trap",
+"fre": "Piège à ours",
+"ger": "Bärenfalle",
+"ita": "Trappola per orsi",
+"spa": "Trampa para osos"
+},
+"1205": {
+"eng": "Pain in the Plains",
+"fre": "Plaines de douleur",
+"ger": "Schmerz in der Ebene",
+"ita": "Terrore nelle piane",
+"spa": "Sufrimiento en los llanos"
+},
+"1206": {
+"eng": "Who's the Boss?",
+"fre": "C'est qui le chef ?",
+"ger": "Wer ist der Boss?",
+"ita": "Chi è che comanda?",
+"spa": "¿Quién es el jefe?"
+},
+"1207": {
+"eng": "Secret of the Crystal Bones",
+"fre": "Secret des os de cristal",
+"ger": "Kristallknochen-Geheimnis",
+"ita": "Misteri delle ossa cristallo",
+"spa": "Los huesos de cristal"
+},
+"1208": {
+"eng": "No Guts, No Glory",
+"fre": "Pas de tripes, pas de gloire",
+"ger": "Kein Ruhm ohne Innereien",
+"ita": "Ci vuole fegato... e budella",
+"spa": "Sin tripas no hay gloria"
+},
+"1301": {
+"eng": "Harvest Tour: Flooded Forest",
+"fre": "Visite : Forêt inondée",
+"ger": "Erntetour: Flutwald",
+"ita": "Tour: Foresta inondata",
+"spa": "Tour: Bosque inundado"
+},
+"1302": {
+"eng": "Playing with Fire",
+"fre": "Jouer avec le feu",
+"ger": "Spiel mit dem Feuer",
+"ita": "Giocare col fuoco",
+"spa": "Jugando con fuego"
+},
+"1303": {
+"eng": "Trapping a Trickster",
+"fre": "À malin, malin et demi",
+"ger": "Betrüger in der Falle",
+"ita": "Infide insidie",
+"spa": "Pillar a un embustero"
+},
+"1304": {
+"eng": "Save Our Boat",
+"fre": "Sauvons notre navire",
+"ger": "Schiffsrettung",
+"ita": "SOS",
+"spa": "Arregla nuestro barco"
+},
+"1305": {
+"eng": "A Royal Pain",
+"fre": "Un mal royal",
+"ger": "Königlicher Schmerz",
+"ita": "Il peso della corona",
+"spa": "Un dolor real"
+},
+"1306": {
+"eng": "Leading the Charge",
+"fre": "Mener l'assaut",
+"ger": "Angriffsführung",
+"ita": "Alla carica!",
+"spa": "Liderar el ataque"
+},
+"1307": {
+"eng": "Toxic Troublemaker",
+"fre": "Rififi toxique",
+"ger": "Giftiger Störenfried",
+"ita": "Un piantagrane tossico",
+"spa": "Alborotador tóxico"
+},
+"1308": {
+"eng": "Rhenoplos Rampage!",
+"fre": "Massacre de Rhenoplos !",
+"ger": "Rhenoplos-Raserei!",
+"ita": "Rhenoplos imbizzarriti!",
+"spa": "¡Furia de Rhenoplos!"
+},
+"1309": {
+"eng": "Herbivore Egg Hunt!",
+"fre": "Chasse aux œufs d'herbivore",
+"ger": "Pflanzenfress-Eierjagd!",
+"ita": "Caccia alle uova d'erbivoro!",
+"spa": "Buscar huevos de herbívoro"
+},
+"1310": {
+"eng": "Pest Control",
+"fre": "Désinsectisation",
+"ger": "Schädlingsbekämpfung",
+"ita": "Disinfestazione",
+"spa": "Control de plagas"
+},
+"1311": {
+"eng": "The Deadliest Catch",
+"fre": "Prise fatale",
+"ger": "Tödlicher Fang",
+"ita": "La preda più pericolosa",
+"spa": "Trampa mortal"
+},
+"1401": {
+"eng": "Harvest Tour: Tundra",
+"fre": "Visite : Toundra",
+"ger": "Erntetour: Tundra",
+"ita": "Tour: Tundra",
+"spa": "Tour: Tundra"
+},
+"1402": {
+"eng": "Leader of the Icepack",
+"fre": "Chef des glaces",
+"ger": "Anführer der Eismeute",
+"ita": "Il capobranco dei ghiacci",
+"spa": "Líder de la manada del hielo"
+},
+"1403": {
+"eng": "Hunter Killer",
+"fre": "Chasseur tueur",
+"ger": "Jägertöter",
+"ita": "Il cacciatore assassino",
+"spa": "Mata cazadores"
+},
+"1404": {
+"eng": "Lost in Blue",
+"fre": "Tout est bleu",
+"ger": "Verloren im Blau",
+"ita": "Nel blu dipinto di blu",
+"spa": "Demasiado azul"
+},
+"1405": {
+"eng": "Cold Stones",
+"fre": "Pierres froides",
+"ger": "Kalte Steine",
+"ita": "Pietre fredde",
+"spa": "Piedras frías"
+},
+"1406": {
+"eng": "The Snowbound Slider",
+"fre": "Sport de glisse",
+"ger": "Der Schneegleiter",
+"ita": "Bloccati dalla neve",
+"spa": "El trineo atascado"
+},
+"1407": {
+"eng": "Dragon Lady",
+"fre": "Dame Dragon",
+"ger": "Drachenlady",
+"ita": "Lady drago",
+"spa": "La dragona"
+},
+"1408": {
+"eng": "A Royal Rumble",
+"fre": "Affrontement royal",
+"ger": "Königliches Grollen",
+"ita": "Lotta selvaggia",
+"spa": "Una tarea real"
+},
+"1409": {
+"eng": "The Creeping Venom",
+"fre": "Venin progressif",
+"ger": "Schleichendes Gift",
+"ita": "Veleno insidioso",
+"spa": "La ponzoña sigilosa"
+},
+"1410": {
+"eng": "Poached Wyvern Eggs",
+"fre": "Œufs de Wyvern pochés",
+"ger": "Pochierte Wyvern-Eier",
+"ita": "Uova di wyvern in camicia",
+"spa": "Huevos de wyvern cocidos"
+},
+"1501": {
+"eng": "Harvest Tour: Volcano",
+"fre": "Visite : Volcan",
+"ger": "Erntetour: Vulkan",
+"ita": "Tour: Vulcano",
+"spa": "Tour: Volcán"
+},
+"1502": {
+"eng": "Heat Exhaustion",
+"fre": "Hyperthermie",
+"ger": "Hitzeabbau",
+"ita": "Il caldo sfianca",
+"spa": "Agotamiento por calor"
+},
+"1503": {
+"eng": "The Lord of the Seas",
+"fre": "Le roi des mers",
+"ger": "Der Fürst der Meere",
+"ita": "Il Signore dei mari",
+"spa": "El señor de los mares"
+},
+"1505": {
+"eng": "Hammer Time",
+"fre": "Coup de marteau",
+"ger": "Hammer-Zeit",
+"ita": "Datemi un martello",
+"spa": "A martillazos"
+},
+"1506": {
+"eng": "Walk 'n' Roll",
+"fre": "Roulades enroulées",
+"ger": "Volvidon im Visier",
+"ita": "Volvidon a rotoli",
+"spa": "Con mucha marcha"
+},
+"1507": {
+"eng": "The Desert Gourmand",
+"fre": "Le gourmet du désert",
+"ger": "Der Wüstengourmet",
+"ita": "Il ghiottone del deserto",
+"spa": "El glotón del desierto"
+},
+"1508": {
+"eng": "The Wrath of Rathalos",
+"fre": "Les foudres du Rathalos",
+"ger": "Der Zorn des Rathalos",
+"ita": "L'ira del Rathalos",
+"spa": "La ira de Rathalos"
+},
+"1509": {
+"eng": "A Bard's Tale",
+"fre": "Une histoire de barde",
+"ger": "Geschichte des Barden",
+"ita": "Il racconto del bardo",
+"spa": "El cuento de un bardo"
+},
+"1510": {
+"eng": "The Horned Wyvern",
+"fre": "Le Wyvern à cornes",
+"ger": "Der gehörnte Wyvern",
+"ita": "Il wyvern cornuto",
+"spa": "Wyvern cornudo"
+},
+"1511": {
+"eng": "The Omen",
+"fre": "Le présage",
+"ger": "Das Omen",
+"ita": "Il presagio",
+"spa": "Mal agüero"
+},
+"1512": {
+"eng": "The Volcano's Fury",
+"fre": "La fureur du volcan",
+"ger": "Zorn des Vulkans",
+"ita": "La furia del vulcano",
+"spa": "La furia del volcán"
+},
+"1513": {
+"eng": "Uragaan's Trail",
+"fre": "Sur la piste de l'Uragaan",
+"ger": "Spur des Uragaan",
+"ita": "Sulle tracce dell'Uragaan",
+"spa": "La pista de Uragaan"
+},
+"1514": {
+"eng": "Denizen of the Molten Deep",
+"fre": "Profondeurs en fusion",
+"ger": "Bewohner der Schmelztiefe",
+"ita": "Abitatori delle profondità",
+"spa": "Morador de la lava"
+},
+"1515": {
+"eng": "The Decisive Battle",
+"fre": "Combat décisif",
+"ger": "Die entscheidende Schlacht",
+"ita": "Lo scontro decisivo",
+"spa": "La batalla decisiva"
+},
+"1601": {
+"eng": "Harvest Tour: Sandy Plains",
+"fre": "Visite : Plaines de sable",
+"ger": "Erntetour: Sandebene",
+"ita": "Tour: Piane sabbiose",
+"spa": "Tour: Llanos arenosos"
+},
+"1602": {
+"eng": "Harvest Tour: Flooded Forest",
+"fre": "Visite : Forêt inondée",
+"ger": "Erntetour: Flutwald",
+"ita": "Tour: Foresta inondata",
+"spa": "Tour: Bosque inundado"
+},
+"1603": {
+"eng": "Harvest Tour: Misty Peaks",
+"fre": "Visite : Pics brumeux",
+"ger": "Erntetour: Nebelgipfel",
+"ita": "Tour: Cime nebbiose",
+"spa": "Tour: Cumbres borrascosas"
+},
+"1604": {
+"eng": "Field Trip",
+"fre": "Expédition",
+"ger": "Exkursion",
+"ita": "Gita in campagna",
+"spa": "De excursión"
+},
+"1605": {
+"eng": "Bye-Bye, Bloom",
+"fre": "Disparition de fleur",
+"ger": "Tschüss, Blüte",
+"ita": "Ciao ciao, fiorellino",
+"spa": "Flor de un día"
+},
+"1606": {
+"eng": "Current Events",
+"fre": "Évènements actuels",
+"ger": "Nasse Neuigkeiten",
+"ita": "Bagnati fradici",
+"spa": "Acontecimientos recientes"
+},
+"1607": {
+"eng": "Pink Queen of the Peaks",
+"fre": "Reine rose des Pics",
+"ger": "Rosa Gipfelkönigin",
+"ita": "Regina rosa delle cime",
+"spa": "Reina rosa de las cumbres"
+},
+"1608": {
+"eng": "Avenge the Fallen Hunter",
+"fre": "Venger le chasseur tombé",
+"ger": "Den gefallenen Jäger rächen",
+"ita": "Vendica il cacciatore caduto",
+"spa": "Vengando al cazador caído"
+},
+"1609": {
+"eng": "The Merchant's Mission",
+"fre": "La mission du marchand",
+"ger": "Mission des Kaufmanns",
+"ita": "La missione del mercante",
+"spa": "La misión del mercader"
+},
+"1610": {
+"eng": "Bully the Bullfango",
+"fre": "Attaque de Bullfango",
+"ger": "Bullfango-Bedrängnis",
+"ita": "Fango sui Bullfango",
+"spa": "Acoso al Bullfango"
+},
+"1611": {
+"eng": "The Jaggia Menace",
+"fre": "La menace Jaggia",
+"ger": "Die Jaggia-Plage",
+"ita": "Minaccia Jaggia",
+"spa": "La amenaza Jaggia"
+},
+"1612": {
+"eng": "Hair of the Dog",
+"fre": "Mal aux cheveux",
+"ger": "Katerkur",
+"ita": "Bella sbronza",
+"spa": "Un clavo saca otro clavo"
+},
+"1613": {
+"eng": "Under the Yolk",
+"fre": "Chasse aux œufs",
+"ger": "Das Gelbe vom Ei",
+"ita": "Uova con sorpresa",
+"spa": "Bajo la yema"
+},
+"1614": {
+"eng": "Siren's Song",
+"fre": "Chant de la sirène",
+"ger": "Sirenenlied",
+"ita": "Il canto della sirena",
+"spa": "Cantos de sirena"
+},
+"1615": {
+"eng": "Double Jeopardy",
+"fre": "Double danger",
+"ger": "Doppeltes Risiko",
+"ita": "Doppia minaccia",
+"spa": "Peligro doble"
+},
+"1616": {
+"eng": "Toxic Troublemaker",
+"fre": "Rififi toxique",
+"ger": "Giftiger Störenfried",
+"ita": "Un piantagrane tossico",
+"spa": "Alborotador tóxico"
+},
+"1617": {
+"eng": "Herd Mentality",
+"fre": "Esprit de troupeau",
+"ger": "Herdentrieb",
+"ita": "La legge del branco",
+"spa": "Pensando en la manada"
+},
+"1618": {
+"eng": "Desert Warfare",
+"fre": "Guerre du désert",
+"ger": "Wüstenkrieg",
+"ita": "Guerra nel deserto",
+"spa": "Guerra en el desierto"
+},
+"1701": {
+"eng": "Harvest Tour: Tundra",
+"fre": "Visite : Toundra",
+"ger": "Erntetour: Tundra",
+"ita": "Tour: Tundra",
+"spa": "Tour: Tundra"
+},
+"1702": {
+"eng": "Snowball Fight",
+"fre": "Bataille de boules de neige",
+"ger": "Schneeballschlacht",
+"ita": "Guerra con le palle di neve",
+"spa": "Bolazos de nieve"
+},
+"1703": {
+"eng": "Scene of the Crime",
+"fre": "Scène du crime",
+"ger": "Ort des Verbrechens",
+"ita": "La scena del delitto",
+"spa": "Escena del crimen"
+},
+"1704": {
+"eng": "Shocking Development",
+"fre": "Coup de foudre",
+"ger": "Schockierende Entwicklung",
+"ita": "Rombo di tuono",
+"spa": "Acontecimiento impactante"
+},
+"1705": {
+"eng": "Research Assistance",
+"fre": "Assistant chercheur",
+"ger": "Forschungshilfe",
+"ita": "Assistente di laboratorio",
+"spa": "Apoyo en la investigación"
+},
+"1706": {
+"eng": "Leader of the Icepack",
+"fre": "Chef des glaces",
+"ger": "Anführer der Eismeute",
+"ita": "Il capobranco dei ghiacci",
+"spa": "Líder de la manada del hielo"
+},
+"1707": {
+"eng": "Designer Antlers",
+"fre": "Cornes ornementales",
+"ger": "Designer-Geweihe",
+"ita": "Corna alla moda",
+"spa": "Cuernos de diseño"
+},
+"1708": {
+"eng": "Toxin Avenger",
+"fre": "Chercheur de toxine",
+"ger": "Giftrache",
+"ita": "Tossina vendicatrice",
+"spa": "Vengador tóxico"
+},
+"1709": {
+"eng": "The Write Stuff",
+"fre": "Écriture",
+"ger": "Feder und Schwert",
+"ita": "Parole taglienti",
+"spa": "Las cosas, bien hechas"
+},
+"1710": {
+"eng": "On Thin Ice",
+"fre": "Danse sur glace",
+"ger": "Auf dünnem Eis",
+"ita": "Ghiaccio sottile",
+"spa": "La delgada capa de hielo"
+},
+"1711": {
+"eng": "Rockslide",
+"fre": "Chute de pierres",
+"ger": "Felsensturz",
+"ita": "Caduta massi",
+"spa": "Desprendimiento de rocas"
+},
+"1712": {
+"eng": "Rumble in the Great Desert",
+"fre": "Affrontement grand désert",
+"ger": "Grollen in der großen Wüste",
+"ita": "Lotta nel Grande deserto",
+"spa": "Trifulca en el gran desierto"
+},
+"1801": {
+"eng": "Harvest Tour: Volcano",
+"fre": "Visite : Volcan",
+"ger": "Erntetour: Vulkan",
+"ita": "Tour: Vulcano",
+"spa": "Tour: Volcán"
+},
+"1802": {
+"eng": "The Lost Expedition",
+"fre": "L'expédition perdue",
+"ger": "Die verschwundene Expedition",
+"ita": "La spedizione perduta",
+"spa": "La expedición perdida"
+},
+"1803": {
+"eng": "The Fisherman's Fiend",
+"fre": "Le démon du pêcheur",
+"ger": "Fischers Feind",
+"ita": "Il nemico del pescatore",
+"spa": "El demonio del pescador"
+},
+"1804": {
+"eng": "The Volcano's Fury",
+"fre": "La fureur du volcan",
+"ger": "Zorn des Vulkans",
+"ita": "La furia del vulcano",
+"spa": "La furia del volcán"
+},
+"1805": {
+"eng": "Denizen of the Molten Deep",
+"fre": "Profondeurs en fusion",
+"ger": "Bewohner der Schmelztiefe",
+"ita": "Abitatori delle profondità",
+"spa": "Morador de la lava"
+},
+"1806": {
+"eng": "The Horned Wyvern",
+"fre": "Le Wyvern à cornes",
+"ger": "Der gehörnte Wyvern",
+"ita": "Il wyvern cornuto",
+"spa": "Wyvern cornudo"
+},
+"1807": {
+"eng": "The Moving Mountain",
+"fre": "Montagne mouvante",
+"ger": "Berg in Bewegung",
+"ita": "La montagna vivente",
+"spa": "La montaña móvil"
+},
+"1808": {
+"eng": "Twin Peaks",
+"fre": "Pics jumeaux",
+"ger": "Zwillingsgipfel",
+"ita": "Vette gemelle",
+"spa": "Cumbres gemelas"
+},
+"1809": {
+"eng": "The Desert Gourmand",
+"fre": "Le gourmet du désert",
+"ger": "Der Wüstengourmet",
+"ita": "Il ghiottone del deserto",
+"spa": "El glotón del desierto"
+},
+"1810": {
+"eng": "\"Brachydios\" Means Trouble",
+"fre": "Fauteur de trouble",
+"ger": "\"Brachydios\" bedeutet Ärger",
+"ita": "Brachydios sinonimo di guai",
+"spa": "Brachydios trae problemas"
+},
+"1811": {
+"eng": "[Canteen] The Endless Hunt",
+"fre": "[Cantine] La chasse infinie",
+"ger": "[Kantine] Die endlose Jagd",
+"ita": "[Mensa] Caccia infinita",
+"spa": "[Cantina] Caza interminable"
+},
+"1812": {
+"eng": "Clobberin' Time!",
+"fre": "L'heure de la bagarre !",
+"ger": "Kommando: Keilerei!",
+"ita": "Zuffa imminente!",
+"spa": "¡Es la hora de las tortas!"
+},
+"1813": {
+"eng": "Troubled Waters",
+"fre": "Eaux troubles",
+"ger": "Wogende Wasser",
+"ita": "Acque agitate",
+"spa": "Aguas turbulentas"
+},
+"1814": {
+"eng": "Masked Robbery",
+"fre": "Attaque masquée",
+"ger": "Maskierter Raub",
+"ita": "Furto in maschera",
+"spa": "Robo enmascarado"
+},
+"1901": {
+"eng": "Jumping at Shadows",
+"fre": "Ombre bondissante",
+"ger": "Schattenangriff",
+"ita": "Sussulti di paura",
+"spa": "Pavor a las sombras"
+},
+"1902": {
+"eng": "Desert Storm",
+"fre": "Tempête dans le désert",
+"ger": "Wüstensturm",
+"ita": "Bufera del deserto",
+"spa": "Tormenta del desierto"
+},
+"1903": {
+"eng": "Heaven and Earth",
+"fre": "La terre et les cieux",
+"ger": "Himmel und Erde",
+"ita": "Doppio impegno",
+"spa": "Cielo y tierra"
+},
+"1904": {
+"eng": "Midnight Madness",
+"fre": "Folie nocturne",
+"ger": "Mitternachtswahnsinn",
+"ita": "Una notte di follia",
+"spa": "Locura a medianoche"
+},
+"1905": {
+"eng": "Triumph of the Tyrants",
+"fre": "Triomphe des tyrans",
+"ger": "Triumph der Tyrannen",
+"ita": "Il trionfo dei tiranni",
+"spa": "El triunfo de los tiranos"
+},
+"1906": {
+"eng": "Azure Attack",
+"fre": "Attaque azur",
+"ger": "Azurner Angriff",
+"ita": "Azzurro come il cielo",
+"spa": "Ataque celeste"
+},
+"1907": {
+"eng": "Ace in the Hole",
+"fre": "Un atout dans la manche",
+"ger": "Ass im Ärmel",
+"ita": "Asso nella manica",
+"spa": "As bajo la manga"
+},
+"1908": {
+"eng": "Echo Location",
+"fre": "Écholocalisation",
+"ger": "Echo-Ort",
+"ita": "Echi di ghiaccio",
+"spa": "Ecolocación"
+},
+"1909": {
+"eng": "Frozen Bloodlust",
+"fre": "Fureur glacée",
+"ger": "Gefrorener Blutrausch",
+"ita": "Sete di sangue con ghiaccio",
+"spa": "Gélida sed de sangre"
+},
+"1910": {
+"eng": "Operation: Paradise Lost",
+"fre": "Opération Paradis perdu",
+"ger": "Mission: Verlorenes Paradies",
+"ita": "Operazione: Paradiso perduto",
+"spa": "Operación: Paraíso perdido"
+},
+"1911": {
+"eng": "Lurkers in the Woods",
+"fre": "Rôdeurs des bois",
+"ger": "Lauernd im Wald",
+"ita": "Mostri in agguato",
+"spa": "Merodeadores en el bosque"
+},
+"1912": {
+"eng": "Triple Threat",
+"fre": "Triple menace",
+"ger": "Dreifach-Bedrohung",
+"ita": "Tripla minaccia",
+"spa": "Triple amenaza"
+},
+"1913": {
+"eng": "Howl at the Moon",
+"fre": "Hurlement à la lune",
+"ger": "Mondgeheul",
+"ita": "Ulula alla luna",
+"spa": "Aullidos bajo la luna"
+},
+"2201": {
+"eng": "No Love for Ludroth",
+"fre": "Pas d'amour pour les Ludroth",
+"ger": "Keine Liebe für Ludrothe",
+"ita": "Nessuno ama le Ludroth",
+"spa": "Sin amor para el Ludroth"
+},
+"2301": {
+"eng": "Shakalaka Savior",
+"fre": "Sauveur de Shakalaka !",
+"ger": "Shakalaka-Retter",
+"ita": "Salvatore Shakalaka",
+"spa": "¡Salvación de Shakalaka!"
+},
+"2401": {
+"eng": "Accident Investigation",
+"fre": "Enquête après accident",
+"ger": "Unfall-Untersuchung",
+"ita": "Indagini sull'incidente",
+"spa": "Investigación del accidente"
+},
+"2402": {
+"eng": "Trial of the Sea Dragon",
+"fre": "Épreuve du dragon des mers",
+"ger": "Meerdrachen-Prüfung",
+"ita": "La prova del drago marino",
+"spa": "Prueba del dragón marino"
+},
+"2501": {
+"eng": "Fell the Lagiacrus!",
+"fre": "À bas le Lagiacrus !",
+"ger": "Nieder mit dem Lagiacrus!",
+"ita": "Abbatti il Lagiacrus!",
+"spa": "¡Derrota a los Lagiacrus!"
+},
+"2502": {
+"eng": "Save Moga Village!",
+"fre": "Sauver le village Moga !",
+"ger": "Rette das Dorf Moga!",
+"ita": "Salva il villaggio di Moga!",
+"spa": "¡Salva la Aldea de Moga!"
+},
+"2503": {
+"eng": "Shakalaka Savior II",
+"fre": "Sauveur de Shakalaka II",
+"ger": "Shakalaka-Retter II",
+"ita": "Salvatore Shakalaka II",
+"spa": "¡Salvación de Shakalaka! II"
+},
+"2601": {
+"eng": "Poison Control",
+"fre": "Antipoison",
+"ger": "Giftkontrolle",
+"ita": "Controllo del veleno",
+"spa": "Control del veneno"
+},
+"2701": {
+"eng": "Splash Damage",
+"fre": "Éclaboussures",
+"ger": "Wasserschaden",
+"ita": "Onda su onda",
+"spa": "Salpicón doloroso"
+},
+"2801": {
+"eng": "Masked Robbery",
+"fre": "Attaque masquée",
+"ger": "Maskierter Raub",
+"ita": "Furto in maschera",
+"spa": "Robo enmascarado"
+},
+"2901": {
+"eng": "Howl at the Moon",
+"fre": "Hurlement à la lune",
+"ger": "Mondgeheul",
+"ita": "Ulula alla luna",
+"spa": "Aullidos bajo la luna"
+},
+"2902": {
+"eng": "Conqueror of Land and Sea",
+"fre": "Grand conquérant",
+"ger": "Eroberer von Land und Meer",
+"ita": "Dominatore assoluto",
+"spa": "Conquistador mundial"
+},
+"2903": {
+"eng": "Into the Fire",
+"fre": "Au feu",
+"ger": "Ins Feuer",
+"ita": "Nella brace",
+"spa": "Al fuego"
+},
+"2904": {
+"eng": "Mark of a Hero",
+"fre": "La marque du héros",
+"ger": "Heldenzeugnis",
+"ita": "Un vero eroe",
+"spa": "Prueba de valor"
+},
+"2905": {
+"eng": "The Brilliant Darkness",
+"fre": "Brillantes ténèbres",
+"ger": "Strahlende Dunkelheit",
+"ita": "Luce nell'oscurità",
+"spa": "La oscuridad brillante"
+},
+"2906": {
+"eng": "Conqueror of Land and Sea",
+"fre": "Grand conquérant",
+"ger": "Eroberer von Land und Meer",
+"ita": "Dominatore assoluto",
+"spa": "Conquistador mundial"
+},
+"11101": {
+"eng": "Harvest Tour: Tundra",
+"fre": "Visite : Toundra",
+"ger": "Erntetour: Tundra",
+"ita": "Tour: Tundra",
+"spa": "Tour: Tundra"
+},
+"11102": {
+"eng": "Harvest Tour: Deserted Isle",
+"fre": "Visite : Île déserte",
+"ger": "Erntetour: Ödnis-Insel",
+"ita": "Tour: Isola deserta",
+"spa": "Tour: Isla desierta"
+},
+"11103": {
+"eng": "Harvest Tour: Sandy Plains",
+"fre": "Visite : Plaines de sable",
+"ger": "Erntetour: Sandebene",
+"ita": "Tour: Piane sabbiose",
+"spa": "Tour: Llanos arenosos"
+},
+"11104": {
+"eng": "Harvest Tour: Flooded Forest",
+"fre": "Visite : Forêt inondée",
+"ger": "Erntetour: Flutwald",
+"ita": "Tour: Foresta inondata",
+"spa": "Tour: Bosque inundado"
+},
+"11105": {
+"eng": "Playing with Fire",
+"fre": "Jouer avec le feu",
+"ger": "Spiel mit dem Feuer",
+"ita": "Giocare col fuoco",
+"spa": "Jugando con fuego"
+},
+"11106": {
+"eng": "The Fisherman's Tale",
+"fre": "L'histoire du pêcheur",
+"ger": "Anglerlatein",
+"ita": "Il racconto del pescatore",
+"spa": "El cuento del pescador"
+},
+"11107": {
+"eng": "[Canteen] The Fisher King",
+"fre": "[Cantine] Le roi pêcheur",
+"ger": "[Kantine] König der Fischer",
+"ita": "[Mensa] Il re pescatore",
+"spa": "[Cantina] El rey pescador"
+},
+"11108": {
+"eng": "Shroom Patrol",
+"fre": "Patrouille champignons",
+"ger": "Pilzpatrouille",
+"ita": "Raccolta funghi",
+"spa": "Patrulla de setas"
+},
+"11109": {
+"eng": "Leading the Charge",
+"fre": "Mener l'assaut",
+"ger": "Angriffsführung",
+"ita": "Alla carica!",
+"spa": "Liderar el ataque"
+},
+"11110": {
+"eng": "Accident Investigation",
+"fre": "Enquête après accident",
+"ger": "Unfall-Untersuchung",
+"ita": "Indagini sull'incidente",
+"spa": "Investigación del accidente"
+},
+"11111": {
+"eng": "[Canteen] Forecast: Lagombi",
+"fre": "[Cantine] Prévision Lagombi",
+"ger": "[Kantine] Prognose: Lagombi",
+"ita": "[Mensa] Previsioni: Lagombi",
+"spa": "[Cantina] Informe: Lagombi"
+},
+"11112": {
+"eng": "The Merchant's Mission",
+"fre": "La mission du marchand",
+"ger": "Mission des Kaufmanns",
+"ita": "La missione del mercante",
+"spa": "La misión del mercader"
+},
+"11113": {
+"eng": "Wyvern Conservation",
+"fre": "Protection des Wyvern",
+"ger": "Wyvern-Erhaltung",
+"ita": "Wyvern da proteggere",
+"spa": "Conservación de wyvern"
+},
+"11201": {
+"eng": "Harvest Tour: Volcano",
+"fre": "Visite : Volcan",
+"ger": "Erntetour: Vulkan",
+"ita": "Tour: Vulcano",
+"spa": "Tour: Volcán"
+},
+"11202": {
+"eng": "Cull the Herd",
+"fre": "Rassemblement du troupeau",
+"ger": "Herdendezimierung",
+"ita": "Abbattimento selettivo",
+"spa": "Diezmando la manada"
+},
+"11203": {
+"eng": "The Wrath of Rathalos",
+"fre": "Les foudres du Rathalos",
+"ger": "Der Zorn des Rathalos",
+"ita": "L'ira del Rathalos",
+"spa": "La ira de Rathalos"
+},
+"11204": {
+"eng": "The Horned Wyvern",
+"fre": "Le Wyvern à cornes",
+"ger": "Der gehörnte Wyvern",
+"ita": "Il wyvern cornuto",
+"spa": "Wyvern cornudo"
+},
+"11205": {
+"eng": "The Creeping Venom",
+"fre": "Venin progressif",
+"ger": "Schleichendes Gift",
+"ita": "Veleno insidioso",
+"spa": "La ponzoña sigilosa"
+},
+"11206": {
+"eng": "A Bard's Tale",
+"fre": "Une histoire de barde",
+"ger": "Geschichte des Barden",
+"ita": "Il racconto del bardo",
+"spa": "El cuento de un bardo"
+},
+"11207": {
+"eng": "[Canteen] Road Work",
+"fre": "[Cantine] Route en travaux",
+"ger": "[Kantine] Straßenarbeit",
+"ita": "[Mensa] Lavori in corso",
+"spa": "[Cantina] Obras"
+},
+"11208": {
+"eng": "Denizen of the Molten Deep",
+"fre": "Profondeurs en fusion",
+"ger": "Bewohner der Schmelztiefe",
+"ita": "Abitatori delle profondità",
+"spa": "Morador de la lava"
+},
+"11209": {
+"eng": "When the Levy Breaks",
+"fre": "Quand la digue cède",
+"ger": "Wenn der Damm bricht",
+"ita": "Quando gli argini si rompono",
+"spa": "Caen las defensas"
+},
+"11210": {
+"eng": "The Desert Gourmand",
+"fre": "Le gourmet du désert",
+"ger": "Der Wüstengourmet",
+"ita": "Il ghiottone del deserto",
+"spa": "El glotón del desierto"
+},
+"11212": {
+"eng": "Bullfango Brigade",
+"fre": "Brigade des Bullfango",
+"ger": "Bullfango-Brigade",
+"ita": "Un esercito di Bullfango",
+"spa": "La brigada Bullfango"
+},
+"11301": {
+"eng": "Harvest Tour: Misty Peaks",
+"fre": "Visite : Pics brumeux",
+"ger": "Erntetour: Nebelgipfel",
+"ita": "Tour: Cime nebbiose",
+"spa": "Tour: Cumbres borrascosas"
+},
+"11302": {
+"eng": "Harvest Tour: Deserted Isle",
+"fre": "Visite : Île déserte",
+"ger": "Erntetour: Ödnis-Insel",
+"ita": "Tour: Isola deserta",
+"spa": "Tour: Isla desierta"
+},
+"11303": {
+"eng": "Harvest Tour: Sandy Plains",
+"fre": "Visite : Plaines de sable",
+"ger": "Erntetour: Sandebene",
+"ita": "Tour: Piane sabbiose",
+"spa": "Tour: Llanos arenosos"
+},
+"11304": {
+"eng": "Harvest Tour: Flooded Forest",
+"fre": "Visite : Forêt inondée",
+"ger": "Erntetour: Flutwald",
+"ita": "Tour: Foresta inondata",
+"spa": "Tour: Bosque inundado"
+},
+"11305": {
+"eng": "Noisy Neighbor",
+"fre": "Voisin bruyant",
+"ger": "Lauter Nachbar",
+"ita": "Vicino rumoroso",
+"spa": "Vecino escandaloso"
+},
+"11306": {
+"eng": "Bye-Bye, Bloom",
+"fre": "Disparition de fleur",
+"ger": "Tschüss, Blüte",
+"ita": "Ciao ciao, fiorellino",
+"spa": "Flor de un día"
+},
+"11307": {
+"eng": "Ludroth Lament",
+"fre": "Lamentations du Ludroth",
+"ger": "Ludroth-Klage",
+"ita": "Il pianto del Ludroth",
+"spa": "Lamento de Ludroth"
+},
+"11308": {
+"eng": "Purple Reign",
+"fre": "Règne pourpre",
+"ger": "Lila Herrschaft",
+"ita": "Fiumi di porpora",
+"spa": "Reino de color púrpura"
+},
+"11309": {
+"eng": "Reel in a Rathian",
+"fre": "Rabattre une Rathian",
+"ger": "Rathian-Fang",
+"ita": "Porta a casa una Rathian",
+"spa": "Captura una Rathian"
+},
+"11310": {
+"eng": "Pink Queen of the Peaks",
+"fre": "Reine rose des Pics",
+"ger": "Rosa Gipfelkönigin",
+"ita": "Regina rosa delle cime",
+"spa": "Reina rosa de las cumbres"
+},
+"11311": {
+"eng": "Splash Damage",
+"fre": "Éclaboussures",
+"ger": "Wasserschaden",
+"ita": "Onda su onda",
+"spa": "Salpicón doloroso"
+},
+"11312": {
+"eng": "Mud Brothers",
+"fre": "Frères boueux",
+"ger": "Schlammbrüder",
+"ita": "Fratelli di fango",
+"spa": "Hermanos de barro"
+},
+"11313": {
+"eng": "The Omen",
+"fre": "Le présage",
+"ger": "Das Omen",
+"ita": "Il presagio",
+"spa": "Mal agüero"
+},
+"11314": {
+"eng": "[Canteen] Grab a Gobul!",
+"fre": "[Cantine] Chasse au Gobul !",
+"ger": "[Kantine] Gobul-Schnappen!",
+"ita": "[Mensa] Agguanta un Gobul!",
+"spa": "[Cantina] Agarra a un Gobul"
+},
+"11315": {
+"eng": "Fishing for Trouble",
+"fre": "La pêche aux embrouilles",
+"ger": "Im Argen fischen",
+"ita": "A pesca di guai",
+"spa": "Pescando problemas"
+},
+"11316": {
+"eng": "Jumping for Jaggi",
+"fre": "Ruée sur les Jaggi",
+"ger": "Die große Jaggi-Jagd",
+"ita": "Balza sui Jaggi",
+"spa": "Saltando por Jaggi"
+},
+"11317": {
+"eng": "Supply Constraints",
+"fre": "Rupture de stock",
+"ger": "Lieferschwierigkeiten",
+"ita": "Problemi di rifornimento",
+"spa": "Escasez de suministros"
+},
+"11401": {
+"eng": "Harvest Tour: Tundra",
+"fre": "Visite : Toundra",
+"ger": "Erntetour: Tundra",
+"ita": "Tour: Tundra",
+"spa": "Tour: Tundra"
+},
+"11402": {
+"eng": "Harvest Tour: Volcano",
+"fre": "Visite : Volcan",
+"ger": "Erntetour: Vulkan",
+"ita": "Tour: Vulcano",
+"spa": "Tour: Volcán"
+},
+"11403": {
+"eng": "Snowball Fight",
+"fre": "Bataille de boules de neige",
+"ger": "Schneeballschlacht",
+"ita": "Guerra con le palle di neve",
+"spa": "Bolazos de nieve"
+},
+"11404": {
+"eng": "Toxic Tundra",
+"fre": "Toundra toxique",
+"ger": "Giftige Tundra",
+"ita": "Tundra tossica",
+"spa": "Tundra tóxica"
+},
+"11405": {
+"eng": "Shocking Development",
+"fre": "Coup de foudre",
+"ger": "Schockierende Entwicklung",
+"ita": "Rombo di tuono",
+"spa": "Acontecimiento impactante"
+},
+"11406": {
+"eng": "[Canteen] Fishing Failure",
+"fre": "[Cantine] Pêche infructueuse",
+"ger": "[Kantine] Fisch-Reinfall",
+"ita": "[Mensa] Stagione a rischio",
+"spa": "[Cantina] Fracaso pesquero"
+},
+"11407": {
+"eng": "The Desert Gourmand",
+"fre": "Le gourmet du désert",
+"ger": "Der Wüstengourmet",
+"ita": "Il ghiottone del deserto",
+"spa": "El glotón del desierto"
+},
+"11408": {
+"eng": "The Fisherman's Fiend",
+"fre": "Le démon du pêcheur",
+"ger": "Fischers Feind",
+"ita": "Il nemico del pescatore",
+"spa": "El demonio del pescador"
+},
+"11409": {
+"eng": "Four Horns",
+"fre": "Quatre cornes",
+"ger": "Vier Hörner",
+"ita": "Quattro corna",
+"spa": "Cuatro cuernos"
+},
+"11410": {
+"eng": "The Lost Expedition",
+"fre": "L'expédition perdue",
+"ger": "Die verschwundene Expedition",
+"ita": "La spedizione perduta",
+"spa": "La expedición perdida"
+},
+"11411": {
+"eng": "Tumble on the Tundra",
+"fre": "Grabuge sur la toundra",
+"ger": "Chaos in der Tundra",
+"ita": "Ruzzolone nella tundra",
+"spa": "Revolcón en la tundra"
+},
+"11412": {
+"eng": "The Volcano's Fury",
+"fre": "La fureur du volcan",
+"ger": "Zorn des Vulkans",
+"ita": "La furia del vulcano",
+"spa": "La furia del volcán"
+},
+"11413": {
+"eng": "Unwanted Visitor",
+"fre": "Visiteur importun",
+"ger": "Ungebetener Gast",
+"ita": "Ospite inatteso",
+"spa": "Visita indeseable"
+},
+"11414": {
+"eng": "Heroes Wanted",
+"fre": "Héros demandés",
+"ger": "Helden gesucht",
+"ita": "Si cercano eroi",
+"spa": "Se buscan héroes"
+},
+"11415": {
+"eng": "Frost Bitten",
+"fre": "Engelure",
+"ger": "Frostschaden",
+"ita": "Assiderati",
+"spa": "Congelación"
+},
+"11501": {
+"eng": "Narg at Nite",
+"fre": "Chasse nocturne",
+"ger": "Narg bei Nacht",
+"ita": "Caccia notturna",
+"spa": "Noche de Nargacuga"
+},
+"11502": {
+"eng": "Midnight Madness",
+"fre": "Folie nocturne",
+"ger": "Mitternachtswahnsinn",
+"ita": "Una notte di follia",
+"spa": "Locura a medianoche"
+},
+"11503": {
+"eng": "Desert Storm",
+"fre": "Tempête dans le désert",
+"ger": "Wüstensturm",
+"ita": "Bufera del deserto",
+"spa": "Tormenta del desierto"
+},
+"11504": {
+"eng": "Desert Desertion",
+"fre": "Désertion désertique",
+"ger": "Wüsten-Einsamkeit",
+"ita": "Perso nel deserto",
+"spa": "Deserción desértica"
+},
+"11505": {
+"eng": "Azure Attack",
+"fre": "Attaque azur",
+"ger": "Azurner Angriff",
+"ita": "Azzurro come il cielo",
+"spa": "Ataque celeste"
+},
+"11506": {
+"eng": "[Canteen] End of the Roads",
+"fre": "[Cantine] Route barrée",
+"ger": "[Kantine] Ende der Straßen",
+"ita": "[Mensa] Fine della strada",
+"spa": "[Cantina] Fin del camino"
+},
+"11507": {
+"eng": "Dancing Flames",
+"fre": "Flammes dansantes",
+"ger": "Tanzende Flammen",
+"ita": "Fiamme danzanti",
+"spa": "Llamas danzarinas"
+},
+"11508": {
+"eng": "Echo Location",
+"fre": "Écholocalisation",
+"ger": "Echo-Ort",
+"ita": "Echi di ghiaccio",
+"spa": "Ecolocación"
+},
+"11509": {
+"eng": "Bedevil a Deviljho",
+"fre": "Harceler un Deviljho",
+"ger": "Ein Dämonjho in Not",
+"ita": "Distruggi un Deviljho",
+"spa": "Hostigar a Deviljho"
+},
+"11510": {
+"eng": "[Canteen] Desert Rumble!",
+"fre": "[Cantine] Lutte désertique",
+"ger": "[Kantine] Wüstenschlacht!",
+"ita": "[Mensa] Rissa nel deserto",
+"spa": "[Cantina] ¡Azote desértico!"
+},
+"11511": {
+"eng": "Jump the Sharq",
+"fre": "Saute-requin",
+"ger": "Hai-Jagd",
+"ita": "Il salto dello squalo",
+"spa": "Sopa de aleta de Sharq"
+},
+"11601": {
+"eng": "Harvest Tour: Misty Peaks",
+"fre": "Visite : Pics brumeux",
+"ger": "Erntetour: Nebelgipfel",
+"ita": "Tour: Cime nebbiose",
+"spa": "Tour: Cumbres borrascosas"
+},
+"11602": {
+"eng": "Harvest Tour: Deserted Isle",
+"fre": "Visite : Île déserte",
+"ger": "Erntetour: Ödnis-Insel",
+"ita": "Tour: Isola deserta",
+"spa": "Tour: Isla desierta"
+},
+"11603": {
+"eng": "Harvest Tour: Sandy Plains",
+"fre": "Visite : Plaines de sable",
+"ger": "Erntetour: Sandebene",
+"ita": "Tour: Piane sabbiose",
+"spa": "Tour: Llanos arenosos"
+},
+"11604": {
+"eng": "Harvest Tour: Flooded Forest",
+"fre": "Visite : Forêt inondée",
+"ger": "Erntetour: Flutwald",
+"ita": "Tour: Foresta inondata",
+"spa": "Tour: Bosque inundado"
+},
+"11605": {
+"eng": "Harvest Tour: Tundra",
+"fre": "Visite : Toundra",
+"ger": "Erntetour: Tundra",
+"ita": "Tour: Tundra",
+"spa": "Tour: Tundra"
+},
+"11607": {
+"eng": "Deserted Island Dustup",
+"fre": "Rixe sur l'île déserte",
+"ger": "Ödnis-Insel-Keilerei",
+"ita": "Zuffa sull'Isola deserta",
+"spa": "Disputa en la Isla desierta"
+},
+"11608": {
+"eng": "Supply Constraints",
+"fre": "Rupture de stock",
+"ger": "Lieferschwierigkeiten",
+"ita": "Problemi di rifornimento",
+"spa": "Escasez de suministros"
+},
+"11609": {
+"eng": "Sweltering Showdown",
+"fre": "Affrontement brûlant",
+"ger": "Hitziger Showdown",
+"ita": "Resa dei conti",
+"spa": "Confrontación sofocante"
+},
+"11610": {
+"eng": "Bad, White, and Blue",
+"fre": "Bleu blanc brutes",
+"ger": "Böse, weiß und blau",
+"ita": "Bianco, blu e cattivo",
+"spa": "Malos, blancos y azules"
+},
+"11611": {
+"eng": "Playing with Fire",
+"fre": "Jouer avec le feu",
+"ger": "Spiel mit dem Feuer",
+"ita": "Giocare col fuoco",
+"spa": "Jugando con fuego"
+},
+"11612": {
+"eng": "Bye-Bye, Bloom",
+"fre": "Disparition de fleur",
+"ger": "Tschüss, Blüte",
+"ita": "Ciao ciao, fiorellino",
+"spa": "Flor de un día"
+},
+"11613": {
+"eng": "The Fisherman's Tale",
+"fre": "L'histoire du pêcheur",
+"ger": "Anglerlatein",
+"ita": "Il racconto del pescatore",
+"spa": "El cuento del pescador"
+},
+"11614": {
+"eng": "Operation: Poison Control",
+"fre": "Opération antipoison",
+"ger": "Operation: Giftkontrolle",
+"ita": "Operazione: Controllo veleno",
+"spa": "Operación Control del veneno"
+},
+"11615": {
+"eng": "Rathian's Wrath",
+"fre": "Fureur de la Rathian",
+"ger": "Rathian-Zorn",
+"ita": "L'ira della Rathian",
+"spa": "Ira de Rathian"
+},
+"11616": {
+"eng": "The Cherry Blossom Queen",
+"fre": "Reine couleur de rose",
+"ger": "Die Kirschblütenkönigin",
+"ita": "Regina dei ciliegi in fiore",
+"spa": "La reina flor de cerezo"
+},
+"11617": {
+"eng": "Splash Damage",
+"fre": "Éclaboussures",
+"ger": "Wasserschaden",
+"ita": "Onda su onda",
+"spa": "Salpicón doloroso"
+},
+"11618": {
+"eng": "The Green Flash",
+"fre": "Éclair vert",
+"ger": "Der grüne Blitz",
+"ita": "Un lampo verde",
+"spa": "El destello verde"
+},
+"11619": {
+"eng": "Axe to Grind",
+"fre": "Règlement de compte",
+"ger": "Wetz die Axt",
+"ita": "Ascia da affilare",
+"spa": "Intereses personales"
+},
+"11620": {
+"eng": "When the Levy Breaks",
+"fre": "Quand la digue cède",
+"ger": "Wenn der Damm bricht",
+"ita": "Quando gli argini si rompono",
+"spa": "Caen las defensas"
+},
+"11621": {
+"eng": "Avenge the Fallen Hunter",
+"fre": "Venger le chasseur tombé",
+"ger": "Den gefallenen Jäger rächen",
+"ita": "Vendica il cacciatore caduto",
+"spa": "Vengando al cazador caído"
+},
+"11622": {
+"eng": "Snowball Fight",
+"fre": "Bataille de boules de neige",
+"ger": "Schneeballschlacht",
+"ita": "Guerra con le palle di neve",
+"spa": "Bolazos de nieve"
+},
+"11623": {
+"eng": "The Desert Gourmand",
+"fre": "Le gourmet du désert",
+"ger": "Der Wüstengourmet",
+"ita": "Il ghiottone del deserto",
+"spa": "El glotón del desierto"
+},
+"11624": {
+"eng": "Bump Off Barioth",
+"fre": "Barioth liquidé",
+"ger": "Barioth-Ballerei",
+"ita": "Batti un Barioth",
+"spa": "Liquidar a un Barioth"
+},
+"11625": {
+"eng": "Accident Investigation",
+"fre": "Enquête après accident",
+"ger": "Unfall-Untersuchung",
+"ita": "Indagini sull'incidente",
+"spa": "Investigación del accidente"
+},
+"11626": {
+"eng": "The Creeping Venom",
+"fre": "Venin progressif",
+"ger": "Schleichendes Gift",
+"ita": "Veleno insidioso",
+"spa": "La ponzoña sigilosa"
+},
+"11627": {
+"eng": "Erratic Electricity",
+"fre": "Décharge électrique",
+"ger": "Verirrte Elektrizität",
+"ita": "Elettricità incontrollata",
+"spa": "Electricidad errática"
+},
+"11628": {
+"eng": "Thunder on the Tundra",
+"fre": "Tonnerre sur la toundra",
+"ger": "Donner in der Tundra",
+"ita": "Terrore nella tundra",
+"spa": "Tormenta en la tundra"
+},
+"11629": {
+"eng": "Sand Storm",
+"fre": "Tempête de sable",
+"ger": "Sandsturm",
+"ita": "Tempesta di sabbia",
+"spa": "Tormenta de arena"
+},
+"11630": {
+"eng": "Monster Fisher",
+"fre": "Pêcheur de monstres",
+"ger": "Monsterfischer",
+"ita": "Pesca miracolosa",
+"spa": "Pesca de monstruos"
+},
+"11631": {
+"eng": "Island Warfare",
+"fre": "Guerre insulaire",
+"ger": "Inselkrieg",
+"ita": "Guerra sull'isola",
+"spa": "Guerra en la isla"
+},
+"11632": {
+"eng": "Command Performance",
+"fre": "Spectacle sur commande",
+"ger": "Befehlsleistung",
+"ita": "Spettacolo a richiesta",
+"spa": "Actuación por encargo"
+},
+"11633": {
+"eng": "[Advanced] Lawless Ludroth",
+"fre": "[Avancé] Ludroth déchaînés",
+"ger": "[Fortg.] Listige Ludrothe",
+"ita": "[Avanzata] Ludroth ovunque",
+"spa": "[Avanzada] Descontrol Ludroth"
+},
+"11634": {
+"eng": "[Advanced] Plesioth Pains",
+"fre": "[Avancé] Plesioth furieux",
+"ger": "[Fortg.] Plesioth-Schmerzen",
+"ita": "[Avanzata] Dolori Plesioth",
+"spa": "[Avanzada] Dolor Plesioth"
+},
+"11635": {
+"eng": "[Advanced] Raging Queens",
+"fre": "[Avancé] Reines enragées",
+"ger": "[Fortg.] Rasende Königinnen",
+"ita": "[Avanzata] Regine furiose",
+"spa": "[Avanzada] Reinas furiosas"
+},
+"11636": {
+"eng": "[Advanced] Barroth Brigade",
+"fre": "[Avancé] Brigade Barroth",
+"ger": "[Fortg.] Barroth-Brigade",
+"ita": "[Avanzata] Esercito Barroth",
+"spa": "[Avanzada] Brigada Barroth"
+},
+"11637": {
+"eng": "[Advanced] Pack Mentality",
+"fre": "[Avancé] Esprit de meute",
+"ger": "[Fortg.] Rudeltiere",
+"ita": "[Avanzata] Legge del branco",
+"spa": "[Avanzada] Empuje colectivo"
+},
+"11638": {
+"eng": "[Advanced] Troubling Tremors",
+"fre": "[Avancé] Secousses gênantes",
+"ger": "[Fortg.] Beunruhigende Beben",
+"ita": "[Avanzata] Boato assordante",
+"spa": "[Avanzada] Temblor alarmante"
+},
+"11639": {
+"eng": "[Advanced] Knight Fishing",
+"fre": "[Avancé] Chevalier pêcheur",
+"ger": "[Fortg.] Ritter-Angeln",
+"ita": "[Avanzata] A caccia di Gobul",
+"spa": "[Avanzada] Pesca caballerosa"
+},
+"11640": {
+"eng": "[Advanced] Qurupeco Chorus",
+"fre": "[Avancé] Chœur de Qurupeco",
+"ger": "[Fortg.] Qurupeco-Chor",
+"ita": "[Avanzata] Coro di Qurupeco",
+"spa": "[Avanzada] Coro Qurupeco"
+},
+"11641": {
+"eng": "[Advanced] Tough Gig",
+"fre": "[Avancé] Mission brutale",
+"ger": "[Fortg.] Schwerer Gig",
+"ita": "[Avanzata] Compito arduo",
+"spa": "[Avanzada] Proeza \"gig-ante\""
+},
+"11643": {
+"eng": "[Advanced] Miracle Drug",
+"fre": "[Avancé] Remède miracle",
+"ger": "[Fortg.] Wundermittel",
+"ita": "[Avanzata] Cura miracolosa",
+"spa": "[Avanzada] Medicina milagrosa"
+},
+"11644": {
+"eng": "[Advanced] Seeing Green",
+"fre": "[Avancé] Couleur de l'espoir",
+"ger": "[Fortg.] Grün sehen",
+"ita": "[Avanzata] Pinne verdi",
+"spa": "[Avanzada] Verde por doquier"
+},
+"11645": {
+"eng": "[Advanced] Snow Stampede",
+"fre": "[Avancé] Toundra piétinée",
+"ger": "[Fortg.] Schnee-Stampede",
+"ita": "[Avanzata] Valanghe di neve",
+"spa": "[Avanzada] Avalancha"
+},
+"11646": {
+"eng": "[Advanced] Beauty Kills",
+"fre": "[Avancé] La beauté tue",
+"ger": "[Fortg.] Tödliche Schönheit",
+"ita": "[Avanzata] Bellezza fatale",
+"spa": "[Avanzada] Bellezas que matan"
+},
+"11647": {
+"eng": "[Advanced] Shock Treatment  ",
+"fre": "[Avancé] Électrochocs",
+"ger": "[Fortg.] Schocktherapie",
+"ita": "[Avanzata] Terapia d'urto",
+"spa": "[Avanzada] Terapia de choque"
+},
+"11648": {
+"eng": "[Advanced] Today's Special",
+"fre": "[Avancé] Menu du jour",
+"ger": "[Fortg.] Tagesgericht",
+"ita": "[Avanzata] Piatto del giorno",
+"spa": "[Avanzada] Menú del día"
+},
+"11649": {
+"eng": "[Advanced] Tale of Tails",
+"fre": "[Avancé] Bêtes à queue",
+"ger": "[Fortg.] Schweif-Legende",
+"ita": "[Avanzata] Colpo di coda",
+"spa": "[Avanzada] La historia colea"
+},
+"11650": {
+"eng": "[Advanced] Ludroth Ambush",
+"fre": "[Avancé] Embuscade Ludroth",
+"ger": "[Fortg.] Ludroth-Hinterhalt",
+"ita": "[Avanzata] Imboscata Ludroth",
+"spa": "[Avanzada] Emboscada Ludroth"
+},
+"11651": {
+"eng": "[Advanced] Pretty and Pink",
+"fre": "[Avancé] Monstre rose",
+"ger": "[Fortg.] Reizend in Rosa",
+"ita": "[Avanzata] Rosa è bello",
+"spa": "[Avanzada] La bella y la rosa"
+},
+"11652": {
+"eng": "[Advanced] Field Study",
+"fre": "[Avancé] Pour la science",
+"ger": "[Fortg.] Feldforschung",
+"ita": "[Avanzata] Studi di settore",
+"spa": "[Avanzada] Trabajo de campo"
+},
+"11653": {
+"eng": "[Advanced] Fishin' Mission",
+"fre": "[Avancé] Mission de pêche",
+"ger": "[Fortg.] Angelmission",
+"ita": "[Avanzata] Missione di pesca",
+"spa": "[Avanzada] Misión de pesca"
+},
+"11654": {
+"eng": "[Advanced] Silver Slayers",
+"fre": "[Avancé] Tueurs argentés",
+"ger": "[Fortg.] Silber-Schlächter",
+"ita": "[Avanzata] Ferite sospette",
+"spa": "[Avanzada] Asesinos de élite"
+},
+"11655": {
+"eng": "[Advanced] Third Strike",
+"fre": "[Avancé] Troisième coup",
+"ger": "[Fortg.] Dritter Schlag",
+"ita": "[Avanzata] Tris di mostri",
+"spa": "[Avanzada] Tercer impacto"
+},
+"11656": {
+"eng": "[Advanced] Noble Nuisance",
+"fre": "[Avancé] Nuisance noble",
+"ger": "[Fortg.] Noble Nervensäge",
+"ita": "[Avanzata] Nobile seccatura",
+"spa": "[Avanzada] Noble incordio"
+},
+"11657": {
+"eng": "[Advanced] Forest Fracas",
+"fre": "[Avancé] Charivari en forêt",
+"ger": "[Fortg.] Wald-Wut",
+"ita": "[Avanzata] Rissa in foresta",
+"spa": "[Avanzada] Reyerta forestal"
+},
+"11658": {
+"eng": "[Advanced] Peak Performers",
+"fre": "[Avancé] Stars du spectacle",
+"ger": "[Fortg.] Gipfelstürmer",
+"ita": "[Avanzata] Esibizionisti",
+"spa": "[Avanzada] Rendimiento total"
+},
+"11701": {
+"eng": "Harvest Tour: Volcano",
+"fre": "Visite : Volcan",
+"ger": "Erntetour: Vulkan",
+"ita": "Tour: Vulcano",
+"spa": "Tour: Volcán"
+},
+"11702": {
+"eng": "Break the Brachydios",
+"fre": "Analyse du Brachydios",
+"ger": "Den Brachydios brechen",
+"ita": "Cattura il Brachydios",
+"spa": "A cazar Brachydios"
+},
+"11703": {
+"eng": "The Horned Wyvern",
+"fre": "Le Wyvern à cornes",
+"ger": "Der gehörnte Wyvern",
+"ita": "Il wyvern cornuto",
+"spa": "Wyvern cornudo"
+},
+"11704": {
+"eng": "Midnight Madness",
+"fre": "Folie nocturne",
+"ger": "Mitternachtswahnsinn",
+"ita": "Una notte di follia",
+"spa": "Locura a medianoche"
+},
+"11705": {
+"eng": "Desert Storm",
+"fre": "Tempête dans le désert",
+"ger": "Wüstensturm",
+"ita": "Bufera del deserto",
+"spa": "Tormenta del desierto"
+},
+"11706": {
+"eng": "The Thrill of the Hunt",
+"fre": "Le frisson de la chasse",
+"ger": "Die Spannung der Jagd",
+"ita": "Il brivido della caccia",
+"spa": "La emoción de la caza"
+},
+"11707": {
+"eng": "Ace in the Hole",
+"fre": "Un atout dans la manche",
+"ger": "Ass im Ärmel",
+"ita": "Asso nella manica",
+"spa": "As bajo la manga"
+},
+"11708": {
+"eng": "Rathalos Alert",
+"fre": "Rhatalos poursuite",
+"ger": "Das Ende eines Rathalos",
+"ita": "Allarme Rathalos",
+"spa": "Alerta Rathalos"
+},
+"11709": {
+"eng": "Azure Attack",
+"fre": "Attaque azur",
+"ger": "Azurner Angriff",
+"ita": "Azzurro come il cielo",
+"spa": "Ataque celeste"
+},
+"11710": {
+"eng": "Volcanic Activity",
+"fre": "Activité volcanique",
+"ger": "Vulkanische Aktivitäten",
+"ita": "Attività vulcanica",
+"spa": "Actividad volcánica"
+},
+"11711": {
+"eng": "Desert Desertion",
+"fre": "Désertion désertique",
+"ger": "Wüsten-Einsamkeit",
+"ita": "Perso nel deserto",
+"spa": "Deserción desértica"
+},
+"11712": {
+"eng": "Hungry Eyes",
+"fre": "Les yeux voraces",
+"ger": "Hungrige Augen",
+"ita": "Occhi di fuoco",
+"spa": "Ojos hambrientos"
+},
+"11713": {
+"eng": "Silent but Deadly",
+"fre": "Silencieux mais mortels",
+"ger": "Leise, aber tödlich",
+"ita": "Silenzioso e letale",
+"spa": "Silencio mortal"
+},
+"11714": {
+"eng": "Night Stalker",
+"fre": "Prédateur nocturne",
+"ger": "Nächtlicher Pirscher",
+"ita": "Molestatore notturno",
+"spa": "Acecho nocturno"
+},
+"11715": {
+"eng": "Infernal Overlord",
+"fre": "Seigneur infernal",
+"ger": "Höllischer Hochfürst",
+"ita": "Signore dell'inferno",
+"spa": "Gran señor infernal"
+},
+"11716": {
+"eng": "Souls of Darkness",
+"fre": "Âmes des ténèbres",
+"ger": "Seelen der Dunkelheit",
+"ita": "Spiriti delle tenebre",
+"spa": "Almas de la oscuridad"
+},
+"11717": {
+"eng": "Hunting the Hunter",
+"fre": "Chasse au chasseur",
+"ger": "Jagd auf den Jäger",
+"ita": "A caccia del cacciatore",
+"spa": "Cazador cazado"
+},
+"11718": {
+"eng": "The Fisherman's Fiend",
+"fre": "Le démon du pêcheur",
+"ger": "Fischers Feind",
+"ita": "Il nemico del pescatore",
+"spa": "El demonio del pescador"
+},
+"11719": {
+"eng": "Ruler of Two Realms",
+"fre": "Maître de deux royaumes",
+"ger": "Herrscher zweier Reiche",
+"ita": "Re di due regni",
+"spa": "Gobernante de dos reinos"
+},
+"11720": {
+"eng": "A Sea of Wyverns",
+"fre": "Une mer de Wyvern",
+"ger": "Ein Wyvern-Meer",
+"ita": "Un mare di wyvern",
+"spa": "Un mar de wyverns"
+},
+"11721": {
+"eng": "Denizen of the Molten Deep",
+"fre": "Profondeurs en fusion",
+"ger": "Bewohner der Schmelztiefe",
+"ita": "Abitatori delle profondità",
+"spa": "Morador de la lava"
+},
+"11722": {
+"eng": "Echo Location",
+"fre": "Écholocalisation",
+"ger": "Echo-Ort",
+"ita": "Echi di ghiaccio",
+"spa": "Ecolocación"
+},
+"11723": {
+"eng": "Deep-six a Deviljho",
+"fre": "Liquider un Deviljho",
+"ger": "Zur Hölle mit dem Dämonjho",
+"ita": "Sbarazzati di un Deviljho",
+"spa": "Derribar al Deviljho"
+},
+"11724": {
+"eng": "Save the Princess!",
+"fre": "Sauvez la princesse !",
+"ger": "Rette die Prinzessin!",
+"ita": "Salva la principessa!",
+"spa": "¡Salva a la princesa!"
+},
+"11725": {
+"eng": "[Canteen] Cold Day in Hell",
+"fre": "[Cantine] Enfer glacé",
+"ger": "[Kantine] Frost in der Hölle",
+"ita": "[Mensa] Bevanda ghiacciata",
+"spa": "[Cantina] Infierno helado"
+},
+"11726": {
+"eng": "[Advanced] Diablos Three",
+"fre": "[Avancé] Triple Diablos",
+"ger": "[Fortg.] Diablos-Trio",
+"ita": "[Avanzata] Diablos III",
+"spa": "[Avanzada] Tres Diablos"
+},
+"11727": {
+"eng": "[Advanced] Feel the Heat",
+"fre": "[Avancé] Chaleur intense",
+"ger": "[Fortg.] Hitzewelle",
+"ita": "[Avanzata] L'ira della terra",
+"spa": "[Avanzada] Siente el calor"
+},
+"11728": {
+"eng": "[Advanced] The Sea of Flame",
+"fre": "[Avancé] Mer de flammes",
+"ger": "[Fortg.] Flammenmeer",
+"ita": "[Avanzata] Il mare di fuoco",
+"spa": "[Avanzada] Mar de llamas"
+},
+"11729": {
+"eng": "[Advanced] Forest Folly",
+"fre": "[Avancé] Folie en forêt",
+"ger": "[Fortg.] Wald-Wahnsinn",
+"ita": "[Avanzata] Foresta affollata",
+"spa": "[Avanzada] Desmadre forestal"
+},
+"11730": {
+"eng": "[Advanced] Rathalos Summit",
+"fre": "[Avancé] Réunion de Rathalos",
+"ger": "[Fortg.] Rathalos-Treffen",
+"ita": "[Avanzata] Summit Rathalos",
+"spa": "[Avanzada] Cumbre Rathalos"
+},
+"11731": {
+"eng": "[Advanced] Lagiacrus Alert",
+"fre": "[Avancé] Alerte Lagiacrus",
+"ger": "[Fortg.] Lagiacrus-Alarm",
+"ita": "[Avanzata] Allarme Lagiacrus",
+"spa": "[Avanzada] Alerta Lagiacrus"
+},
+"11732": {
+"eng": "[Advanced] Crimson Crisis",
+"fre": "[Avancé] Crise vermillon",
+"ger": "[Fortg.] Karmesin-Krise",
+"ita": "[Avanzata] Crisi cremisi",
+"spa": "[Avanzada] Crisis carmesí"
+},
+"11733": {
+"eng": "[Advanced] Cloudless Thunder",
+"fre": "[Avancé] Foudre sans nuages",
+"ger": "[Fortg.] Wolkenloser Donner",
+"ita": "[Avanzata] Tuono senza nubi",
+"spa": "[Avanzada] Trueno sereno"
+},
+"11734": {
+"eng": "[Advanced] Nerves of Steel",
+"fre": "[Avancé] Nerfs d'acier",
+"ger": "[Fortg.] Nerven aus Stahl",
+"ita": "[Avanzata] Nervi d'acciaio",
+"spa": "[Avanzada] Nervios de acero"
+},
+"11735": {
+"eng": "[Advanced] Death's Embrace",
+"fre": "[Avancé] Étreinte mortelle",
+"ger": "[Fortg.] Tödliche Umarmung",
+"ita": "[Avanzata] Abbraccio mortale",
+"spa": "[Avanzada] Poder de la muerte"
+},
+"11736": {
+"eng": "[Advanced] Twister Trio",
+"fre": "[Avancé] Trois tornades",
+"ger": "[Fortg.] Tornado-Trio",
+"ita": "[Avanzata] Trio di tornado",
+"spa": "[Avanzada] Tornado triple"
+},
+"11737": {
+"eng": "[Advanced] Blue, Blue Skies",
+"fre": "[Avancé] Ciel bleu",
+"ger": "[Fortg.] Himmelblaues Blau",
+"ita": "[Avanzata] Cieli azzurri",
+"spa": "[Avanzada] Azul como el cielo"
+},
+"11738": {
+"eng": "[Advanced] Breaking the Ice",
+"fre": "[Avancé] Brise-glace",
+"ger": "[Fortg.] Eisbrecher",
+"ita": "[Avanzata] Rompighiaccio",
+"spa": "[Avanzada] Romper el hielo"
+},
+"11739": {
+"eng": "[Advanced] Ivory Indignation",
+"fre": "[Avancé] Indignation ivoire",
+"ger": "[Fortg.] Elfenbein-Empörung",
+"ita": "[Avanzata] Minaccia d'avorio",
+"spa": "[Avanzada] Cólera marmórea"
+},
+"11740": {
+"eng": "[Advanced] White Noise",
+"fre": "[Avancé] Bruit blanc",
+"ger": "[Fortg.] Weißes Rauschen",
+"ita": "[Avanzata] Rumore bianco",
+"spa": "[Avanzada] Blanco nuclear"
+},
+"11741": {
+"eng": "[Advanced] A Burnt Offering",
+"fre": "[Avancé] Une offrande brûlée",
+"ger": "[Fortg.] Brandopfer",
+"ita": "[Avanzata] Dono di cenere",
+"spa": "[Avanzada] Ofrenda quemada"
+},
+"11742": {
+"eng": "[Advanced] Triple Threat",
+"fre": "[Avancé] Triple menace",
+"ger": "[Fortg.] Dreifach-Bedrohung",
+"ita": "[Avanzata] Tripla minaccia",
+"spa": "[Avanzada] Triple amenaza"
+},
+"11743": {
+"eng": "[Advanced] Plain Dangerous",
+"fre": "[Avancé] Plaine dangereuse",
+"ger": "[Fortg.] Einfach gefährlich",
+"ita": "[Avanzata] Pericoli in vista",
+"spa": "[Avanzada] Llano y peligroso"
+},
+"11744": {
+"eng": "[Advanced] Swift Shadows",
+"fre": "[Avancé] Ombres fuyantes",
+"ger": "[Fortg.] Schnelle Schatten",
+"ita": "[Avanzata] Ombre sfuggenti",
+"spa": "[Avanzada] Sombras veloces"
+},
+"11745": {
+"eng": "[Advanced] Crus Control",
+"fre": "[Avancé] Contrôle Lagiacrus",
+"ger": "[Fortg.] Crus-Kontrolle",
+"ita": "[Avanzata] Terrore in acqua",
+"spa": "[Avanzada] Lagiacrus a raya"
+},
+"11746": {
+"eng": "[Advanced] Hot Feet",
+"fre": "[Avancé] Charbons ardents",
+"ger": "[Fortg.] Heiße Sohle",
+"ita": "[Avanzata] Tracce fresche",
+"spa": "[Avanzada] Sobre las brasas"
+},
+"11747": {
+"eng": "[Advanced] Tyrant Terror",
+"fre": "[Avancé] Terreur des tyrans",
+"ger": "[Fortg.] Tyrannen-Terror",
+"ita": "[Avanzata] Terrore tiranno",
+"spa": "[Avanzada] Tiranía de terror"
+},
+"11748": {
+"eng": "[Advanced] Power Couple",
+"fre": "[Avancé] Couple puissant",
+"ger": "[Fortg.] Power-Pärchen",
+"ita": "[Avanzata] Una bella coppia",
+"spa": "[Avanzada] Pareja poderosa"
+},
+"11749": {
+"eng": "[Advanced] Save the Tundra",
+"fre": "[Avancé] Sauvez la toundra",
+"ger": "[Fortg.] Tundra-Rettung",
+"ita": "[Avanzata] Salva la tundra",
+"spa": "[Avanzada] Salva la tundra"
+},
+"11750": {
+"eng": "[Advanced] Fate and Fire ",
+"fre": "[Avancé] Feu et destin",
+"ger": "[Fortg.] Feuriges Verhängnis",
+"ita": "[Avanzata] Fato e fiamme",
+"spa": "[Avanzada] Destino y fuego"
+},
+"11751": {
+"eng": "[Advanced] Horn Hunter",
+"fre": "[Avancé] Chasseur de cornes",
+"ger": "[Fortg.] Hornjäger",
+"ita": "[Avanzata] Cercasi corna",
+"spa": "[Avanzada] Cazacuernos"
+},
+"11752": {
+"eng": "[Advanced] Duty's Call",
+"fre": "[Avancé] Appel du devoir",
+"ger": "[Fortg.] Die Pflicht ruft",
+"ita": "[Avanzata] Il dovere chiama",
+"spa": "[Avanzada] El deber llama"
+},
+"11801": {
+"eng": "Ring of the Golden Lune",
+"fre": "Anneau de lune dorée",
+"ger": "Ring des Goldmonds",
+"ita": "Anello della luna dorata",
+"spa": "Círculo de la luna dorada"
+},
+"11802": {
+"eng": "Ring of the Silver Sol",
+"fre": "Anneau de soleil argenté",
+"ger": "Ring der Silbersonne",
+"ita": "Anello del sole argentato",
+"spa": "Círculo del sol plateado"
+},
+"11803": {
+"eng": "The Hammer and the Axe",
+"fre": "Le marteau et la hache",
+"ger": "Der Hammer und die Axt",
+"ita": "L'ascia e il martello",
+"spa": "El hacha y el martillo"
+},
+"11804": {
+"eng": "Rage Match",
+"fre": "Match de la fureur",
+"ger": "Wutkampf",
+"ita": "Match furioso",
+"spa": "Encuentro furioso"
+},
+"11805": {
+"eng": "Qurupeco Two-step",
+"fre": "Valse des Qurupeco",
+"ger": "Qurupeco-Duo",
+"ita": "Passo doppio del Qurupeco",
+"spa": "Pasodoble Qurupeco"
+},
+"11806": {
+"eng": "Ode to Barroth",
+"fre": "Ode au Barroth",
+"ger": "Ode an den Barroth",
+"ita": "Ode al Barroth",
+"spa": "Oda a Barroth"
+},
+"11807": {
+"eng": "Eyes of the Storm",
+"fre": "L'œil du cyclone",
+"ger": "Augen des Sturms",
+"ita": "Occhio ai cicloni",
+"spa": "El ojo del huracán"
+},
+"11809": {
+"eng": "[Canteen] Submarine Struggle",
+"fre": "[Cantine] Lutte sous-marine",
+"ger": "[Kantine] Unterwasserkampf",
+"ita": "[Mensa] Zuffa sottomarina",
+"spa": "[Cantina] Lucha submarina"
+},
+"11810": {
+"eng": "Hot and Bothered",
+"fre": "Chaleur(s)",
+"ger": "Paarungszeit",
+"ita": "In agitazione",
+"spa": "Hierve la sangre"
+},
+"11811": {
+"eng": "All-terrain Terror",
+"fre": "Terreur tout-terrain",
+"ger": "Terror ohne Grenzen",
+"ita": "Terrore misto",
+"spa": "Terror todoterreno"
+},
+"11812": {
+"eng": "Tundra Trump Cards",
+"fre": "Atouts de la toundra",
+"ger": "Tundra-Trümpfe",
+"ita": "Carte vincenti nella tundra",
+"spa": "Mano ganadora en la tundra"
+},
+"11813": {
+"eng": "Mountain Massacre",
+"fre": "Massacre en montagne",
+"ger": "Gebirgs-Gemetzel",
+"ita": "Massacro montano",
+"spa": "Masacre en las montañas"
+},
+"11814": {
+"eng": "Operation: Last Stand",
+"fre": "Opération Dernière bataille",
+"ger": "Operation: Letztes Gefecht",
+"ita": "Operazione: Ultima risorsa",
+"spa": "Operación: Último en pie"
+},
+"11815": {
+"eng": "Moonlit Tryst",
+"fre": "Rendez-vous au clair de lune",
+"ger": "Mondlicht-Stelldichein",
+"ita": "Incontro al chiaro di luna",
+"spa": "Encuentro bajo la luna"
+},
+"11816": {
+"eng": "Opposites Detract",
+"fre": "Les opposés s'affaiblissent",
+"ger": "Gegensätze stoßen sich ab",
+"ita": "Gli opposti si attraggono",
+"spa": "Polos opuestos se repelen"
+},
+"11817": {
+"eng": "Fang, Fang: You're Dead",
+"fre": "Crocs mortels",
+"ger": "Reißzahn um Reißzahn",
+"ita": "Zanne mortali",
+"spa": "Híncame el diente"
+},
+"11820": {
+"eng": "Best of Enemies",
+"fre": "Meilleurs ennemis",
+"ger": "Beste Feinde",
+"ita": "Il meglio dei nemici",
+"spa": "Enemigos colosales"
+},
+"11821": {
+"eng": "The Earth Quakers",
+"fre": "Tremblement de terre",
+"ger": "Die Erderschütterer",
+"ita": "I terrori della terra",
+"spa": "Terremotos"
+},
+"11822": {
+"eng": "The Sea Shakers",
+"fre": "Séisme sous-marin",
+"ger": "Die Meereserschütterer",
+"ita": "I terrori del mare",
+"spa": "Maremotos"
+},
+"11823": {
+"eng": "Festival on the Sea of Sand",
+"fre": "Festival de la Mer de sable",
+"ger": "Festival im Sandmeer",
+"ita": "Festival sul mare di sabbia",
+"spa": "Festival en el mar de arena"
+},
+"11824": {
+"eng": "The Invisible Predator",
+"fre": "Prédateur invisible",
+"ger": "Unsichtbares Raubtier",
+"ita": "Il predatore invisibile",
+"spa": "El depredador invisible"
+},
+"11825": {
+"eng": "Abyssal Awakening",
+"fre": "Éveil abyssal",
+"ger": "Tiefsee-Erwachen",
+"ita": "Risveglio negli abissi",
+"spa": "Despertar en el abismo"
+},
+"11826": {
+"eng": "Awesome Maw",
+"fre": "Mâchoire géante",
+"ger": "Starker Schlund",
+"ita": "Fauci spalancate",
+"spa": "Fauces sobrecogedoras"
+},
+"11827": {
+"eng": "Four Point Formation",
+"fre": "Quatuor",
+"ger": "Vierpunktformation",
+"ita": "Formazione a quattro stelle",
+"spa": "Formación perfecta"
+},
+"11828": {
+"eng": "Heavy Hitters",
+"fre": "Combat poids lourds",
+"ger": "Promi-Prügler",
+"ita": "Colpi pesanti",
+"spa": "Pegando fuerte"
+},
+"11829": {
+"eng": "The March of Victory",
+"fre": "Marche de la victoire",
+"ger": "Der Siegesmarsch",
+"ita": "La marcia della vittoria",
+"spa": "La marcha de la victoria"
+},
+"12201": {
+"eng": "The Fisherman's Fiend",
+"fre": "Le démon du pêcheur",
+"ger": "Fischers Feind",
+"ita": "Il nemico del pescatore",
+"spa": "El demonio del pescador"
+},
+"12202": {
+"eng": "Double Trouble",
+"fre": "Doubles ennuis",
+"ger": "Doppelter Ärger",
+"ita": "Guai per due",
+"spa": "Doble peligro"
+},
+"12401": {
+"eng": "Brachydios Mio!",
+"fre": "Brachydios Mío !",
+"ger": "Oh mein Brachydios!",
+"ita": "Brachydios mio!",
+"spa": "¡Brachydios mío!"
+},
+"12501": {
+"eng": "Ruler of Two Realms",
+"fre": "Maître de deux royaumes",
+"ger": "Herrscher zweier Reiche",
+"ita": "Re di due regni",
+"spa": "Gobernante de dos reinos"
+},
+"12502": {
+"eng": "Throne of the Abyss",
+"fre": "Trône des abysses",
+"ger": "Thron der Tiefsee",
+"ita": "Il sovrano degli abissi",
+"spa": "Trono del abismo"
+},
+"12701": {
+"eng": "Sticky Situation",
+"fre": "Situation poisseuse",
+"ger": "Heikle Lage",
+"ita": "Una situazione difficile",
+"spa": "Momento pringoso"
+},
+"12801": {
+"eng": "The Black Flame of Calamity",
+"fre": "Brasier noir de la calamité",
+"ger": "Schwarze Unheilsflamme",
+"ita": "La fiamma nera del disastro",
+"spa": "La llama negra del desastre"
+},
+"60000": {
+"eng": "Grudge Match: Lagombi",
+"fre": "Revanche : Lagombi",
+"ger": "Zweikampf: Lagombi",
+"ita": "Scontro: Lagombi",
+"spa": "Ajuste de cuentas: Lagombi"
+},
+"60001": {
+"eng": "Grudge Match: Purple Ludroth",
+"fre": "Revanche : Ludroth pourpre",
+"ger": "Zweikampf: Lila Ludroth",
+"ita": "Scontro: Ludroth purpureo",
+"spa": "Ajuste de cuentas: Ludroth-P"
+},
+"60002": {
+"eng": "Grudge Match: Barioth",
+"fre": "Revanche : Barioth",
+"ger": "Zweikampf: Barioth",
+"ita": "Scontro: Barioth",
+"spa": "Ajuste de cuentas: Barioth"
+},
+"60003": {
+"eng": "Grudge Match: Plesioth",
+"fre": "Revanche : Plesioth",
+"ger": "Zweikampf: Plesioth",
+"ita": "Scontro: Plesioth",
+"spa": "Ajuste de cuentas: Plesioth"
+},
+"60004": {
+"eng": "Grudge Match: Gigginox",
+"fre": "Revanche : Gigginox",
+"ger": "Zweikampf: Gigginox",
+"ita": "Scontro: Gigginox",
+"spa": "Ajuste de cuentas: Gigginox"
+},
+"60005": {
+"eng": "Grudge Match: Pink Rathian",
+"fre": "Revanche : Rathian rose",
+"ger": "Zweikampf: Rosa Rathian",
+"ita": "Scontro: Rathian rosa",
+"spa": "Ajuste cuentas: Rathian rosa"
+},
+"60006": {
+"eng": "Grudge Match: Rathalos",
+"fre": "Revanche : Rathalos",
+"ger": "Zweikampf: Rathalos",
+"ita": "Scontro: Rathalos",
+"spa": "Ajuste de cuentas: Rathalos"
+},
+"60007": {
+"eng": "Grudge Match: Nargacuga",
+"fre": "Revanche : Nargacuga",
+"ger": "Zweikampf: Nargacuga",
+"ita": "Scontro: Nargacuga",
+"spa": "Ajuste de cuentas: Nargacuga"
+},
+"60008": {
+"eng": "Grudge Match: Lagiacrus",
+"fre": "Revanche : Lagiacrus",
+"ger": "Zweikampf: Lagiacrus",
+"ita": "Scontro: Lagiacrus",
+"spa": "Ajuste de cuentas: Lagiacrus"
+},
+"60009": {
+"eng": "Grudge Match: R. Duramboros",
+"fre": "Revanche : Duramboros r.",
+"ger": "Zweikampf: Rost-Duramboros",
+"ita": "Scontro: Duramboros ruggin.",
+"spa": "Ajuste cuentas: Duramboros-H"
+},
+"60010": {
+"eng": "Grudge Match: Sea Power",
+"fre": "Revanche : pouvoir des mers",
+"ger": "Zweikampf: Meeresmacht",
+"ita": "Scontro: La forza del mare",
+"spa": "Aj. cuentas: Poder marino"
+},
+"60011": {
+"eng": "Grudge Match: S. Zinogre",
+"fre": "Revanche : Zinogre s.",
+"ger": "Zweikampf: Höllen-Zinogre",
+"ita": "Scontro: Zinogre stigeo",
+"spa": "Ajuste de cuentas: Zinogre-E"
+}
+}

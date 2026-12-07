@@ -1,0 +1,17 @@
+# saves, backups and test outputs never belong in the repo
+copie/
+backup-3u-*/
+test-out/
+private/
+# game files (extract them from your own copies) and local research
+rom3u/
+work/
+tools/emu/
+# build_maps.py report
+tools/data/unmatched.json
+# Python / build
+.venv/
+__pycache__/
+*.pyc
+app/build/
+app/dist/
