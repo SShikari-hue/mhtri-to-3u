@@ -89,8 +89,11 @@ BOWGUN_SERIES = {   # series: ({frame ids}, {barrel ids}, {stock ids}, 3U (kind,
 _BG = json.load(open(os.path.join(HERE, 'data', 'bowguns.json')))
 BOWGUN_DATA, BOWGUN_MAKE = _BG['frame_upgrades'], _BG['make_cost']
 
-# 3U skin colours (presets in code.bin 0xC066C4 / 0xC065E4 / 0xC06654) the Tri skin slider (0..3) is laid on
-SKIN_RAMP = [(0x3D, 0x36, 0x3E), (0xA1, 0x76, 0x4F), (0xCE, 0xAD, 0x94), (0xFA, 0xE4, 0xD9)]
+# Tri skin: average colour of the 4 skin textures the Tri slider blends (files/08/skin/m_skin.tpl, f_skin.tpl,
+# images 0-3, darkest -> lightest), by sex (0 male, 1 female). 3U multiplies its skin texture by the colour stored at
+# block 0x73E0 (new hunter: white = texture unchanged), so the Tri tone is written as its ratio to the lightest tone.
+TRI_SKIN = {0: [(0x27, 0x19, 0x16), (0x6D, 0x3C, 0x2A), (0xA0, 0x68, 0x3F), (0xAD, 0x85, 0x69)],
+            1: [(0x2D, 0x21, 0x1A), (0x94, 0x59, 0x38), (0x9C, 0x68, 0x40), (0xA3, 0x77, 0x5C)]}
 
 # 3U "[Canteen]" quest -> (same quest in Tri: same objective, client and description; ingredient flag the game sets
 # on clear, category)
@@ -147,17 +150,16 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     u.u32(0x5B2C, max(t['res_points'], 0))
     rep.info.append(f"Hunter: {t['name']} (Tri HR {t['hr']}), {t['zenny']}z, "
                     f"{t['playtime'] // 3600} h {t['playtime'] % 3600 // 60} min")
-    # innerwear colour: Tri 0x39BC RGBA -> 3U "Clothing Color" block 0x73E0 (same RGBA word, read into the player
-    # model at 0x99B9F0 next to hair/skin/feature colours)
-    u.u32(0x73E0 + 4, t['inner_color'])
-    # skin: Tri blends 4 skin textures (08/skin/?_skin.tpl, darkest 0 -> lightest 3) with a slider
-    # tone = face_type + eye/100; 3U stores a free RGBA colour (block 0x5768). Approximation: the slider is laid on
-    # 3U preset skin colours (darkest, tan, between, palest).
+    # innerwear colour: Tri 0x39BC RGBA -> 3U "Clothing Color" block 0x5768 (same 0xRRGGBBAA value)
+    u.u32(0x5768 + 4, t['inner_color'])
+    # skin: Tri blends 4 skin textures with a slider tone = face_type + eye/100 (0 darkest .. 3 lightest); 3U tints
+    # its skin texture with a colour (block 0x73E0). Approximation: tint = Tri tone / Tri lightest tone, per channel.
     tone = min(max(t['face_type'] + t['face_eye'] / 100, 0), 3)
     k = min(int(tone), 2)
-    a, b = SKIN_RAMP[k], SKIN_RAMP[k + 1]
-    rgb = [round(a[j] + (b[j] - a[j]) * (tone - k)) for j in range(3)]
-    u.u32(0x5768 + 4, rgb[0] << 24 | rgb[1] << 16 | rgb[2] << 8 | 0xFF)
+    ramp = TRI_SKIN[1 if t['sex'] else 0]
+    a, b, top = ramp[k], ramp[k + 1], ramp[3]
+    rgb = [min(255, round((a[j] + (b[j] - a[j]) * (tone - k)) * 255 / top[j])) for j in range(3)]
+    u.u32(0x73E0 + 4, rgb[0] << 24 | rgb[1] << 16 | rgb[2] << 8 | 0xFF)
     rep.approx.append('Looks: sex, face, hair, hair colour, voice and clothing colour copied; skin colour converted '
                       'approximately (Tri uses a skin slider, 3U a free colour); Tri\'s make-up was not converted '
                       '(3U default, you can change it in game).')

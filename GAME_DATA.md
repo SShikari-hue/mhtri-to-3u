@@ -249,13 +249,15 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   | 0xA6 | clothing type |
   | 0xA7 | voice |
   | 0x5766 | facial features |
-  | 0x5768 | skin colour, RGBA |
-  | 0x73E0 | clothing colour, RGBA |
+  | 0x5768 | clothing colour, RGBA |
+  | 0x73E0 | skin colour, RGBA: a tint multiplied with the skin texture (a new hunter has white) |
   | 0x73E8 / 0x73EC | feature colours 1 and 2 (alpha 0 = off) |
 
 - **Tri skin**: `tone = face_type + face_eye / 100` (0..3) blends the four textures `08/skin/?_skin.tpl`, from the
   darkest to the lightest.
-- **3U skin**: a free colour. The converter lays the slider over four preset 3U skin colours (`SKIN_RAMP`).
+- **3U skin**: a tint. The converter averages the four Tri textures (by sex) and writes the Tri tone as its ratio to the
+  lightest one (`TRI_SKIN`), so the lightest Tri tone is the untinted 3U skin.
+- The skin and clothing offsets agree with the MH3U Save Editor (Wii U offsets − 0x24).
 
 ## 12. Guild card and awards
 
