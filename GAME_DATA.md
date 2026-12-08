@@ -272,7 +272,37 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   - `tools/gen_award_tables.py` records the quests each check needs into `data/award_tables.json`.
   - `data/awards.json` maps Tri awards to 3U awards.
 
-## 13. Files in `tri2u3/data/`
+## 13. Other versions: 3U Europe, Monster Hunter 3G
+
+- **3U Europe** (title `00040000000B1D00`): same code addresses as USA and the very same save file. Only the save folder
+  differs. Tested in game.
+- **3G** (Japan, Rev 1, title `0004000000048100`): same file size and guild card layout. The header word is 0x2B.
+  The routines were matched function by function with the USA code (masked instructions + literal pools). The tables
+  the converter relies on are byte-identical in the two games: quest order (US 0xc43370 / JP 0xc394d8), story phase
+  pointers (0xbffdb8 / 0xbf5f20, 0xbffe7c / 0xbf5fe4), recipes, equipment counts (0xb02854 / 0xaf7840), card title rows
+  and monster rows (0xb075f8 / 0xafc5b4, 0xb07770 / 0xafc72c), and crowns for all 86 monsters. The award check
+  (0x898d7c / 0x88eebc) has the same 44 cases. Items: 3G has 1533; 3U appends its new ones after them.
+- **3G block layout** (block offsets, 3U → 3G):
+
+  | 3U | 3G | content |
+  |---|---|---|
+  | 0x0000-0x56C0 | same | character, pouches, boxes, equipment |
+  | 0x5708-0x576C | +0x18 | recipe bits, card looks, clothing |
+  | 0x576C / 0x5818 / 0x58C4 | 0x5784 / 0x5884 / 0x5984 | kills, captures, sizes: 86 entries → 128 |
+  | 0x5A1C-0x5A24 | +0x188 | quest points, HR |
+  | 0x5A24-0x5B2C | +0x1A0 | ..., resource points |
+  | 0x5E24-0x5E42 | +0x304 | farm levels |
+  | 0x5E46 (0xE8) | +0x468 | story / event flags, Poogie |
+  | 0x60B4 | 0x65C4 | item log |
+  | 0x617C | 0x668C | equipment register; per-kind bases 3G 0xc39b68 (smaller areas, 2000 bytes) |
+  | 0x6E74 | 0x6E5C | quest-clear bits |
+  | 0x6EC0-0x757C | −8 | Cha-Cha, looks, title words (0x7478 → 0x7470), announced awards |
+
+- **Check**: `MH3_REGION=jp tools/compare_engines_3g.py` runs 3G's own story chain, unlock helper (0x5e9fe0), card
+  refresh (0x9905e0) and award check on the 3G-laid-out file. Result: 30 variants × 2 modes, byte-identical, with no
+  write outside the known fields. In game, 3G loads the converted file and saves it back unchanged.
+
+## 14. Files in `tri2u3/data/`
 
 | File | Content | Built by |
 |---|---|---|
@@ -285,3 +315,4 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 | `bowguns.json` | Tri bowgun part make costs and frame upgrade costs | `tools/gen_bowgun_tables.py` |
 | `combos.json` | Tri recipe bit → 3U recipe bit | one-off matching of both recipe tables (section 10) |
 | `newgame_block.bin` | 3U new-game user block | the game's new-game routine, run in an emulator |
+| `newgame_block_3g.bin` | 3G new-game user block | 3G's new-game routine (0x990ae8), run in an emulator |

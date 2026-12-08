@@ -1,10 +1,11 @@
-"""Graphical converter MH Tri (Wii) -> MH3 Ultimate (3DS, USA). Stand-alone: works on any computer, needs no game.
+"""Graphical converter MH Tri (Wii) -> MH3 Ultimate (3DS, North America / Europe) or Monster Hunter 3G (Japan).
+Stand-alone: works on any computer, needs no game.
 
     python -m tri2u3.gui
 
-Start menu (automatic / manual conversion) -> configuration (Tri save file chosen by the user, character, name in
-3U, 3U slot, output folder) -> conversion with the report.
-The Tri save is only read. The output is a NEW folder inside the folder the user picked, holding the 3U hunter
+Game version (3U North America / Europe, or 3G) -> conversion type (automatic / manual) -> configuration (Tri save
+file chosen by the user, character, hunter name, save slot, output folder) -> conversion with the report.
+The Tri save is only read. The output is a NEW folder inside the folder the user picked, holding the hunter
 file (user1/user2/user3), the report and the instructions to install it: nothing existing is ever overwritten.
 """
 import json
@@ -24,7 +25,7 @@ if __package__ in (None, ''):
 
 from . import dolphin_save as ds              # noqa: E402
 
-APP_TITLE = 'MH Tri to MH3 Ultimate'
+APP_TITLE = 'MH Tri to MH3 Ultimate / MH3G'
 LIGHT = dict(bg='#edf2f1', surface='#ffffff', sunk='#e2eae8', line='#c9d5d2', ink='#13201f', muted='#566866',
              accent='#a95a17', accent_soft='#f4e3d2', sea='#1d6a65', sea_soft='#d6ebe8',
              ok='#26764a', ok_soft='#dcefe3', bad='#a83434', bad_soft='#f5dede', gold='#8a6400', gold_soft='#f7edc6')
@@ -32,9 +33,15 @@ DARK = dict(bg='#0e1615', surface='#15201e', sunk='#1b2826', line='#2b3b38', ink
             accent='#e39445', accent_soft='#3a2a1a', sea='#5cbcb2', sea_soft='#173431',
             ok='#6cc48f', ok_soft='#173222', bad='#e78585', bad_soft='#3a1c1c', gold='#eac54f', gold_soft='#3a3213')
 
+VERSIONS = {
+    'na': ('MH3 Ultimate', 'North America / Europe', '3U', 'MH3U',
+           'Monster Hunter 3 Ultimate for 3DS, North American or European version (the two use the same save file).'),
+    'jp': ('Monster Hunter 3G', 'Japan', '3G', 'MH3G',
+           'Monster Hunter 3G for 3DS, the Japanese version. The hunter file is laid out for 3G.'),
+}
 MODES = {
     'auto': ('Automatic conversion',
-             'Your hunter arrives in 3U where you were in Tri: the port key quests you are missing are marked as '
+             'Your hunter arrives in the new game where you were in Tri: the port key quests you are missing are marked as '
              'cleared, and the Tanzia story and your HR advance by themselves up to your level.'),
     'manual': ('Manual conversion',
                'Every quest you cleared in Tri stays cleared, but the port story starts over: you clear the key '
@@ -43,24 +50,24 @@ MODES = {
 SECTIONS = [('deep', 'Deep discrepancies', 'bad'), ('lost', 'Not carried over', 'gold'),
             ('approx', 'Carried over approximately', 'sea'), ('info', 'Done', 'ok')]
 
-README = """{name} - hunter converted from Monster Hunter Tri to Monster Hunter 3 Ultimate
+README = """{name} - hunter converted from Monster Hunter Tri to {game}
 ==================================================================================
 
-Hunter file: {slot}   (save slot {n} of the North American version of MH3 Ultimate)
+Hunter file: {slot}   (save slot {n} of {game}, save data folder of title {title})
 Conversion: {mode}
 
-The file goes into the MH3 Ultimate save folder. Slot {n} MUST be empty in the game: if there is already a
+The file goes into the {game} save folder. Slot {n} MUST be empty in the game: if there is already a
 hunter there, do not overwrite it (convert again and choose a free slot).
-Back up your 3U saves first.
+Back up your saves of that game first.
 
 3DS with Checkpoint
-  1. Start Checkpoint, select Monster Hunter 3 Ultimate and make a backup (Backup).
+  1. Start Checkpoint, select {game} and make a backup (Backup).
   2. On the SD card open the folder of the backup you just made (under /3ds/Checkpoint/saves/...).
   3. Copy the file "{slot}" into it. If that folder already has a file named "{slot}", stop: the slot is taken.
   4. In Checkpoint select that backup and restore it (Restore).
 
 3DS emulator (Azahar, Lime3DS, Citra)
-  1. Close the game. Right-click Monster Hunter 3 Ultimate -> Open Save Data Location.
+  1. Close the game. Right-click {game} -> Open Save Data Location.
   2. Copy the file "{slot}" there. If a file named "{slot}" already exists, stop: the slot is taken.
 
 What was carried over and what was not: see "report.txt".
@@ -139,6 +146,7 @@ class App(tk.Tk):
         except (OSError, ValueError):
             self.settings = {}
         self.mode = None
+        self.target = self.settings.get('target') if self.settings.get('target') in VERSIONS else 'na'
         self.tri = None
         self.q = queue.Queue()
         self._style()
@@ -156,8 +164,10 @@ class App(tk.Tk):
         self._hidden_toggle()
         self.body = ttk.Frame(self, padding=(28, 22))
         self.body.pack(fill='both', expand=True)
-        self.show_menu()
-        demo = os.environ.get('TRI2U3_DEMO', '')       # test hook: 'config:<mode>[:<tri file>:<output folder>]'
+        self.show_versions()
+        # test hook: TRI2U3_DEMO='config:<mode>[:<tri file>:<output folder>]', TRI2U3_TARGET=na|jp
+        demo = os.environ.get('TRI2U3_DEMO', '')
+        self.target = os.environ.get('TRI2U3_TARGET', self.target)
         if demo.startswith('config:'):
             parts = demo.split(':')
             self.show_config(parts[1])
@@ -280,14 +290,41 @@ class App(tk.Tk):
             return filedialog.askdirectory(parent=self, initialdir=start, title=title)
         return filedialog.askopenfilename(parent=self, initialdir=start, title=title)
 
-    # ------------------------------------------------------------------ screen 1: menu
+    # ------------------------------------------------------------------ screen 1: game version
+    def show_versions(self):
+        self.clear()
+        ttk.Label(self.body, text='Monster Hunter Tri to 3DS', style='H1.TLabel').pack(anchor='w')
+        ttk.Label(self.body, text='Converts a Monster Hunter Tri (Wii) hunter into a hunter for the 3DS game. Your '
+                                  'Tri save is only read: the new hunter is created in a folder of your choice.\n'
+                                  'Which version of the game do you have?',
+                  style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(4, 22))
+        for key in ('na', 'jp'):
+            title, region, _, _, comment = VERSIONS[key]
+            f = self.card(self.body)
+            ttk.Button(f, text='%s  —  %s' % (title, region), style='Mode.TButton',
+                       command=lambda k=key: self.pick_version(k)).pack(fill='x')
+            ttk.Label(f, text=comment, style='CardMuted.TLabel', wraplength=720,
+                      justify='left').pack(anchor='w', pady=(8, 2))
+
+    def pick_version(self, key):
+        self.target = key
+        self.settings['target'] = key
+        self.save_settings()
+        self.show_menu()
+
+    def game(self, i=2):
+        """Short game name ('3U' / '3G'), or another field of VERSIONS."""
+        return VERSIONS[self.target][i]
+
+    # ------------------------------------------------------------------ screen 2: conversion type
     def show_menu(self):
         self.clear()
-        ttk.Label(self.body, text='Monster Hunter Tri to MH3 Ultimate', style='H1.TLabel').pack(anchor='w')
-        ttk.Label(self.body, text='Converts a Monster Hunter Tri (Wii) hunter into a Monster Hunter 3 Ultimate '
-                                  '(3DS, North American version) hunter. Your Tri save is only read: the new hunter '
-                                  'is created in a folder of your choice.',
-                  style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(4, 22))
+        top = ttk.Frame(self.body)
+        top.pack(fill='x')
+        ttk.Button(top, text='← Back', command=self.show_versions).pack(side='left')
+        ttk.Label(top, text='%s (%s)' % (self.game(0), self.game(1)), style='H1.TLabel').pack(side='left', padx=14)
+        ttk.Label(self.body, text='How should the story be converted?',
+                  style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(10, 22))
         for key in ('auto', 'manual'):
             title, comment = MODES[key]
             f = self.card(self.body)
@@ -300,7 +337,7 @@ class App(tk.Tk):
                                   'was not.',
                   style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(10, 0))
 
-    # ------------------------------------------------------------------ screen 2: configuration
+    # ------------------------------------------------------------------ screen 3: configuration
     def show_config(self, mode):
         self.mode = mode
         self.tri = None
@@ -308,7 +345,7 @@ class App(tk.Tk):
         top = ttk.Frame(self.body)
         top.pack(fill='x', pady=(0, 12))
         ttk.Button(top, text='← Back', command=self.show_menu).pack(side='left')
-        ttk.Label(top, text=MODES[mode][0], style='H1.TLabel').pack(side='left', padx=14)
+        ttk.Label(top, text='%s · %s' % (MODES[mode][0], self.game(0)), style='H1.TLabel').pack(side='left', padx=14)
 
         outer = ttk.Frame(self.body)
         outer.pack(fill='both', expand=True)
@@ -346,7 +383,7 @@ class App(tk.Tk):
         self.tri_msg.pack(anchor='w', pady=(6, 0))
 
         # --- 2. name
-        f = self.card(inner, '2. Name in 3U', 'It stays the Tri name, but you can change it (at most 10 '
+        f = self.card(inner, '2. Name in %s' % self.game(), 'It stays the Tri name, but you can change it (at most 10 '
                                               'characters). The new name also goes on the guild card.')
         self.name_var = tk.StringVar()
         self.name_var.trace_add('write', lambda *a: self.validate())
@@ -361,7 +398,7 @@ class App(tk.Tk):
                                                            'overwritten.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
-        ttk.Label(row, text='3U save slot you will put it in:', style='Card.TLabel').pack(side='left')
+        ttk.Label(row, text='%s save slot you will put it in:' % self.game(), style='Card.TLabel').pack(side='left')
         self.slot_var = tk.StringVar(value=self.settings.get('slot', 'user2'))
         ttk.Combobox(row, textvariable=self.slot_var, state='readonly', width=8,
                      values=['user1', 'user2', 'user3']).pack(side='left', padx=8)
@@ -427,7 +464,7 @@ class App(tk.Tk):
 
     # --- output
     def pick_out(self):
-        p = self.ask_path(True, 'Folder in which to create the 3U hunter', self.out_var.get() or None)
+        p = self.ask_path(True, 'Folder in which to create the %s hunter' % self.game(), self.out_var.get() or None)
         if p:
             self.out_var.set(p)
 
@@ -455,10 +492,11 @@ class App(tk.Tk):
 
     # ------------------------------------------------------------------ screen 3: conversion
     def start(self):
+        target = self.target
         self.settings.update(out_dir=self.out_var.get(), slot=self.slot_var.get())
         self.save_settings()
         job = dict(tri=self.tri['path'], slot=self.tri['slot'], name=self.name_var.get().strip(), mode=self.mode,
-                   out=self.out_var.get(), u3slot=self.slot_var.get())
+                   out=self.out_var.get(), u3slot=self.slot_var.get(), target=target)
         self.show_progress()
         threading.Thread(target=self.worker, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -468,11 +506,12 @@ class App(tk.Tk):
             from .convert import convert
             u, rep, t = convert(job['tri'], job['slot'], port=job['mode'], name=job['name'],
                                 progress=lambda m: self.q.put(('step', m)))
-            data = bytes(u.d)
+            from .region3g import export, TARGETS
+            data = export(u, rep, job['target'])
             name = u.name()
             self.q.put(('step', 'Writing the files'))
             safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name)
-            folder = unique_dir(job['out'], 'MH3U - %s' % safe)
+            folder = unique_dir(job['out'], '%s - %s' % (VERSIONS[job['target']][3], safe))
             os.makedirs(folder)
             path = os.path.join(folder, job['u3slot'])
             with open(path + '.tmp', 'wb') as f:
@@ -482,7 +521,8 @@ class App(tk.Tk):
             with open(os.path.join(folder, 'report.txt'), 'w', encoding='utf-8') as f:
                 f.write(report_text(r))
             with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8') as f:
-                f.write(README.format(name=name, slot=job['u3slot'], n=job['u3slot'][-1],
+                game, title = TARGETS[job['target']]
+                f.write(README.format(name=name, slot=job['u3slot'], n=job['u3slot'][-1], game=game, title=title,
                                       mode=MODES[job['mode']][0]))
             self.q.put(('done', dict(report=r, name=name, folder=folder, path=path)))
         except Exception as e:                       # noqa: BLE001 - shown to the user
@@ -524,20 +564,20 @@ class App(tk.Tk):
 
     def show_result(self, res):
         self.clear()
-        ttk.Label(self.body, text='Done: %s is ready for 3U' % res['name'], style='H1.TLabel').pack(anchor='w')
+        ttk.Label(self.body, text='Done: %s is ready for %s' % (res['name'], self.game()), style='H1.TLabel').pack(anchor='w')
         f = self.card(self.body)
         f.pack_configure(pady=(12, 12))
         ttk.Label(f, text='Created the folder:', style='Card.TLabel').pack(anchor='w')
         ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=760, justify='left').pack(anchor='w')
-        ttk.Label(f, text='Inside you will find the file "%s" to copy into your 3U saves, report.txt and README.txt '
+        ttk.Label(f, text='Inside you will find the file "%s" to copy into your %s saves, report.txt and README.txt '
                           'with the instructions for 3DS (Checkpoint) and emulators.'
-                          % os.path.basename(res['path']), style='CardMuted.TLabel', wraplength=760,
+                          % (os.path.basename(res['path']), self.game()), style='CardMuted.TLabel', wraplength=760,
                   justify='left').pack(anchor='w', pady=(6, 0))
         bar = ttk.Frame(self.body)
         bar.pack(fill='x', pady=(0, 10))
         ttk.Button(bar, text='Open the folder', style='Accent.TButton',
                    command=lambda: self.open_folder(res['folder'])).pack(side='left')
-        ttk.Button(bar, text='New conversion', command=self.show_menu).pack(side='left', padx=8)
+        ttk.Button(bar, text='New conversion', command=self.show_versions).pack(side='left', padx=8)
 
         txtf = ttk.Frame(self.body)
         txtf.pack(fill='both', expand=True)

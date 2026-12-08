@@ -15,3 +15,5 @@ __pycache__/
 *.pyc
 app/build/
 app/dist/
+rom3u_eu/
+rom3g/

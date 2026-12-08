@@ -3,7 +3,8 @@ import struct,sys
 from unicorn import *
 from unicorn.arm_const import *
 import os
-CODE=os.environ.get('MH3U_CODE') or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'rom3u','code.bin')   # path of the MH3U USA code.bin (CLI); the GUI hands the bytes over with set_code()
+from .region import REGION
+CODE=os.environ.get('MH3U_CODE') or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'rom3g' if REGION=='jp' else 'rom3u','code.bin')   # path of the MH3U USA code.bin (CLI); the GUI hands the bytes over with set_code()
 _DATA=None
 def set_code(data):
     """Game code (decompressed code.bin of MH3U USA, already verified by tri2u3.rom)."""
@@ -22,9 +23,7 @@ class Emu:
         c=code_bytes()
         s.u=u=Uc(UC_ARCH_ARM,UC_MODE_ARM)
         u.mem_map(0x100000,0xD00000)            # text..bss
-        u.mem_write(0x100000,c[:0xA00000])
-        u.mem_write(0xB00000,c[0xA00000:0xA84000])
-        u.mem_write(0xB84000,c[0xA84000:])
+        u.mem_write(0x100000,c)                 # text, rodata and data are contiguous (file offset + 0x100000)
         u.mem_map(HEAP,0x1000000); u.mem_map(STACK-0x100000,0x100000); u.mem_map(STUBRET,0x10000)
         s.heap=HEAP; s.stubs=stubs or {}; s.calls=[]
         u.hook_add(UC_HOOK_CODE,s._code)

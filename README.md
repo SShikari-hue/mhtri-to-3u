@@ -7,8 +7,9 @@ It reads your Tri save and nothing else: no game files are needed. It writes a s
 (`user1`, `user2` or `user3`) that you put into an empty save slot. It then writes a report of what was carried
 over exactly, what was approximated and what could not be carried over.
 
-> **Status**: working, tested in the real game on a European (PAL) Tri save converted for the North American 3U.
-> Other regions are untested (see [Limits](#limits)). Always back up your 3U saves first.
+> **Status**: working, tested in the real game on a European (PAL) Tri save converted for the North American and
+> European 3U and for the Japanese Monster Hunter 3G. Other Tri regions are untested (see [Limits](#limits)).
+> Always back up your 3U saves first.
 
 ## Contents
 
@@ -42,10 +43,11 @@ warn about them. You can also run it from source with Python 3.10+ and Tk:
 python -m tri2u3.gui
 ```
 
-1. Pick **Automatic** or **Manual** conversion (see [Port story](#port-story-automatic-or-manual)).
-2. Choose the Tri `data00` file, the character, the hunter name, the 3U slot and an output folder.
-3. The app creates a new folder containing:
-   - the 3U hunter file;
+1. Pick your game: **MH3 Ultimate (North America / Europe)** or **Monster Hunter 3G (Japan)**.
+2. Pick **Automatic** or **Manual** conversion (see [Port story](#port-story-automatic-or-manual)).
+3. Choose the Tri `data00` file, the character, the hunter name, the save slot and an output folder.
+4. The app creates a new folder containing:
+   - the hunter file;
    - `report.txt`;
    - `README.txt`, with the install steps for a 3DS (Checkpoint) or a 3DS emulator.
 
@@ -57,6 +59,7 @@ python -m tri2u3 data00 user2 --port auto --report report.json
 
 | Option | Meaning |
 |---|---|
+| `--target us\|eu\|jp` | game version: `us` 3U North America (default), `eu` 3U Europe, `jp` Monster Hunter 3G |
 | `--slot N` | Tri character slot, 1-3 |
 | `--port auto\|manual` | how the port story is converted |
 | `--name NAME` | hunter name in 3U (at most 10 characters) |
@@ -77,6 +80,11 @@ usually your main hunter.
   1. Close the game.
   2. Right-click MH3U and choose *Open Save Data Location*.
   3. Copy the file there.
+
+The North American and European 3U use the very same file, so `--target eu` gives the same output as `us`; only
+the save folder differs (title `00040000000AE400` USA, `00040000000B1D00` Europe). Monster Hunter 3G
+(`0004000000048100`) needs `--target jp`: 3G stores some fields at other offsets, so the file is laid out for it.
+In 3G the name entry is Japanese: a name with letters outside plain Latin may not display correctly.
 
 ## How it works
 
@@ -196,10 +204,12 @@ go to the item box or into the report.
 
 ## Limits
 
-- **Regions**: developed and tested with a **European (PAL) Tri** save and the **North American 3U** (the only
-  English 3DS release). American and Japanese Tri saves have not been tested; they are expected to work only if their save layout is
-  the same. Other 3U
-  regions are not supported.
+- **Regions**: developed and tested with a **European (PAL) Tri** save. Targets: **3U North America and Europe**
+  (same file) and **Monster Hunter 3G** (Japan; the output is laid out for 3G and checked against 3G's own code).
+  American and Japanese Tri saves have not been tested; they are expected to work only if their save layout is
+  the same.
+- **3G equipment register**: 3G keeps "obtained" marks for fewer pieces per kind than 3U; marks beyond that limit
+  are left out (the report says how many). The equipment itself is carried over.
 - **One character per run**: run it again for another Tri character, with another empty 3U slot.
 - **Not carried over**, because 3U has no equivalent:
   - Loc Lac online quests that don't exist in 3U, and arena quests;

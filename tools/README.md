@@ -34,3 +34,7 @@ formats.
   and the oracle, and checks that the outputs are identical byte for byte.
 
 See [GAME_DATA.md](../GAME_DATA.md) for what each table means.
+
+- **`compare_engines_3g.py <data00> [n]`** (`MH3_REGION=jp`, needs `rom3g/code.bin`): the same comparison against
+  Monster Hunter 3G's code, on the file laid out by `tri2u3/region3g.py`; it also fails if the 3G code writes outside
+  the fields that module carries.
