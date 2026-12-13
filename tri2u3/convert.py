@@ -496,8 +496,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
 
     rep.info.append('Weapon usage: the Tri save does not record it (no per-weapon counters), so it starts at zero '
                     'in 3U.')
-    rep.approx.append('Argosy and fleet: Tri\'s ongoing argosy trades and fleet levels were not copied; resource '
-                      f'points were: {max(t["res_points"], 0)}.')
+    rep.approx.append('Argosy and Hunting Fleet: ships and boat levels are copied (see below), resource points too '
+                      f'({max(t["res_points"], 0)}); trades and voyages under way in Tri are not: 3U redesigned both '
+                      '(Argosy stopovers and Commodities, fleet destinations and Tackle). Collect them in Tri first.')
 
     # ---------------- hunting records
     step('Hunting log')
@@ -601,9 +602,15 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         ship_unlocks = [f + 0x32 for f in (0x5D, 0x5E) if f in t['progress']]
         mask_unlocks = [f + 0x32 for f in range(0x57, 0x5D) if f in t['progress']]
         skill_unlocks = [f + 0xFA for f in range(0x115, 0x12C) if f in t['progress']]
+        # Hunting Fleet boat levels: Tri progress flags 0x00-0x05 = the same 3U flags (same boats and levels)
+        fleet_unlocks = [f for f in range(0x00, 0x06) if f in t['progress']]
         data, filled, forced = st.run(bytes(u.d), set(set_q), port=(port == 'auto'), intro=INTRO_FLAGS,
-                                      unlocks=farm_unlocks + ship_unlocks + mask_unlocks + skill_unlocks)
+                                      unlocks=farm_unlocks + ship_unlocks + mask_unlocks + skill_unlocks
+                                      + fleet_unlocks)
         u.d[:] = data
+        if fleet_unlocks:
+            rep.info.append('Hunting Fleet: boat levels as in Tri ('
+                            + ', '.join(f'boat {i + 1} Lv{data[4 + 0x5B46 + 0xC * i]}' for i in range(3)) + ').')
         rep.info.append(f'Argosy: ships as in Tri ({1 + len(ship_unlocks)}). Cha-Cha: {len(mask_unlocks)} masks and '
                         f'{len(skill_unlocks)} skills learned in Tri carried over. Kayamba does not exist in Tri: when '
                         'he joins in the story the game gives him Cha-Cha\'s experience.')

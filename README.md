@@ -97,8 +97,8 @@ The converter **builds the 3U file from scratch** and never patches an existing 
 3. **Translate ids.** Tri and 3U number items, equipment, jewels, skills, monsters and quests differently. Every id
    goes through a map built from the official English names of both games. Where 3U renamed something, a manual
    override is used, added only after comparing the full game texts.
-4. **Replay progress with 3U's own rules.** Story progress, farm levels, argosy ships, Cha-Cha masks and skills, and
-   Poogie costumes are not copied as raw bits:
+4. **Replay progress with 3U's own rules.** Story progress, farm levels, argosy ships, fleet boat levels, Cha-Cha
+   masks and skills, and Poogie costumes are not copied as raw bits:
    - They are reproduced the way 3U itself would unlock them.
    - The 3U story chain, for example, advances one step at a time and only when its key quests are cleared. The
      converter replays it with tables recorded from the game's own code.
@@ -133,7 +133,7 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Quests | Every Tri quest that exists in 3U is marked as cleared, including the Loc Lac online quests that 3U kept under a new name. |
 | Story | The village and port stories are advanced to where you were in Tri, using 3U's own rules. |
 | Hunter Rank | Comes from the port urgent quests, as in 3U (see below). |
-| Farm, argosy | The Chief's Son's farm requests and the argosy ships are unlocked as in Tri. |
+| Farm, argosy, fleet | The Chief's Son's farm requests, the argosy ships and the Hunting Fleet boat levels are unlocked as in Tri. Trades and voyages still under way are not converted (3U redesigned both): collect them in Tri before converting. |
 | Cha-Cha | Experience, masks and skills are carried over. Kayamba gets Cha-Cha's experience when he joins, as the game does. |
 | Poogie | Name, worn costume and unlocked costumes are carried over. |
 | Canteen | Levels that 3U gives by talking (Itinerant Cook: grain; farm villager: vegetables; drinks) are set when your converted progress already allows those talks. The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared if you cleared it in Tri, with its level. The other "[Canteen]" quests are never marked cleared: play them in 3U. |
@@ -220,7 +220,7 @@ go to the item box or into the report.
   - Tri titles, which were tied to Tri's HR and hunt counts (3U unlocks its own title words from the converted
     progress);
   - weapon usage counts (Tri doesn't record them);
-  - ongoing argosy trades and fleet levels;
+  - argosy trades and fleet voyages still under way;
   - equipment missing from 3U (items and jewels missing from 3U are sold at their Tri price instead);
   - awards that 3U grants elsewhere or whose 3U requirements aren't met.
 - **Not converted yet**: Tri make-up (see the roadmap).
