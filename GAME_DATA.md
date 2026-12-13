@@ -56,7 +56,7 @@ Conventions:
 | 0x39C0 / 0x3AC0 | kills / captures per monster |
 | 0x3BC0 | smallest / largest size per monster (u16, u16) |
 | 0x3DE0 / 0x3DE4 | HR points / HR |
-| 0x3DE6, 0x3DE7 | make-up type and colour |
+| 0x3DE6, 0x3DE7 | "make-up": 0x3DE6 = eye colour 0-9 (cell of `08/skin/facemake.tpl` image 0), 0x3DE7 = face paint 0-12 (0 none, else image n + 12 × sex) |
 | 0x3F04 | resource points |
 | 0x40F8 / 0x40FA | guild card awards (12 bits each) |
 | 0x4104 | titles |
@@ -288,6 +288,10 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 
 - **Tri skin**: `tone = face_type + face_eye / 100` (0..3) blends the four textures `08/skin/?_skin.tpl`, from the
   darkest to the lightest.
+- **Make-up**: Tri draws the eye colour (atlas cell) and one of 12 face paints per sex (beards, scars, war paint,
+  eye masks, skull mask) from `facemake.tpl` (`face_makeup_set`, decomp fn_80047398.cpp). 3U has no eye colour (each
+  face texture has its own eye) and its features are the face model's `make01`-`make03` layers (small masks in the
+  64 × 64 face texture, tinted with the feature colours 1 and 2), different for every face: not converted.
 - **3U skin**: a tint. The converter averages the four Tri textures (by sex) and writes the Tri tone as its ratio to the
   lightest one (`TRI_SKIN`), so the lightest Tri tone is the untinted 3U skin.
 - The skin and clothing offsets agree with the MH3U Save Editor (Wii U offsets − 0x24).

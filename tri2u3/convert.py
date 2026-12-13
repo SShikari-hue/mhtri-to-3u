@@ -192,8 +192,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     rgb = [min(255, round((a[j] + (b[j] - a[j]) * (tone - k)) * 255 / top[j])) for j in range(3)]
     u.u32(0x73E0 + 4, rgb[0] << 24 | rgb[1] << 16 | rgb[2] << 8 | 0xFF)
     rep.approx.append('Looks: sex, face, hair, hair colour, voice and clothing colour copied; skin colour converted '
-                      'approximately (Tri uses a skin slider, 3U a free colour); Tri\'s make-up was not converted '
-                      '(3U default, you can change it in game).')
+                      'approximately (Tri uses a skin slider, 3U a free colour). Tri\'s eye colour and face paint have no '
+                      '3U equivalent (3U eyes come with the face, 3U features are light make-up drawn on each face): '
+                      '3U default, you can pick features in game.')
 
     # ---------------- Poogie: same 8 costumes in the same order in both games. Costumes 3-7 are unlocked by Tri
     # progress flags 0x46-0x4A (bought once from the barter shop / one talk) and by 3U story flags 0x78-0x7C

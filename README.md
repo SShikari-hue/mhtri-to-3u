@@ -223,14 +223,13 @@ go to the item box or into the report.
   - argosy trades and fleet voyages still under way;
   - equipment missing from 3U (items and jewels missing from 3U are sold at their Tri price instead);
   - awards that 3U grants elsewhere or whose 3U requirements aren't met.
-- **Not converted yet**: Tri make-up (see the roadmap).
+- **No 3U equivalent**: Tri eye colour and face paint (beards, scars, war paint, masks). 3U eyes come with the face
+  and 3U features are light make-up drawn on each face, so you choose them again in 3U.
 - **Story fill-in**: in automatic mode, some 3U-only key quests may be marked as cleared without rewards. You can
   replay them at any time.
 
 ## Roadmap
 
-- [ ] **Make-up → 3U facial features**: Tri make-up (type 0-9, colour 0-12) and 3U features use different images and
-  colour sets. This needs a visual comparison of the two games' face paints.
 - [ ] Test with American and Japanese Tri saves.
 - [ ] Canteen levels 3U gives in other ways (fish 0x2FC, grain 0x2FD, dairy 0x2FE): their source is not found yet.
 
