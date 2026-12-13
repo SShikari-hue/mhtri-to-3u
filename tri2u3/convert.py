@@ -121,6 +121,17 @@ TRI_SKIN = {0: [(0x27, 0x19, 0x16), (0x6D, 0x3C, 0x2A), (0xA0, 0x68, 0x3F), (0xA
 #  own text is 3U 11625, mapped in tools/build_maps.py)
 CANTEEN = {11107: ((1002, 10011, 15012), 0x2E8, 'Fish')}    # [Canteen] The Fisher King = Goldenfish Opportunity / Fine Kettle of Fish
 CANTEEN_SRC = {q for srcs, _, _ in CANTEEN.values() for q in srcs}
+# canteen levels the game gives by TALKING (not by quests), from the talk records of the Itinerant Cook (USA
+# 0xb8b42e, 3G 0xb81416), the farm villager (0xb8cafa.., 3G 0xb82ae2..) and the drinks (0xb8ec6a, 3G 0xb84c52):
+# (story flags the record needs, flag the talk sets, ingredient flag the game's setter 0x6013DC then sets, what).
+# In order: a record may need the previous one. Fish 0x2FC, grain 0x2FD and dairy 0x2FE have no talk record and
+# are left to the game, as are the [Canteen] quests (never marked cleared unless cleared in Tri: CANTEEN).
+CANTEEN_TALK = [((0x1D,), 0x2FB, 0x2EA, 'grain ingredients +1 level (Itinerant Cook)'),
+                ((0x23,), 0x2FF, 0x2EB, 'grain ingredients +1 level (Itinerant Cook)'),
+                ((0x1F,), 0x2F8, 0x2ED, 'vegetable ingredients +1 level (Rapscallions, farm)'),
+                ((0x28, 0x2F8), 0x2F9, 0x2EE, 'vegetable ingredients +1 level (Fatty Tomatoes, farm)'),
+                ((0x48, 0x2F9), 0x2FA, 0x2EF, 'vegetable ingredients +1 level (King Truffles, farm)'),
+                ((0x64,), 0x1F5, 0x2F3, 'drinks unlocked')]
 
 
 def quest_name(q, tri=False):
@@ -534,7 +545,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     # ---------------- canteen: 3U raises each ingredient category by story flags (setter 0x6013DC). One of the
     # "[Canteen]" quests is the same quest as Tri ones (same client and text, different title): mark it cleared and
     # raise the level the game gives for them. Tri's single kitchen tier (progress 0x23/0x28) has no 3U counterpart;
-    # the talk-driven levels are left to the game (their conditions are already met by the converted story).
+    # the talk-driven levels are set after the story (CANTEEN_TALK).
     step('Canteen')
     done = set(t['quests_done'])
     for x, (srcs, fl, what) in CANTEEN.items():
@@ -545,8 +556,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         u.set_story_flag(fl)
         rep.info.append(f'Canteen: {quest_name(x)} cleared in 3U (= {quest_name(hit[0], tri=True)} in Tri): '
                         f'{what} ingredients +1 level.')
-    rep.lost.append('Tri kitchen tier (unlocked by the village story) has no 3U equivalent: 3U canteen levels come '
-                    'from [Canteen] quests and from talking to the chef and the farm villager.')
+    rep.approx.append('Tri kitchen tier (village story) has no direct 3U equivalent: 3U canteen levels come from '
+                      'talks (converted below when your progress allows them) and from [Canteen] quests (not marked '
+                      'cleared: play them in 3U).')
 
     # ---------------- Cha-Cha: Tri and 3U share the same experience curve (levels 1-30 identical; 3U goes on to 50)
     step('Cha-Cha, recipes and logs')
@@ -623,6 +635,17 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                         'and leave you at the previous HR).'
                         + (f' Urgent quests cleared in Tri to replay ({len(held)}): '
                            + ', '.join(quest_name(q) for q in held) + '.' if held else ''))
+
+    # ---------------- canteen levels given by talks, now that the story flags are final
+    talk_lv = []
+    for conds, talk, ing, what in CANTEEN_TALK:
+        if all(u.story_flag(f) for f in conds) and not u.story_flag(talk):
+            u.set_story_flag(talk)
+            u.set_story_flag(ing)
+            talk_lv.append(what)
+    if talk_lv:
+        rep.info.append('Canteen: levels 3U gives by talking, already earned with your progress: '
+                        + '; '.join(talk_lv) + '.')
 
     # ---------------- HR (from the port urgent quests cleared, in order)
     step('Hunter Rank')

@@ -250,6 +250,13 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   - The flags come from "[Canteen]" quests and from talking to villagers.
 - **The one Tri match**: "[Canteen] The Fisher King" (11107) is the same quest as Tri "Goldenfish Opportunity"
   (1002, 10011) and "Fine Kettle of Fish" (15012), with the same client and text. It sets fish flag 0x2E8.
+- **Talks** (converted, `CANTEEN_TALK`): talk records of 16 bytes (u8 mode, 0, 0, u8 number of conditions, u16
+  condition flag 1, u16 condition flag 2, u16 flag set, u8 0xFF = no other check, .., u16 first message):
+  Itinerant Cook USA 0xb8b42e (3G 0xb81416): 0x1D -> 0x2FB, 0x23 -> 0x2FF; farm villager USA 0xb8cafa.. (3G
+  0xb82ae2..): 0x1F -> 0x2F8, 0x28 + 0x2F8 -> 0x2F9, 0x48 + 0x2F9 -> 0x2FA; drinks USA 0xb8ec6a (3G 0xb84c52):
+  0x64 -> 0x1F5. The setter (USA 0x6013DC, 3G 0x5f869c) then sets 0x2FB->0x2EA, 0x2FF->0x2EB, 0x2F8->0x2ED,
+  0x2F9->0x2EE, 0x2FA->0x2EF, 0x1F5->0x2F3. 0x2FC, 0x2FD and 0x2FE have no talk record (source not found).
+  Checked with `tools/check_canteen.py` (game setter + level function USA 0x606698, 3G 0x5fd870).
 - **Tri kitchen tier**: progress flags 0x23/0x28, set after the village urgent quests 2002/2004. There is no 3U
   counterpart.
 

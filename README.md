@@ -136,7 +136,7 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Farm, argosy | The Chief's Son's farm requests and the argosy ships are unlocked as in Tri. |
 | Cha-Cha | Experience, masks and skills are carried over. Kayamba gets Cha-Cha's experience when he joins, as the game does. |
 | Poogie | Name, worn costume and unlocked costumes are carried over. |
-| Canteen | The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared, with its ingredient level. |
+| Canteen | Levels that 3U gives by talking (Itinerant Cook: grain; farm villager: vegetables; drinks) are set when your converted progress already allows those talks. The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared if you cleared it in Tri, with its level. The other "[Canteen]" quests are never marked cleared: play them in 3U. |
 | Logs | The hunting log (kills, captures, sizes), item log, equipment register and known combination recipes are carried over. |
 | Guild card | Filled in as the game does. Awards are carried over when 3U confirms them. |
 
@@ -173,8 +173,9 @@ Something is carried over only when the two games really have the same thing:
 - **Quests**: a quest is mapped when 3U has the same title. A renamed quest is mapped only if its objective, client
   and description are identical; partial matches are left out.
 - **Awards**: an award needs the same award in 3U plus 3U's own check.
-- **Canteen**: 3U's canteen levels come from "[Canteen]" quests and from talking to villagers. Only one of those
-  quests also exists in Tri, so only that level is raised.
+- **Canteen**: 3U's canteen levels come from "[Canteen]" quests and from talking to villagers. The talks whose
+  conditions your progress already meets are converted (the same flags the game sets after the talk). Quest levels
+  are not: only "The Fisher King", the one such quest that also exists in Tri, counts if you cleared it there.
 
 Everything else is listed in the report instead of guessed.
 
@@ -231,7 +232,7 @@ go to the item box or into the report.
 - [ ] **Make-up → 3U facial features**: Tri make-up (type 0-9, colour 0-12) and 3U features use different images and
   colour sets. This needs a visual comparison of the two games' face paints.
 - [ ] Test with American and Japanese Tri saves.
-- [ ] Canteen levels that 3U gives through talks, if a Tri equivalent turns up.
+- [ ] Canteen levels 3U gives in other ways (fish 0x2FC, grain 0x2FD, dairy 0x2FE): their source is not found yet.
 - [ ] More renamed Loc Lac quests, if a full text comparison finds them.
 
 ## For developers
