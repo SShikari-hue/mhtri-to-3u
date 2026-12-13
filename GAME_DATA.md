@@ -81,6 +81,8 @@ Conventions:
   - 2000-2006: village urgent quests;
   - 9000s: arena;
   - 10000-10116 and 15000-15108: Loc Lac online quests;
+    renamed ones found by `tools/compare_quest_texts.py` (objective, client, description, failure text of every
+    quest; 3U QTDS = u32 length + UTF-8 string in groups of 5 languages) and listed in `build_maps.py` QUEST_OVERRIDE;
   - 14000-14002 and 19000-19001: events.
 - **Per-equipment flag table base by kind**: PAL `main.dol` (`TRI_EQ_BASE` in `convert.py`).
 

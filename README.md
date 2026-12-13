@@ -130,7 +130,7 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Armour colour | Pieces you recoloured keep the colour, if 3U lets you recolour that piece; the others get 3U's default colour. |
 | Jewels | Socketed jewels go back into the same pieces, following 3U's slot rules; jewels that no longer fit go to the box. |
 | Bowguns | A frame, barrel and stock from the same series become that series' first 3U bowgun. The cost of the frame upgrades is refunded. Other parts are refunded (see below). |
-| Quests | Every Tri quest that exists in 3U is marked as cleared, including the Loc Lac online quests that 3U kept under a new name. |
+| Quests | Every Tri quest that exists in 3U is marked as cleared, including the Loc Lac online quests that 3U kept under a new name (same objective, client and description: full text comparison of all quests). A Loc Lac quest whose 3U twin is a port urgent quest is not marked, so the story and HR only advance with what you played. |
 | Story | The village and port stories are advanced to where you were in Tri, using 3U's own rules. |
 | Hunter Rank | Comes from the port urgent quests, as in 3U (see below). |
 | Farm, argosy, fleet | The Chief's Son's farm requests, the argosy ships and the Hunting Fleet boat levels are unlocked as in Tri. Trades and voyages still under way are not converted (3U redesigned both): collect them in Tri before converting. |
@@ -233,7 +233,6 @@ go to the item box or into the report.
   colour sets. This needs a visual comparison of the two games' face paints.
 - [ ] Test with American and Japanese Tri saves.
 - [ ] Canteen levels 3U gives in other ways (fish 0x2FC, grain 0x2FD, dairy 0x2FE): their source is not found yet.
-- [ ] More renamed Loc Lac quests, if a full text comparison finds them.
 
 ## For developers
 

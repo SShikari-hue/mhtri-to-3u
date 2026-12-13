@@ -238,7 +238,10 @@ QUEST_OVERRIDE = {1046: [1510],     # The Horned Dragon -> The Horned Wyvern (Di
                   15017: [11625],   # [Advanced] Grab a Gobul -> Accident Investigation
                   15065: [11408],   # [Advanced] Lick a Lagiacrus -> The Fisherman's Fiend (4*, not the urgent 12201)
                   15066: [11624],   # [Advanced] Bump Off Barioth -> Bump Off Barioth
-                  15105: [11409]}   # The Princess's Pride -> Four Horns
+                  15105: [11409],   # The Princess's Pride -> Four Horns
+                  10100: [11203]}   # We Need a Hero -> The Wrath of Rathalos (Tri adds two subquests)
+# Same texts but NOT mapped: 10113 [Advanced] Double Trouble = 3U 12202 Double Trouble, a port urgent quest: marking it
+# cleared would advance the port story / HR past what the hunter played (tools/compare_quest_texts.py).
 qmap, qmiss = {}, []
 for q, v in tq.items():
     e, i = fix(v['eng']), fix(v.get('ita', ''))
