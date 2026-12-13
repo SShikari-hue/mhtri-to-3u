@@ -24,7 +24,8 @@ EARNED = CARD + 0x7AC               # 2 x u32
 ANNOUNCED = B + 0x7574              # 2 x u32
 LOG = CARD + 0x16C                  # 10 entries x 0xA0
 KILLS, CAPTURES, SIZES = B + 0x576C, B + 0x5818, B + 0x58C4
-# awards 3U grants elsewhere (farm, argosy, fleet, Cha-Cha, combinations...): not checkable here
+# awards the check routine never grants: 24, 28, 32-38 and 40 come with the card refresh (progress_awards), the others
+# elsewhere in the game (not checkable here)
 NOT_BY_CHECK = {2, 12, 24, 25, 26, 27, 28, 32, 33, 34, 35, 36, 37, 38, 40}
 HUNTED = {16: 25, 20: 24}           # award -> monster id (Jhen Mohran, Alatreon)
 CROWN_MODE = {41: 2, 42: 1, 43: 3}  # award -> 2 silver or better, 1 gold, 3 mini (code 0x89b42c)
@@ -94,8 +95,35 @@ def requirement_met(d, award):
     return None
 
 
-def grant(d, award, date):
-    """What the game's grant (0x99c350) does."""
+# Furnishings / commodities counted by awards 36 and 33 (3U item ids, lists 0xc06d00 and 0xc06cd0): "seen" items
+FURNISHINGS, COMMODITIES = (json.load(open(os.path.join(HERE, 'data', 'award_items.json')))[k]
+                            for k in ('furnishings', 'commodities'))
+MASK_FLAGS = [0x7D, 0x7E] + list(range(0x89, 0x8F)) + list(range(0x97, 0xA3))
+
+
+def progress_awards(d):
+    """Awards the game grants by itself whenever it refreshes the card (0x5de508, called by 0x99ac20), from the progress
+    in the save. 35 (5 pieces of every armour kind, 10 final weapons of every 3U weapon kind) is out of reach for a
+    converted hunter: Tri lacks several of those weapon kinds."""
+    from .story import flag
+    seen = lambda items: sum(_bit(d, B + 0x60B4, i) for i in items)
+    u8 = lambda o: d[B + o]
+    rules = {
+        24: lambda: all(flag(d, f) for f in MASK_FLAGS),                        # every mask and dance
+        28: lambda: sum(bin(x).count('1') for x in d[B + 0x5708:B + 0x5748]) >= 0xB0,     # every combination
+        32: lambda: all(u8(o) >= 3 for o in range(0x5E24, 0x5E28)),             # farm: 4 areas at level 3
+        33: lambda: seen(COMMODITIES) >= 23,
+        34: lambda: all(u8(o) >= 2 for o in (0x5B46, 0x5B52, 0x5B5E)),          # fishing fleet
+        36: lambda: seen(FURNISHINGS) >= 20,
+        37: lambda: all(flag(d, f) for f in range(0x2E4, 0x2F7)),               # every canteen ingredient
+        38: lambda: struct.unpack_from('<i', d, B + 0x5B30)[0] >= 1000000,      # another counter, not the points in hand
+        40: lambda: all(flag(d, f) for f in range(0x78, 0x7C)),                 # Poogie costumes
+    }
+    return [a for a, ok in rules.items() if not _bit(d, EARNED, a) and ok()]
+
+
+def grant(d, award, date, announced=True):
+    """What the game's grant (0x99c350) does; the award check also marks the award as announced."""
     if not _bit(d, EARNED, award):
         rec = bytearray(0xA0)
         rec[0], rec[1] = date.day, date.month
@@ -103,7 +131,8 @@ def grant(d, award, date):
         d[LOG + 0xA0:LOG + 0xA0 * 10] = d[LOG:LOG + 0xA0 * 9]
         d[LOG:LOG + 0xA0] = rec
         d[EARNED + award // 8] |= 1 << (award % 8)
-    d[ANNOUNCED + award // 8] |= 1 << (award % 8)
+    if announced:
+        d[ANNOUNCED + award // 8] |= 1 << (award % 8)
 
 
 def run(data, wanted, date=None):
@@ -112,8 +141,12 @@ def run(data, wanted, date=None):
     date = date or datetime.date.today()
     d = bytearray(data)
     titles = card.refresh(d)
-    granted, failed = [], {}
+    granted, failed = progress_awards(d), {}
+    for a in granted:
+        grant(d, a, date, announced=False)
     for a in wanted:
+        if a in granted:
+            continue
         if _bit(d, EARNED, a):
             failed[a] = 'requirement'
             continue

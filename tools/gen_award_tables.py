@@ -35,3 +35,19 @@ for a in QUEST_AWARDS:
     out[str(a)] = sorted({st.QT[i] for i in req})
     print(a, len(out[str(a)]), out[str(a)][:8])
 json.dump(out, open(os.path.join(ROOT, 'tri2u3', 'data', 'award_tables.json'), 'w'))
+
+# items counted by the furnishing (36) and commodity (33) awards: pointers at 0xc06d40, u16 ids ending with 0xFFFF
+# (3G has the same two lists)
+CODE = open(os.environ.get('MH3U_CODE') or os.path.join(ROOT, 'rom3u', 'code.bin'), 'rb').read()
+
+
+def id_list(a):
+    ids, o = [], a - 0x100000
+    while (v := int.from_bytes(CODE[o:o + 2], 'little')) != 0xFFFF:
+        ids.append(v)
+        o += 2
+    return ids
+
+
+json.dump({'furnishings': id_list(0xc06d00), 'commodities': id_list(0xc06cd0)},
+          open(os.path.join(ROOT, 'tri2u3', 'data', 'award_items.json'), 'w'))

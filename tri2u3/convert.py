@@ -19,6 +19,10 @@ N = M['names']
 MODES = ('auto', 'manual')
 # jewel slots of every 3U armour piece, by kind (tools/gen_armor_slots.py)
 ARMOR_SLOTS = json.load(open(os.path.join(HERE, 'data', 'armor_slots.json')))
+# armour levels and dyes of both games (tools/gen_armor_levels.py)
+ARMOR_LV = json.load(open(os.path.join(HERE, 'data', 'armor_levels.json')))
+# Tri sell price of every item (tools/gen_tri_prices.py): Tri items with no 3U item are sold at this price
+TRI_SELL = json.load(open(os.path.join(HERE, 'data', 'tri_sell.json')))
 
 KILLS, CAPTURES, SIZES, N_MON = 0x5770, 0x581C, 0x58C8, 86
 ITEM_SEEN = 0x60B8          # u32 words LE, bit id&31 of word id>>5 == byte id>>3 bit id&7 (code 0x99b5c0)
@@ -69,6 +73,22 @@ def tri_equip_name(k, i):
 def u3_equip_name(k, i):
     L = N['u3_equip'].get(str(k), [])
     return L[i] if i < len(L) else f'kind {k} #{i}'
+
+
+def armor_dye(k, i, rgb565, kind3, id3):
+    """Dye of a converted armour piece -> (record bytes 4-7 in 3U, True if a dye chosen in Tri is lost).
+    Pieces that cannot be recoloured in 3U keep 0. A piece still in its Tri default colour gets its 3U default, as
+    the game does when it files a new piece; a chosen one is widened like Tri does (equip_custom_color_rgba_get)."""
+    tri_default, dyeable = ARMOR_LV['tri_dye'][str(k)][str(i)]
+    chosen = rgb565 != tri_default and (rgb565 != 0 or dyeable)
+    default3 = ARMOR_LV['u3_dye'][str(kind3)][id3]
+    if default3 is None:
+        return bytes(4), chosen
+    if chosen:
+        rgb = bytes([rgb565 >> 8 & 0xF8, rgb565 >> 3 & 0xFC, rgb565 << 3 & 0xF8])
+    else:
+        rgb = bytes.fromhex(default3)
+    return b'\xff' + rgb[::-1], False               # u32 0xRRGGBBFF, little-endian
 
 
 # Bowguns: Tri builds one from a frame (kind 11), a barrel (12) and a stock (13). A frame + barrel + stock of the same
@@ -204,8 +224,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         j = M['decos'].get(str(tri_deco_id))
         if j and M['u3_deco_table'].get(str(j)):
             return j
-        lost_items[615 + tri_deco_id] = lost_items.get(615 + tri_deco_id, 0) + 1
-        rep.lost.append(f'Socketed jewel with no 3U equivalent: {tri_item_name(615 + tri_deco_id)}')
+        lost_items[615 + tri_deco_id] = lost_items.get(615 + tri_deco_id, 0) + 1   # sold with the other items
         return None
 
     def to_box(j):
@@ -277,6 +296,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                     gun_lost_mats[it] = gun_lost_mats.get(it, 0) + n_
         return True
 
+    levels_kept, dyes_kept, dyes_lost = 0, 0, []
+    armor_z, armor_items = 0, OrderedDict()
+
     for idx, e in t['equip_box']:
         k, i = e['kind'], e['id']
         hit = M['equip'].get(str(k), {}).get(str(i))
@@ -325,7 +347,31 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
             sl = ARMOR_SLOTS.get(str(hit[0]), [])
             slots = sl[hit[1]] if hit[1] < len(sl) else 0
             decos = socket(e['sk'], slots, u3_equip_name(*hit))
-            rec = U3.pack_equip(hit[0], hit[1], decos=decos)
+            lv = e['slots']                          # armour level (byte 1 in both games, 0 = level 1)
+            top = ARMOR_LV['u3_max'][str(hit[0])][hit[1]] - 1
+            if lv > top:                             # more levels than the 3U piece has: those are refunded
+                back, mats = 0, OrderedDict()
+                for n in range(top + 1, lv + 1):
+                    z_, ms = ARMOR_LV['refund'][str(k)][str(i)].get(str(n), (0, ()))
+                    back += z_
+                    for it, c in ms:
+                        j = map_item(it)
+                        if j:
+                            armor_items[j] = armor_items.get(j, 0) + c
+                            mats[it] = mats.get(it, 0) + c
+                        else:                        # sold with the other items
+                            lost_items[it] = lost_items.get(it, 0) + c
+                armor_z += back
+                rep.approx.append(f'{tri_equip_name(k, i)} Lv{lv + 1}: the 3U piece stops at Lv{top + 1}. The upgrades '
+                                  f'above it are refunded: {back}z, '
+                                  + ', '.join(f'{tri_item_name(it)} x{c}' for it, c in mats.items()) + '.')
+                lv = top
+            levels_kept += lv > 0
+            dye, dye_lost = armor_dye(k, i, e['lv'], *hit)
+            dyes_kept += any(dye)
+            if dye_lost:
+                dyes_lost.append(tri_equip_name(k, i))
+            rec = U3.pack_equip(hit[0], hit[1], lv, decos=decos, dye=dye)
         elif k in (11, 12, 13):                      # bowgun part not in a set: refund what it cost
             nm = tri_equip_name(k, i) + ' ' + ('frame', 'barrel', 'stock')[k - 11]
             if gun_refund(i if k == 11 else None, e['slots'] if k == 11 else 0, make=(k, i)):
@@ -378,6 +424,24 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                 continue
         u.set_worn(s, eq_records[n], n)
 
+    if levels_kept:
+        rep.info.append(f'{levels_kept} upgraded armour pieces keep their Tri level (defence follows the 3U values).')
+    if dyes_kept:
+        rep.info.append(f'{dyes_kept} armour pieces that can be recoloured keep their Tri colour.')
+    if dyes_lost:
+        rep.lost.append('Colour of armour pieces that cannot be recoloured in 3U: ' + ', '.join(dyes_lost) + '.')
+    if armor_z or armor_items:
+        u.u32(0x24, min(u.u32(0x24) + armor_z, U3_ZENNY_MAX))
+        for it, c in armor_items.items():
+            totals[it] = totals.get(it, 0) + c
+    # what both games note when a piece is filed (Tri equip_record_register, 3U 0x999a48; same flag numbers): long
+    # sword, switch axe, recolourable armour (opens the recolour option), awakened dye weapon
+    for fl in (14, 15, 16, 17):
+        if fl in t['progress']:
+            u.set_story_flag(fl)
+    if any(r[0] <= 5 and r[4] for r in eq_records):
+        u.set_story_flag(16)
+
     if refund_z or refund_items:            # frame upgrades of converted bowguns: zenny and materials back
         z = u.u32(0x24)
         u.u32(0x24, min(z + refund_z, U3_ZENNY_MAX))
@@ -389,8 +453,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                               + ', '.join(gun_parts_refunded) + ').')
         rep.info.append(f'Bowgun refund: {refund_z}z and {sum(refund_items.values())} materials put in the box '
                         '(frame upgrades of the converted bowguns, making + upgrades of the other parts).')
-    for it, c in gun_lost_mats.items():
-        rep.lost.append(f'Bowgun upgrade material with no 3U equivalent (not refunded): {tri_item_name(it)} x{c}')
+    for it, c in gun_lost_mats.items():      # sold with the other items
+        lost_items[it] = lost_items.get(it, 0) + c
 
     for it, c in deco_items.items():        # jewels taken out of the armour go to the box
         totals[it] = totals.get(it, 0) + c
@@ -409,8 +473,12 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         rep.deep.append(f'The items take {len(rows)} box slots: the 3U box has 1000, the last ones are lost.')
         rows = rows[:1000]
     u.set_item_table(0x18C, 1000, rows)
-    for it, c in lost_items.items():
-        rep.lost.append(f'Item with no 3U equivalent: {tri_item_name(it)} x{c}')
+    sold_z = sum(TRI_SELL[it] * c for it, c in lost_items.items())
+    if lost_items:                           # no 3U item: sold at the Tri sell price
+        u.u32(0x24, min(u.u32(0x24) + sold_z, U3_ZENNY_MAX))
+        rep.approx.append(f'Items with no 3U equivalent were sold at their Tri price: +{sold_z}z ('
+                          + ', '.join(f'{tri_item_name(it)} x{c} = {TRI_SELL[it] * c}z'
+                                      for it, c in lost_items.items()) + ').')
     for nm in lost_eq:
         rep.lost.append(f'Equipment with no 3U equivalent: {nm}')
     rep.info.append(f'Item box: {len(rows)} slots; equipment: {len(eq_records)} pieces')
@@ -591,11 +659,14 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                     f'records); {titles} title words unlocked by the 3U rules from the progress carried over (Tri\'s '
                     f'{len(t["titles"])} titles were tied to Tri\'s HR and hunt counts and have no one-to-one 3U '
                     'equivalent).')
-    if granted:
-        rep.info.append('Guild card awards carried over (3U has them and its own check confirms the requirements): '
-                        + ', '.join(aw.u3_name(j) for j in granted) + '.')
+    for txt, js in (('Guild card awards carried over (3U has them and its own check confirms the requirements): ',
+                     [j for j in granted if j in cand]),
+                    ('New guild card awards, given by 3U for the progress carried over: ',
+                     [j for j in granted if j not in cand])):
+        if js:
+            rep.info.append(txt + ', '.join(aw.u3_name(j) for j in js) + '.')
     why = {'requirement': '3U\'s requirements are not met yet',
-           'nocheck': 'in 3U it depends on farm/argosy/fleet/Cha-Cha progress or similar, not converted'}
+           'nocheck': 'in 3U it depends on farm/argosy/fleet/Cha-Cha progress or similar, not reached yet or not converted'}
     for j, reason in failed.items():
         rep.lost.append(f'Tri award "{names[cand[j]]}" not carried over: {why.get(reason, reason)} '
                         f'(3U "{aw.u3_name(j)}": {aw.A["u3_eng"]["desc"][j]})')

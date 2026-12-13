@@ -86,10 +86,13 @@ class U3:
 
     # --- equipment
     @staticmethod
-    def pack_equip(kind, id_, byte1=0, skills=(0, 0, 0, 0), decos=(0, 0, 0)):
+    def pack_equip(kind, id_, byte1=0, skills=(0, 0, 0, 0), decos=(0, 0, 0), dye=None):
+        """byte1 = armour level / talisman slots; bytes 4-7 = talisman skills or, for armour, the dye."""
         r = bytearray(16)
         struct.pack_into('<BBH', r, 0, kind, byte1, id_)
         struct.pack_into('<BbBb', r, 4, *skills)
+        if dye:
+            r[4:8] = dye
         struct.pack_into('<3H', r, 8, *decos)
         return bytes(r)
 

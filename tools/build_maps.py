@@ -53,8 +53,26 @@ U3_KIND_FILE = {1: 'Body', 2: 'Arm', 3: 'Waist', 4: 'Leg', 5: 'Helm', 6: 'Acce',
                 17: 'Bow', 18: 'WSword', 19: 'Pipe'}
 U3_KIND = {k: read_gmd(U3F % (v, 'eng')) for k, v in U3_KIND_FILE.items()}
 
-# manual equipment overrides: (tri_kind, tri english name) -> 3U english name ('' = no equivalent)
-EQUIP_OVERRIDE = {}
+# equipment renamed in 3U: {tri kind: {tri english name: 3U english name}}. Found by comparing the two games' tables:
+# same 3D model ids (armour row +2/+3, equal in 551 of the 555 pieces matched by name; weapon row Tri +1 / 3U +0), same
+# wearer, same low/high rank and, for weapons, same place in the upgrade tree.
+EQUIP_OVERRIDE = {
+    1: {'Yamato Muneate': 'Yamato Doate', 'Mutsu Muneate': 'Mutsu Doate', 'Hinata Muneate': 'Hyuga Muneate',
+        'Bnahabra Mail+': 'Bnahabra Suit S'},
+    2: {'Lagiacrus Vambraces': 'Lagiacrus Braces', 'Lagiacrus Vambraces+': 'Lagiacrus Braces S',
+        'Chainmail Vambraces+': 'Chainmail Braces S', 'Rhenoplos Vambraces+': 'Rhenoplos Braces S',
+        'Hinata Kote': 'Hyuga Kote'},
+    3: {"Ranger's Faulds": "Ranger's Sash", "Archer's Bandolier": "Archer's Belt", 'Hinata Koshiate': 'Hyuga Koshiate',
+        'Alloy Faulds+': 'Alloy Coil S', 'Bnahabra Faulds+': 'Bnahabra Coil S'},
+    4: {'Piscine Leggings': 'Piscine Breeches', 'Piscine Leggings+': 'Piscine Breeches S',
+        'Piscine Pants+': 'Piscine Leggings S', 'Hinata Hakama': 'Hyuga Hakama',
+        'Bnahabra Greaves+': 'Bnahabra Boots S', 'Bnahabra Leggings+': 'Bnahabra Pants S'},
+    5: {'Hinata Hachigane': 'Hyuga Hachigane'},
+    7: {'Weathered Grt Sword': 'Weathered Great Swd'},
+    10: {'Elder Babel Spr (R)': 'Elder Babel Spear'},
+    14: {'Barbrian "Sharq" (P)': 'Barbarian "Sharq"'},
+    15: {'Great Demonbind (P)': 'Grand Demonbind', 'Great Demonbind (G)': 'Grand Demonbind'},
+}
 # Tri item -> 3U item renamed by the localisation (same material / same use); '' = no equivalent
 ITEM_OVERRIDE = {
     'RathalosCarapace': 'Rathlos Carapace', 'AgnaktorCarapace': 'Agnak Carapace',
@@ -63,7 +81,13 @@ ITEM_OVERRIDE = {
     'WyvernFire Lv1': 'WyvernFire', 'WyvernFire Lv2': 'WyvernFire', 'WyvernFire Lv3': 'WyvernFire',
     'Flabby Hide': 'Gigginox Hide', 'Flabby Hide+': 'Gigginox Hide+',
     'Unnerving Talon': 'Gigginox Claw', 'Unnerving Talon+': 'Gigginox Claw+',
+    # same item under a new name: the descriptions are the same in both games
+    'Hunting Horn': 'Field Horn', "Leader's Crest": "King's Crest", 'Bird Wyvern Bone': 'Avian Finebone',
+    'Piggie': 'Poogie', 'Eggie Piggie': 'Eggie Poogie', 'Rath Piggie': 'Rath Poogie',
+    'Model Piggieship': 'Model Poogieship', 'Great Piggie': 'Great Poogi',
 }
+# Tri has two items called "Diablos Ridge": 457 is the rare one ("The hardest part of a Diablos's backplate")
+ITEM_ID_OVERRIDE = {457: 'Diablos Ridge+'}
 # approximate: Tri's only (online) Jhen Mohran materials -> the 3U high-rank ones the same recipes use
 ITEM_APPROX = {'Mohran Scale': 'Mohran Scale+', 'Mohran Brace': 'Mohran Brace+', 'Sturdy Fang': 'Sturdy Fang+',
                'Mohran Shell': 'Mohran Carapace'}
@@ -124,8 +148,9 @@ maps = {'items': {}, 'equip': {}, 'skills': {}, 'decos': {}, 'quests': {}, 'mons
 report = {}
 
 # ---- items
-it_map, it_miss = match_list(T['eng'][0][0], U[('Item00', 'eng')], 2, ITEM_OVERRIDE,
+it_map, it_miss = match_list(T['eng'][0][0], U[('Item00', 'eng')], 1, ITEM_OVERRIDE,
                              T['ita'][0][0], U[('Item00', 'ita')])
+it_map.update({i: U[('Item00', 'eng')].index(n) for i, n in ITEM_ID_OVERRIDE.items()})
 maps['items'] = {str(k): v for k, v in it_map.items()}
 report['items'] = it_miss
 
@@ -158,6 +183,8 @@ for d in range(1, 202):
     r = code_at(U3DECO + 12 * d, 12)
     sz, it = r[0], struct.unpack('<H', r[2:4])[0]
     s1, p1, s2, p2 = struct.unpack('<BbBb', r[8:12])
+    if u3_items[it].startswith('DUMMY'):               # jewels left unfinished in 3U: not usable as a match
+        continue
     u3_decos.append(dict(id=d, size=sz, item=it, tree=s1 if p1 > 0 else s2, pts=max(p1, p2), name=u3_items[it]))
 maps['u3_deco_table'] = {str(v['id']): [v['item'], v['size']] for v in u3_decos}
 decos = {}

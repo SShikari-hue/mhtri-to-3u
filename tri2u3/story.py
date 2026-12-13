@@ -73,6 +73,17 @@ def unlock(d, fl):
         d[off] = max(d[off], v)
 
 
+def companion_exp_flag(d):
+    """Flag 0x37E = the Felyne in Port Tanzia (Npc084) has a present from "one of your friends": one every 20000 points
+    of Cha-Cha's + Kayamba's experience (block 0x5E22 counts the presents taken). The game recomputes it at the end of
+    both chains (0x60d1c8, 3G 0x604390) and clears 0x37F, "present taken" in that talk."""
+    for i in (0x37E, 0x37F):
+        d[FLAGS + (i >> 4) * 2 + ((i & 15) >> 3)] &= ~(1 << (i & 7)) & 0xFF
+    exp = _u(d, CHACHA + 0xC, 4) + _u(d, KAYAMBA + 0xC, 4) - 20000 * d[B + 0x5E22]
+    if (exp & 0xFFFFFFFF) >= 20000:
+        set_flag(d, 0x37E)
+
+
 def _fill(d, cases, rules, prefix, target):
     filled = []
     for c in sorted(cases):
@@ -107,6 +118,7 @@ def run(data, real_cleared, port=True, intro=(), unlocks=(), log=None):
         unlock(d, fl)
     if 0x28 not in before and flag(d, 0x28):
         kayamba_join(d)
+    companion_exp_flag(d)
     filled = _fill(d, CASE_Q, D['rules'], 'v', target)
     if has_port:
         filled += _fill(d, PCASE, D['rules'], 'p', ptarget)

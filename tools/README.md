@@ -21,6 +21,9 @@ The tools that run game code also need `unicorn` (`pip install unicorn`).
 | `gen_award_tables.py` | `data/award_tables.json` | which quests each quest-based award check needs |
 | `gen_card_tables.py` | `data/card_tables.json` | guild card monster rows, crown thresholds, title unlock rows |
 | `gen_armor_slots.py` | `data/armor_slots.json` | jewel slots of every 3U armour piece |
+| `gen_armor_levels.py` | `data/armor_levels.json` | armour level caps, default dyes, cost of the Tri levels 3U does not have |
+| `gen_tri_prices.py` | `data/tri_sell.json` | Tri item sell prices (items with no 3U equivalent are sold for zenny) |
+| `gen_combos.py` | `data/combos.json` | combination recipes that are the same in both games |
 | `gen_bowgun_tables.py` | `data/bowguns.json` | Tri bowgun part make costs and frame upgrade costs |
 | `build_maps.py` | `data/maps.json` | Tri → 3U item, equipment, skill, jewel, quest and monster maps |
 

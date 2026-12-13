@@ -124,8 +124,10 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 |---|---|
 | Character | Name, sex, face, hair and hair colour, voice and clothing colour are copied. The skin colour is approximated. |
 | Zenny, play time, resource points | Copied (zenny is capped at 9,999,999). |
-| Items | The pouches and the box all go into the 3U item box, merged in stacks of 99. |
+| Items | The pouches and the box all go into the 3U item box, merged in stacks of 99. Items that don't exist in 3U (e.g. Cricket, Waterblock Seed, Giggi Stinger) are sold at their Tri price and the zenny is added. |
 | Equipment | Weapons, armour and talismans are converted, and the worn set stays worn. |
+| Armour level | Every piece keeps its upgrade level. If the 3U piece stops earlier (only the Skull Mask: level 5), the levels above are refunded in zenny and materials. The defence is 3U's own value for that level. |
+| Armour colour | Pieces you recoloured keep the colour, if 3U lets you recolour that piece; the others get 3U's default colour. |
 | Jewels | Socketed jewels go back into the same pieces, following 3U's slot rules; jewels that no longer fit go to the box. |
 | Bowguns | A frame, barrel and stock from the same series become that series' first 3U bowgun. The cost of the frame upgrades is refunded. Other parts are refunded (see below). |
 | Quests | Every Tri quest that exists in 3U is marked as cleared, including the Loc Lac online quests that 3U kept under a new name. |
@@ -188,7 +190,7 @@ Tri assembles a bowgun from three parts and only the frame levels up. 3U has fin
   plus any frame upgrades) is refunded.
 - **Never made**: parts that can't be made at the Tri smithy, such as some event rewards, were never paid for, so
   nothing is refunded for them.
-- **Missing materials**: materials that don't exist in 3U are listed as lost.
+- **Missing materials**: refunded materials that don't exist in 3U are sold at their Tri price (zenny).
 
 ### Jewels
 
@@ -218,7 +220,7 @@ go to the item box or into the report.
     progress);
   - weapon usage counts (Tri doesn't record them);
   - ongoing argosy trades and fleet levels;
-  - items, equipment and jewels missing from 3U;
+  - equipment missing from 3U (items and jewels missing from 3U are sold at their Tri price instead);
   - awards that 3U grants elsewhere or whose 3U requirements aren't met.
 - **Not converted yet**: Tri make-up (see the roadmap).
 - **Story fill-in**: in automatic mode, some 3U-only key quests may be marked as cleared without rewards. You can
