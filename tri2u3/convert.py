@@ -670,6 +670,17 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         rep.info.append('Canteen: levels 3U gives by talking, already earned with your progress: '
                         + '; '.join(talk_lv) + '.')
 
+    # ---------------- farm already visited and Poogie already named: without them 3U replays the first farm visit
+    # (cutscene) and, at the first touch, the Poogie's naming with the default name over the converted one.
+    # Area entry routine 0x5e6750 (3G: same checks at 0x5de3f4..0x5de4fc): area 0x24 sets 0xA6 once; the Poogie
+    # routine opens the naming (0x5cce28) and sets 0x91 when 0x91 is off. Plain flags (no side effects in the unlock helper). Set when the Tri
+    # hunter is past the village intro (Tri progress 0x17, which opens the farm and the Poogie in both games).
+    if 0x17 in t['progress']:
+        for f in (0xA6, 0x91):
+            u.set_story_flag(f)
+        rep.info.append('Farm and Poogie: the first visit to the farm and the Poogie\'s first meeting (naming) are '
+                        'marked as already done, so the Tri name is kept.')
+
     # ---------------- HR (from the port urgent quests cleared, in order)
     step('Hunter Rank')
     cleared = set(set_q)
