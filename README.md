@@ -149,7 +149,7 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Hunter Rank | Comes from the port urgent quests, as in 3U (see below). |
 | Farm, argosy, fleet | The Chief's Son's farm requests, the argosy ships and the Hunting Fleet boat levels are unlocked as in Tri. Trades and voyages still under way are not converted (3U redesigned both): collect them in Tri before converting. |
 | Cha-Cha | Experience, masks and skills are carried over. Kayamba gets Cha-Cha's experience when he joins, as the game does. |
-| Poogie | Name, worn costume and unlocked costumes are carried over. |
+| Poogie | Name, worn costume and unlocked costumes are carried over. The first farm visit and the Poogie's first meeting are marked as done, so 3U does not ask for its name again. |
 | Canteen | Levels that 3U gives by talking (Itinerant Cook: grain; farm villager: vegetables; drinks) are set when your converted progress already allows those talks. The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared if you cleared it in Tri, with its level. The other "[Canteen]" quests are never marked cleared: play them in 3U. |
 | Logs | The hunting log (kills, captures, sizes), item log, equipment register and known combination recipes are carried over. |
 | Guild card | Filled in as the game does. Awards are carried over when 3U confirms them. |

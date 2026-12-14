@@ -254,6 +254,11 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   - in both games the 8 costumes come in the same order; Tri flag 0x46 matches 3U flag 0x78, up to 0x4A → 0x7C;
   - worn costume at 3U block 0x5EC3, name at block 0x5EC2;
   - the 3U name list has three empty entries at 50-52, so a Tri name index of 50 or more moves up by 3.
+  - without 3U flags 0xA6 (first visit to area 0x24, the farm: intro cutscene) and 0x91 (Poogie met: the next touch
+    opens the naming with the default name) the game redoes both and the name is lost. Area/Poogie routine 0x5e6750
+    (3G: same checks at 0x5de3f4..0x5de4fc); naming screen 0x5cce28 (talk modes 0x17/0x49 also open it). Both flags
+    are set when the Tri hunter is past the village intro (Tri progress 0x17). With 0x91 on the game still offers a
+    rename 1 time in 32 (rand & 0x1F == 0): normal 3U behaviour.
 
 ## 9. Canteen
 
