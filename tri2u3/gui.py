@@ -478,7 +478,7 @@ class App(tk.Tk):
             problems.append('choose the Tri save')
             self.name_msg.configure(text='Filled in when you choose the character.', style='CardMuted.TLabel')
         else:
-            err = name_error(self.name_var.get())
+            err = name_error(self.name_var.get(), self.target)
             self.name_msg.configure(text=err or '%d/10 characters' % len(self.name_var.get().strip()),
                                     style='Bad.TLabel' if err else 'CardMuted.TLabel')
             if err:
@@ -505,7 +505,7 @@ class App(tk.Tk):
         try:
             from .convert import convert
             u, rep, t = convert(job['tri'], job['slot'], port=job['mode'], name=job['name'],
-                                progress=lambda m: self.q.put(('step', m)))
+                                progress=lambda m: self.q.put(('step', m)), target=job['target'])
             from .region3g import export, TARGETS
             data = export(u, rep, job['target'])
             name = u.name()

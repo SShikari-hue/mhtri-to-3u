@@ -25,6 +25,16 @@ class SaveError(Exception):
     pass
 
 
+def tri_name(raw):
+    """Hunter name: UTF-8 in the North American and European games, Shift-JIS in the Japanese one (its texts are all
+    Shift-JIS; a Shift-JIS name is not valid UTF-8 unless it is plain ASCII, which reads the same either way)."""
+    raw = raw.split(b'\0')[0]
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        return raw.decode('cp932', 'replace')
+
+
 def be16(b, o): return struct.unpack_from('>H', b, o)[0]
 def be32(b, o): return struct.unpack_from('>I', b, o)[0]
 def bes32(b, o): return struct.unpack_from('>i', b, o)[0]
@@ -65,7 +75,7 @@ def slot(save, n):
         slot=n,
         raw=u,
         sex=u[0], face=u[1], hair=u[2],
-        name=u[3:0x14].split(b'\0')[0].decode('utf-8', 'replace'),
+        name=tri_name(u[3:0x14]),
         hair_color=be32(u, 0x14),
         zenny=bes32(u, 0x18),
         playtime=be32(u, 0x1C),

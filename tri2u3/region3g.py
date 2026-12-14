@@ -152,9 +152,10 @@ def export(u, rep, target):
     if target != 'jp':
         return bytes(u.d)
     from .u3save import U3
-    if any(ord(c) > 0x7E for c in u.name()):
-        rep.deep.append('The 3G name entry is Japanese: letters outside plain Latin may not display correctly. '
-                        'Convert again with a plain-letter name if they look wrong.')
+    import unicodedata
+    if any(ord(c) > 0x7E and unicodedata.east_asian_width(c) not in ('W', 'F') for c in u.name()):
+        rep.deep.append('The 3G name entry is Japanese: accented or other non-Japanese letters may not display '
+                        'correctly. Convert again with a plain-letter or Japanese name if they look wrong.')
     g, notes = to_3g(bytes(u.d), bytes(U3().d))
     rep.info.extend(notes)
     return g

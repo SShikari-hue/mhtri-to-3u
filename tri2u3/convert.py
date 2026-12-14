@@ -7,6 +7,7 @@ ones that may confuse the 3U save) are flagged.
 import json
 import os
 import struct
+import unicodedata
 from collections import OrderedDict
 
 from . import trisave
@@ -48,10 +49,23 @@ class Report:
         return OrderedDict(deep=self.deep, lost=self.lost, approx=self.approx, info=self.info)
 
 
-def name_error(n):
-    """None if the hunter name is usable in 3U, else the reason."""
+NAME_MAX_WIDE = 6           # characters the 3G name entry accepts when the name has full-width (Japanese) ones
+
+
+def wide(c):
+    return unicodedata.east_asian_width(c) in ('W', 'F')
+
+
+def name_error(n, target='us'):
+    """None if the hunter name is usable in the target game (us / eu / na = MH3 Ultimate, jp = MH3G), else the reason."""
     if not n.strip():
         return 'The name cannot be empty.'
+    if any(wide(c) for c in n):
+        if target != 'jp':
+            return ('MH3 Ultimate (North America / Europe) cannot show Japanese characters: choose a name in Latin '
+                    'letters.')
+        if len(n) > NAME_MAX_WIDE:
+            return f'With Japanese characters the 3G name can be at most {NAME_MAX_WIDE} characters long.'
     if len(n) > NAME_MAX:
         return f'The name can be at most {NAME_MAX} characters long.'
     if len(n.encode('utf-8')) > 0x18:
@@ -143,7 +157,8 @@ def map_item(i):
     return M['items'].get(str(i))
 
 
-def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=None, progress=None, engines=None):
+def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=None, progress=None, engines=None,
+            target='us'):
     """port='auto': the Tanzia key quests needed to reach your Tri progress are marked cleared and the port story and
     HR advance; port='manual': every quest cleared in Tri stays cleared, but the port story starts over and the urgent
     quests must be cleared again to raise HR (the remaining key quests are done rank by rank).
@@ -168,9 +183,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     u.u8(5, t['face'])
     u.u8(6, t['hair'])
     new_name = (name or '').strip() or t['name']
-    err = name_error(new_name)
+    err = name_error(new_name, target)
     if err:
-        raise ValueError(err)
+        raise ValueError(err + ('' if name else ' (Tri name: ' + t['name'] + ')'))
     u.set_name(new_name)
     if new_name != t['name']:
         rep.info.append(f"Name changed: {t['name']} -> {new_name}")

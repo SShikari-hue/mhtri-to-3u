@@ -28,7 +28,11 @@ def main():
     a = ap.parse_args()
     if os.path.exists(a.out) and not a.force:
         sys.exit(f'{a.out} already exists: choose another name (existing hunters are never overwritten).')
-    u, rep, t = convert(a.tri, a.slot - 1, a.hr, story=not a.no_story, port=a.port, name=a.name)
+    try:
+        u, rep, t = convert(a.tri, a.slot - 1, a.hr, story=not a.no_story, port=a.port, name=a.name,
+                            target=a.target)
+    except ValueError as e:
+        sys.exit(f'{e} Choose another one with --name.')
     from .region3g import export
     data = export(u, rep, a.target)
     with open(a.out, 'wb') as f:

@@ -5,6 +5,7 @@ Works on Windows, macOS and Linux (installed, Flatpak, portable), on any archite
 it only reads files, no dependency beyond the standard library.
 """
 import glob, os, re, struct, sys, time
+from .trisave import tri_name
 
 SAVE_SIZE = 0x14000
 SLOT_BASE, SLOT_SIZE = 0x48, 0x6000
@@ -169,7 +170,7 @@ def read_file(path):
     for s in range(3):
         if used[s]:
             b = d[SLOT_BASE + SLOT_SIZE * s + 3:SLOT_BASE + SLOT_SIZE * s + 3 + 16].split(b'\0')[0]
-            chars.append((s, b.decode('latin-1', 'replace').strip() or '#%d' % (s + 1)))
+            chars.append((s, tri_name(b).strip() or '#%d' % (s + 1)))
     cur = d[0x19] if d[0x19] < 3 and used[d[0x19]] else chars[0][0]
     ok = struct.unpack('>I', d[4:8])[0] == sum(d[8:]) & 0xFFFFFFFF
     return {'data': d, 'chars': chars, 'current': cur, 'checksum_ok': ok}

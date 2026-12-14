@@ -125,6 +125,16 @@ Conventions:
   - On armour, bytes 4-7 are instead the dye: u32 0xRRGGBBFF, little-endian.
 - **Item ids** are indices in `GUI/font/Item00_eng`.
 
+### Tri regions
+
+- **North America (RMHE08)**: same `com_data`, `lobby_data`, `quest_data` RSO exports and texts as Europe (the only
+  differences: a network error message, one NPC talk table, a build path string); `event_flag_id_table` and the
+  `main.dol` combination / armour colour tables are identical.
+- **Japan (RMHJ08)**: RSOs in `files/rel/`. `Item_data` ids match (only the stack size of furnishings 513-537,
+  604-605 differs: 99 instead of 1), weapon / bowgun / armour tables match, `event_flag_id_table` is the same. Texts
+  and the hunter name are Shift-JIS (`trisave.tri_name` falls back to cp932). The save field offsets (0x47DA,
+  0x3DE6, 0x483A/0x483B...) are used the same number of times in the three `main.dol`.
+
 ## 3. Items and equipment
 
 - **Matching**: items, equipment, skills, jewels and monsters are matched by their official English names in both
