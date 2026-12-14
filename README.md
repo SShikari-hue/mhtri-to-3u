@@ -211,10 +211,11 @@ go to the item box or into the report.
   (same file) and **Monster Hunter 3G** (Japan; the output is laid out for 3G and checked against 3G's own code).
   - The American game has the same data as the European one (item, equipment and quest tables, texts): an
     American save was converted and checked like the European ones.
-  - The Japanese game uses the same ids and the same quest table, and its code reads the save fields at the same
-    places, but no real Japanese save has been tried yet. Japanese hunter names (Shift-JIS in Tri) are read
-    correctly; they can be kept for 3G (at most 6 Japanese characters; checked in the real 3G game), while 3U
-    North America / Europe cannot show them and asks for a name in Latin letters.
+  - The Japanese game uses the same ids, the same quest table and the same save layout: it loads an American save
+    as it is, and a hunter created and saved by the Japanese game converts cleanly (checked in the real 3G game).
+    Japanese hunter names (Shift-JIS in Tri) are read correctly; they can be kept for 3G (at most 6 Japanese
+    characters; checked in the real 3G game), while 3U North America / Europe cannot show them and asks for a name
+    in Latin letters.
 - **3G equipment register**: 3G keeps "obtained" marks for fewer pieces per kind than 3U; marks beyond that limit
   are left out (the report says how many). The equipment itself is carried over.
 - **One character per run**: run it again for another Tri character, with another empty 3U slot.
@@ -234,7 +235,6 @@ go to the item box or into the report.
 
 ## Roadmap
 
-- [ ] Test with a real Japanese Tri save.
 - [ ] Canteen levels 3U gives in other ways (fish 0x2FC, grain 0x2FD, dairy 0x2FE): their source is not found yet.
 
 ## For developers

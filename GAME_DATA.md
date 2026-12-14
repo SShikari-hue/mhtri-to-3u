@@ -132,8 +132,9 @@ Conventions:
   `main.dol` combination / armour colour tables are identical.
 - **Japan (RMHJ08)**: RSOs in `files/rel/`. `Item_data` ids match (only the stack size of furnishings 513-537,
   604-605 differs: 99 instead of 1), weapon / bowgun / armour tables match, `event_flag_id_table` is the same. Texts
-  and the hunter name are Shift-JIS (`trisave.tri_name` falls back to cp932). The save field offsets (0x47DA,
-  0x3DE6, 0x483A/0x483B...) are used the same number of times in the three `main.dol`.
+  and the hunter name are Shift-JIS (`trisave.tri_name` falls back to cp932). Same save layout: the Japanese game
+  loads an American save unchanged (name, sex, play time, zenny, HR, worn armour), and a hunter it creates is read
+  correctly (character creation eye colour TYPE 5 / face part TYPE 3 -> 0x3DE6 = 4, 0x3DE7 = 3).
 
 ## 3. Items and equipment
 
