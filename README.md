@@ -7,7 +7,9 @@ It reads your Tri save and nothing else: no game files are needed. It writes a s
 (`user1`, `user2` or `user3`) that you put into an empty save slot. It then writes a report of what was carried
 over exactly, what was approximated and what could not be carried over.
 
-> **Status**: working with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
+> **Status**: complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including farm
+> requests and fleet voyages still under way; what 3U has no equivalent for is listed in the report (see
+> [Limits](#limits)). Works with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
 > Ultimate North America / Europe and the Japanese Monster Hunter 3G), tested in the real games. Always back up your
 > 3U saves first.
 
@@ -107,7 +109,8 @@ The converter **builds the 3U file from scratch** and never patches an existing 
 1. **Start from a new 3U hunter.** It starts from the exact state the 3U new-game routine writes, recorded once from
    the game's own code.
 2. **Copy what both games store the same way.** Name, looks, zenny, play time, resource points, hunting log, Cha-Cha
-   experience and the equipment register can be copied directly, because both games record them the same way.
+   experience, the equipment register, farm requests and fleet voyages can be copied directly, because both games
+   record them the same way.
 3. **Translate ids.** Tri and 3U number items, equipment, jewels, skills, monsters and quests differently. Every id
    goes through a map built from the official English names of both games. Where 3U renamed something, a manual
    override is used, added only after comparing the full game texts.
@@ -211,13 +214,24 @@ Tri assembles a bowgun from three parts and only the frame levels up. 3U has fin
 ### Jewels
 
 Socketed jewels are put back in their original order, following 3U's socket rule. A jewel fits if the jewels already
-socketed plus the new one take no more slots than the piece has. Jewels that don't fit, and jewels 3U doesn't have,
-go to the item box or into the report.
+socketed plus the new one take no more slots than the piece has. Jewels that don't fit go to the item box; jewels 3U
+doesn't have are sold at their Tri price.
+
+### Things under way
+
+Tri and 3U keep the farm and the Hunting Fleet in the same records, so what is running when you convert keeps
+running in 3U:
+
+- **Farm requests**: the item, the bonus item, the cycles left and the harvests waiting to be collected stay as they
+  are. If 3U doesn't grow that item, the request is closed: the harvests already done go to the box, computed the way
+  Tri does it with the request's own random seed, and the cycles left are refunded in resource points.
+- **Fleet voyages**: each boat keeps its destination, days left, Tackle and level (the 12 destinations are the same
+  in both games).
 
 ### Approximations
 
-- **Skin colour**: Tri uses a slider across four skin textures, while 3U stores a free colour. The slider is laid over
-  matching 3U preset colours.
+- **Skin colour**: Tri uses a slider across four skin textures, while 3U stores a free colour that tints its skin
+  texture. The converter averages the Tri textures and turns your slider position into that tint.
 - **Hunting log**: sizes are copied as they are. 3U's crown thresholds can differ from Tri's.
 
 ## Limits
@@ -244,8 +258,9 @@ go to the item box or into the report.
   - awards that 3U grants elsewhere or whose 3U requirements aren't met.
 - **No 3U equivalent**: Tri eye colour and face paint (beards, scars, war paint, masks). 3U eyes come with the face
   and 3U features are light make-up drawn on each face, so you choose them again in 3U.
-- **Story fill-in**: in automatic mode, some 3U-only key quests may be marked as cleared without rewards. You can
-  replay them at any time.
+- **Story fill-in**: to bring the village story (and, in automatic mode, the port story) to where you were in Tri,
+  key quests you had not cleared, or that only exist in 3U, may be marked as cleared without rewards. The report
+  lists them and you can replay them at any time.
 
 ## Roadmap
 
