@@ -11,6 +11,7 @@ import unicodedata
 from collections import OrderedDict
 
 from . import trisave
+from . import farmfleet
 from .u3save import U3, EQUIP_SEEN, SEEN_BASE
 from .keys import PORT_KEYS
 
@@ -237,6 +238,19 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                 totals[j] = totals.get(j, 0) + c
             else:
                 lost_items[it] = lost_items.get(it, 0) + c
+
+    # ---------------- farm requests and Hunting Fleet voyages under way (same records in both games: farmfleet.py)
+    ff_items, ff_refund, ff_notes = farmfleet.convert(t['raw'], u.d, map_item, tri_item_name)
+    for it, c in ff_items.items():
+        j = map_item(it)
+        if j:
+            totals[j] = totals.get(j, 0) + c
+        else:
+            lost_items[it] = lost_items.get(it, 0) + c
+    if ff_refund:
+        u.u32(0x5B2C, min(u.u32(0x5B2C) + ff_refund, U3_ZENNY_MAX))
+    if ff_notes:
+        rep.info.append('Farm requests and Hunting Fleet carried over as they are in Tri: ' + '; '.join(ff_notes) + '.')
 
     # ---------------- equipment
     step('Equipment')
@@ -512,9 +526,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
 
     rep.info.append('Weapon usage: the Tri save does not record it (no per-weapon counters), so it starts at zero '
                     'in 3U.')
-    rep.approx.append('Argosy and Hunting Fleet: ships and boat levels are copied (see below), resource points too '
-                      f'({max(t["res_points"], 0)}); trades and voyages under way in Tri are not: 3U redesigned both '
-                      '(Argosy stopovers and Commodities, fleet destinations and Tackle). Collect them in Tri first.')
+    rep.info.append(f'Resource points copied ({max(t["res_points"], 0)}). Tri\'s Argosy barters are immediate (nothing '
+                    'under way to carry over); the 3U Argosy (stopovers, Commodities) starts as for a new 3U hunter.')
 
     # ---------------- hunting records
     step('Hunting log')
@@ -614,7 +627,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         # farm: Tri and 3U have the same 4 areas (fields, mushrooms, honey, insects) raised by the same Chief's Son
         # requests; Tri progress flags 0x4D-0x56 = 3U unlock flags 0x7F-0x88 (offset 0x32)
         farm_unlocks = [f + 0x32 for f in range(0x4D, 0x57) if f in t['progress']]
-        # argosy ships 0x5D/0x5E -> 0x8F/0x90; Cha-Cha masks 0x57-0x5C -> 0x89-0x8E; skills 0x115-0x12B -> 0x20F-0x225
+        # farm request slots 0x5D/0x5E -> 0x8F/0x90; Cha-Cha masks 0x57-0x5C -> 0x89-0x8E; skills 0x115-0x12B -> 0x20F-0x225
         ship_unlocks = [f + 0x32 for f in (0x5D, 0x5E) if f in t['progress']]
         mask_unlocks = [f + 0x32 for f in range(0x57, 0x5D) if f in t['progress']]
         skill_unlocks = [f + 0xFA for f in range(0x115, 0x12C) if f in t['progress']]
@@ -627,7 +640,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         if fleet_unlocks:
             rep.info.append('Hunting Fleet: boat levels as in Tri ('
                             + ', '.join(f'boat {i + 1} Lv{data[4 + 0x5B46 + 0xC * i]}' for i in range(3)) + ').')
-        rep.info.append(f'Argosy: ships as in Tri ({1 + len(ship_unlocks)}). Cha-Cha: {len(mask_unlocks)} masks and '
+        rep.info.append(f'Farm: request slots as in Tri ({1 + len(ship_unlocks)}). Cha-Cha: {len(mask_unlocks)} masks and '
                         f'{len(skill_unlocks)} skills learned in Tri carried over. Kayamba does not exist in Tri: when '
                         'he joins in the story the game gives him Cha-Cha\'s experience.')
         lvs = list(data[0x5E28:0x5E2C])

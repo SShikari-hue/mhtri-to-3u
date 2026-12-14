@@ -23,6 +23,7 @@ The tools that run game code also need `unicorn` (`pip install unicorn`).
 | `gen_armor_slots.py` | `data/armor_slots.json` | jewel slots of every 3U armour piece |
 | `gen_armor_levels.py` | `data/armor_levels.json` | armour level caps, default dyes, cost of the Tri levels 3U does not have |
 | `gen_tri_prices.py` | `data/tri_sell.json` | Tri item sell prices (items with no 3U equivalent are sold for zenny) |
+| `gen_farm_fleet.py` | `data/farm_fleet.json` | farm request and fleet tables of both games (Tri goods, harvest, destinations; 3U lists) |
 | `check_canteen.py` | (check) | canteen levels of a converted file read with the game's own setter and level function |
 | `compare_quest_texts.py` | (check) | full text comparison of the Tri quests with no 3U match against every 3U quest |
 | `gen_combos.py` | `data/combos.json` | combination recipes that are the same in both games |

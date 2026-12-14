@@ -23,7 +23,7 @@ Conventions:
 5. [Bowguns](#5-bowguns)
 6. [Quests](#6-quests)
 7. [Story chain and Hunter Rank](#7-story-chain-and-hunter-rank)
-8. [Unlocks: farm, argosy, Cha-Cha, Poogie](#8-unlocks-farm-argosy-cha-cha-poogie)
+8. [Unlocks: farm, fleet, Cha-Cha, Poogie](#8-unlocks-farm-fleet-cha-cha-poogie)
 9. [Canteen](#9-canteen)
 10. [Logs and recipes](#10-logs-and-recipes)
 11. [Looks](#11-looks)
@@ -216,7 +216,7 @@ Conventions:
 ## 7. Story chain and Hunter Rank
 
 - **Story flags**: bitfield at block 0x5E46. `isFlag` is 0x99889c and `setFlagBit` is 0x998e54.
-- **Unlock helper**: 0x5f2cb0(self, flag) sets a flag together with its side effects: farm levels, argosy ships,
+- **Unlock helper**: 0x5f2cb0(self, flag) sets a flag together with its side effects: farm levels, farm request slots,
   village mode.
 - **Phases**:
   - village phase = the highest *k* (0..0x30) whose flags, listed in the pointer table 0xbffdb8, are all set;
@@ -234,19 +234,32 @@ Conventions:
 - **HR**: it rises only by clearing the port urgent quests 12201, 12202, 12401, 12501 and 12502, in that order. If an
   urgent quest is already cleared, 0x606f3c opens the next phase but HR stays where it is.
 
-## 8. Unlocks: farm, argosy, Cha-Cha, Poogie
+## 8. Unlocks: farm, fleet, Cha-Cha, Poogie
 
 All of these are Tri progress flags that match 3U story flags. Each is set through the unlock helper 0x5f2cb0.
 
 | Tri progress flags | 3U flags | Meaning |
 |---|---|---|
 | 0x4D-0x56 | 0x7F-0x88 | farm requests from the Chief's Son: fields 0x81/0x82, mushrooms 0x7F/0x80, honey 0x86-0x88, insects 0x83-0x85 |
-| 0x5D, 0x5E | 0x8F, 0x90 | argosy ships 2 and 3 |
+| 0x5D, 0x5E | 0x8F, 0x90 | farm request slots 2 and 3 (Tri slot 0x4670, 3U block 0x5E40; the Tri decomp calls them `ships_0x4670`) |
 | 0x00-0x05 | 0x00-0x05 | Hunting Fleet boats 1-3: 0x00-0x02 level 1, 0x03-0x05 level 2 (Tri records 3 x 0xC at slot 0x3F38, 3U at block 0x5B44, 3G 0x5D00; level at +2) |
 | 0x57-0x5C | 0x89-0x8E | Cha-Cha masks (Tri `lb_entry_unlock_flags`, 3U table 0xb049e0) |
 | 0x115-0x12B | 0x20F-0x225 | Cha-Cha skills (3U triples at 0xb04926) |
 | 0x46-0x4A | 0x78-0x7C | Poogie costumes 3-7 (3U menu 0x5E3614, table 0xC06CA0) |
 
+- **Farm requests and fleet voyages** (`tri2u3/farmfleet.py`, data `tools/gen_farm_fleet.py`). The Tri decomp names
+  are swapped: its `lb_ship_*` / `ship_0x4654` is the FARM, its `lb_farm_*` / `farm_plots_0x3F38` is the FLEET.
+  - Farm: Tri slot 0x4654 = 3U block 0x5E24 (3G 0x6128): u8 level[4]; 3 requests of 8 B (u16 item, u16 bonus item,
+    u8 cycles left, u8 cycles paid, u16 seed); u8 request slots. Per-quest tick Tri `lb_ship_voyage_tick`, 3U
+    0x5d3428, 3G 0x5caa24 (cycles left - 1, emulated on converted files). Harvest of the cycles done Tri
+    `lb_ship_holds_fill` (LCG `v * 0xB0 % 0xFF53`, rolls from weights {0,20,60,20} + 2 x (level - 1), chance per
+    item level {95,80,70,60,60,60,60,0}, bonus items +10/+20 % and +2 rolls); price per cycle in resource points
+    `lb_ship_price_get`. 3U goods / bonus lists: pointer arrays USA 0xbfffc8, 3G 0xbf6130 (identical; some Tri items
+    dropped). 3U farm opening 0x5d0b20 sets levels 1/1 and slots (0x5E40) to 1.
+  - Fleet: Tri slot 0x3F38 = 3U block 0x5B44 (3G 0x5D00), 3 boats of 12 B (u8 state 0 port / 1 back / 2 at sea,
+    u8 sea grade, u8 level, u8 destination, s8 days, u8 bonus, u16 tackle item, u16 seed, u8 grade / bonus at
+    departure). Destinations: 12 x {level, days, u16 cost} (Tri `lb_farm_seed_rows`, 3U 0xb9a944, 3G 0xb9092c),
+    identical. 3U catch routine 0x60b424 reads the same fields (state 1, destination, departure grade/bonus).
 - **Farm levels**: the 3U levels sit at block 0x5E24..0x5E27 (0-3 each). Award 32 needs every area at 3 or more.
 - **Cha-Cha**: experience is the u32 at record +0xC. The level curve is the same in both games for levels 1-30
   (Tri 0x805D0C68, 3U 0xb00698).
@@ -367,6 +380,7 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 | `armor_slots.json` | jewel slots of every 3U armour piece | `tools/gen_armor_slots.py` |
 | `armor_levels.json` | 3U armour level caps and default dyes, Tri default dyes, refunds | `tools/gen_armor_levels.py` |
 | `tri_sell.json` | Tri sell price of every item (com_data.rso `Item_data` +0x10): items with no 3U item are sold | `tools/gen_tri_prices.py` |
+| `farm_fleet.json` | farm request and fleet tables: Tri goods / harvest / destinations, 3U goods and bonus lists | `tools/gen_farm_fleet.py` |
 | `bowguns.json` | Tri bowgun part make costs and frame upgrade costs | `tools/gen_bowgun_tables.py` |
 | `combos.json` | Tri recipe bit → 3U recipe bit | `tools/gen_combos.py` |
 | `award_items.json` | furnishings and commodities counted by two awards | `tools/gen_award_tables.py` |
