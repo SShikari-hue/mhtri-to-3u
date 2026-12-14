@@ -363,9 +363,10 @@ class App(tk.Tk):
         canvas.bind_all('<MouseWheel>', lambda e: canvas.yview_scroll(-1 if e.delta > 0 else 1, 'units'))
 
         # --- 1. Tri save
-        f = self.card(inner, '1. Tri save file', 'The file is called data00 (Dolphin: Wii/title/00010000/524d4850/'
-                                                 'data/nocopy/; from a Wii: the save exported to SD and decrypted). '
-                                                 'It is only read.')
+        f = self.card(inner, '1. Tri save file', 'Any Tri version works (Europe, North America, Japan). The files are '
+                                                 'data00 to data05, one per game FILE (FILE1 = data00); Dolphin: '
+                                                 'Wii/title/00010000/524d4850 (Europe), 524d4845 (North America) or '
+                                                 '524d484a (Japan), then data/nocopy/. It is only read.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         self.tri_lbl = ttk.Label(row, text='No file chosen', style='CardMuted.TLabel', wraplength=560,
@@ -384,7 +385,8 @@ class App(tk.Tk):
 
         # --- 2. name
         f = self.card(inner, '2. Name in %s' % self.game(), 'It stays the Tri name, but you can change it (at most 10 '
-                                              'characters). The new name also goes on the guild card.')
+                                              'characters%s). The new name also goes on the guild card.'
+                      % (', or 6 Japanese ones' if self.target == 'jp' else '; Japanese characters cannot be shown'))
         self.name_var = tk.StringVar()
         self.name_var.trace_add('write', lambda *a: self.validate())
         ttk.Entry(f, textvariable=self.name_var, width=24, font=self.F['h2']).pack(anchor='w')
@@ -426,7 +428,7 @@ class App(tk.Tk):
     # --- Tri
     def pick_tri(self):
         start = os.path.dirname(self.settings.get('tri_path', '')) or None
-        p = self.ask_path(False, 'Choose your Monster Hunter Tri save (data00)', start)
+        p = self.ask_path(False, 'Choose your Monster Hunter Tri save (data00-data05)', start)
         if p:
             self.set_tri(p)
 
@@ -446,12 +448,16 @@ class App(tk.Tk):
         self.tri = dict(path=p, info=info)
         self.settings['tri_path'] = p
         self.tri_lbl.configure(text=p, style='Path.TLabel')
+        reg = next((v[0] for k, v in ds.TITLES.items() if k in p.lower()), None)
+        self.tri['region'] = {'eu': 'Europe', 'us': 'North America', 'jp': 'Japan'}.get(reg)
         self.char_cb['values'] = ['%d · %s' % (slot + 1, name) for slot, name in info['chars']]
         cur = next((k for k, (slot, _) in enumerate(info['chars']) if slot == info['current']), 0)
         self.char_cb.current(cur)
-        self.tri_msg.configure(text='' if info['checksum_ok'] else
-                               'Warning: the file\'s integrity check does not match. If you can, save again in the '
-                               'game and export the file again.', style='Bad.TLabel')
+        found = ('Tri version: %s (from the folder name). ' % self.tri['region']) if self.tri['region'] else ''
+        self.tri_msg.configure(text=found if info['checksum_ok'] else
+                               found + 'Warning: the file\'s integrity check does not match. If you can, save again '
+                               'in the game and export the file again.',
+                               style='CardMuted.TLabel' if info['checksum_ok'] else 'Bad.TLabel')
         self.char_changed()
 
     def char_changed(self):

@@ -7,12 +7,25 @@ It reads your Tri save and nothing else: no game files are needed. It writes a s
 (`user1`, `user2` or `user3`) that you put into an empty save slot. It then writes a report of what was carried
 over exactly, what was approximated and what could not be carried over.
 
-> **Status**: working, tested in the real game on a European (PAL) Tri save converted for the North American and
-> European 3U and for the Japanese Monster Hunter 3G. Other Tri regions are untested (see [Limits](#limits)).
-> Always back up your 3U saves first.
+> **Status**: working with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
+> Ultimate North America / Europe and the Japanese Monster Hunter 3G), tested in the real games. Always back up your
+> 3U saves first.
+
+### Supported versions
+
+| Tri save (Wii) | → MH3 Ultimate, North America / Europe | → Monster Hunter 3G (Japan) |
+|---|---|---|
+| Europe (`524d4850`) | yes | yes |
+| North America (`524d4845`) | yes | yes |
+| Japan (`524d484a`) | yes (the hunter name must use Latin letters) | yes (Japanese names kept, up to 6 characters) |
+
+The three Tri versions share the same save layout, item, equipment and quest ids: the program reads any of them
+without being told which one it is. Japanese hunter names are read from Shift-JIS. Checked with a European save, an
+American save and a hunter created and saved by the Japanese game.
 
 ## Contents
 
+- [Supported versions](#supported-versions)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
 - [What is carried over](#what-is-carried-over)
@@ -27,7 +40,8 @@ over exactly, what was approximated and what could not be carried over.
 
 ### Get the Tri save
 
-The Tri save is the file `data00` in the game's Wii save folder.
+The Tri save is one of the files `data00`-`data05` in the game's Wii save folder (one per game FILE in the Tri
+menu: FILE1 = `data00`, FILE2 = `data01`...).
 
 - **Dolphin**: `<Dolphin user folder>/Wii/title/00010000/<title>/data/nocopy/data00`. The title folder is `524d4850` for
   the European game, `524d4845` for the American one and `524d484a` for the Japanese one.
