@@ -639,7 +639,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         u.d[:] = data
         if fleet_unlocks:
             rep.info.append('Hunting Fleet: boat levels as in Tri ('
-                            + ', '.join(f'boat {i + 1} Lv{data[4 + 0x5B46 + 0xC * i]}' for i in range(3)) + ').')
+                            + ', '.join(f'boat {i + 1} Lv{data[4 + 0x5B46 + 0xC * i] + 1}' for i in range(3)) + ').')
         rep.info.append(f'Farm: request slots as in Tri ({1 + len(ship_unlocks)}). Cha-Cha: {len(mask_unlocks)} masks and '
                         f'{len(skill_unlocks)} skills learned in Tri carried over. Kayamba does not exist in Tri: when '
                         'he joins in the story the game gives him Cha-Cha\'s experience.')
