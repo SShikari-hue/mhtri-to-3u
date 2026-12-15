@@ -139,8 +139,11 @@ CANTEEN_SRC = {q for srcs, _, _ in CANTEEN.values() for q in srcs}
 # canteen levels the game gives by TALKING (not by quests), from the talk records of the Itinerant Cook (USA
 # 0xb8b42e, 3G 0xb81416), the farm villager (0xb8cafa.., 3G 0xb82ae2..) and the drinks (0xb8ec6a, 3G 0xb84c52):
 # (story flags the record needs, flag the talk sets, ingredient flag the game's setter 0x6013DC then sets, what).
-# In order: a record may need the previous one. Fish 0x2FC, grain 0x2FD and dairy 0x2FE have no talk record and
-# are left to the game, as are the [Canteen] quests (never marked cleared unless cleared in Tri: CANTEEN).
+# In order: a record may need the previous one. Fish 0x2FC, grain 0x2FD and dairy 0x2FE are not talks: they are Moga
+# village improvements bought from the Chief's Son with resource points and materials (offer table USA 0xb9ac68,
+# costs 0xb9aa86, list 0x5d6ae4, purchase 0x5ca728; offered from village phase 0x10 / 0x1F / 0x12 after his talks
+# 0x32A / 0x32C / 0x32B). Tri has no such purchase, so they are left to the game, as are the [Canteen] quests (never
+# marked cleared unless cleared in Tri: CANTEEN).
 CANTEEN_TALK = [((0x1D,), 0x2FB, 0x2EA, 'grain ingredients +1 level (Itinerant Cook)'),
                 ((0x23,), 0x2FF, 0x2EB, 'grain ingredients +1 level (Itinerant Cook)'),
                 ((0x1F,), 0x2F8, 0x2ED, 'vegetable ingredients +1 level (Rapscallions, farm)'),
@@ -587,8 +590,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         rep.info.append(f'Canteen: {quest_name(x)} cleared in 3U (= {quest_name(hit[0], tri=True)} in Tri): '
                         f'{what} ingredients +1 level.')
     rep.approx.append('Tri kitchen tier (village story) has no direct 3U equivalent: 3U canteen levels come from '
-                      'talks (converted below when your progress allows them) and from [Canteen] quests (not marked '
-                      'cleared: play them in 3U).')
+                      'talks (converted below when your progress allows them), from [Canteen] quests (not marked '
+                      'cleared: play them in 3U) and from three village improvements you buy from the Chief\'s Son '
+                      'with resource points and materials (fish, grain and dairy: buy them in 3U).')
 
     # ---------------- Cha-Cha: Tri and 3U share the same experience curve (levels 1-30 identical; 3U goes on to 50)
     step('Cha-Cha, recipes and logs')

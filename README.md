@@ -222,7 +222,7 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Argosy | Tri's Argosy barters are immediate, so nothing is under way; the 3U Argosy (stopovers, Commodities) starts as for a new 3U hunter. |
 | Cha-Cha | Experience, masks and skills are carried over. Kayamba gets Cha-Cha's experience when he joins, as the game does. |
 | Poogie | Name, worn costume and unlocked costumes are carried over. The first farm visit and the Poogie's first meeting are marked as done, so 3U does not ask for its name again. |
-| Canteen | Levels that 3U gives by talking (Itinerant Cook: grain; farm villager: vegetables; drinks) are set when your converted progress already allows those talks. The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared if you cleared it in Tri, with its level. The other "[Canteen]" quests are never marked cleared: play them in 3U. |
+| Canteen | Levels that 3U gives by talking (Itinerant Cook: grain; farm villager: vegetables; drinks) are set when your converted progress already allows those talks. The one 3U "[Canteen]" quest that exists in Tri ("The Fisher King") is marked cleared if you cleared it in Tri, with its level. The other "[Canteen]" quests are never marked cleared: play them in 3U. The three levels sold by the Chief's Son as village improvements are left to buy in 3U. |
 | Logs | The hunting log (kills, captures, sizes), item log, equipment register and known combination recipes are carried over. |
 | Guild card | Filled in as the game does. Awards are carried over when 3U confirms them. |
 
@@ -262,6 +262,8 @@ Something is carried over only when the two games really have the same thing:
 - **Canteen**: 3U's canteen levels come from "[Canteen]" quests and from talking to villagers. The talks whose
   conditions your progress already meets are converted (the same flags the game sets after the talk). Quest levels
   are not: only "The Fisher King", the one such quest that also exists in Tri, counts if you cleared it there.
+  Three more levels (fish, grain, dairy) are village improvements you buy from the Chief's Son with resource points
+  and materials: Tri has no such purchase, so they are left for you to buy.
 
 Everything else is listed in the report instead of guessed.
 
@@ -341,7 +343,9 @@ running in 3U:
 
 ## Roadmap
 
-- [ ] Canteen levels 3U gives in other ways (fish 0x2FC, grain 0x2FD, dairy 0x2FE): their source is not found yet.
+Nothing left open. The last item, the canteen levels 3U gives in other ways (fish, grain and dairy), turned out to
+be Moga village improvements bought from the Chief's Son with resource points and materials; Tri has nothing like
+them, so they are left for you to buy in 3U (see [GAME_DATA.md](GAME_DATA.md), canteen).
 
 ## For developers
 

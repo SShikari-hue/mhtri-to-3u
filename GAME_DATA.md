@@ -287,7 +287,18 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   Itinerant Cook USA 0xb8b42e (3G 0xb81416): 0x1D -> 0x2FB, 0x23 -> 0x2FF; farm villager USA 0xb8cafa.. (3G
   0xb82ae2..): 0x1F -> 0x2F8, 0x28 + 0x2F8 -> 0x2F9, 0x48 + 0x2F9 -> 0x2FA; drinks USA 0xb8ec6a (3G 0xb84c52):
   0x64 -> 0x1F5. The setter (USA 0x6013DC, 3G 0x5f869c) then sets 0x2FB->0x2EA, 0x2FF->0x2EB, 0x2F8->0x2ED,
-  0x2F9->0x2EE, 0x2FA->0x2EF, 0x1F5->0x2F3. 0x2FC, 0x2FD and 0x2FE have no talk record (source not found).
+  0x2F9->0x2EE, 0x2FA->0x2EF, 0x1F5->0x2F3.
+- **0x2FC (fish), 0x2FE (dairy), 0x2FD (grain)** are not talks: they are Moga village improvements bought from the
+  Chief's Son (Npc 4). Offer table USA 0xb9ac68, 16-byte rows (u16 village phase, u16 flag needed, u16 flag needed,
+  u16 cost row, s32 flag set, u32); list builder 0x5d6ae4 (phase check 0x5e0214 on the story phase tables 0xbffdb8 /
+  0xbffe7c; an offer is hidden once its flag is set); purchase 0x5ca728 (cost rows at 0xb9aa86, 4 × (u16 item,
+  s16 count), item 0xFFFF = resource points; then the flag through the unlock helper 0x5f2cb0 and the setter
+  0x6013dc). The same table sells the farm expansions 0x7F-0x88, Cha-Cha's mask 0x89 and other village
+  improvements. The three canteen rows: phase 0x10 + talk flag 0x32A → 0x2FC for 500 RP, Gobul Whisker, 10 Bone,
+  3 Frog; phase 0x12 + 0x32B → 0x2FE for 500 RP, 10 Ivy, 10 Mega Nutrients, 2 Pale Extract; phase 0x1F + 0x32C →
+  0x2FD for 800 RP, 5 Shroom Germ+, 5 Slagtoth Hide+, 2 Torrent Sac. The talk flags come from the Chief's Son's
+  talk records (0xb88640: story flag 0x23 → 0x32A, 0x26 → 0x32B, 0x48 → 0x32C). Tri has no such purchase: the
+  converter leaves them to the game.
   Checked with `tools/check_canteen.py` (game setter + level function USA 0x606698, 3G 0x5fd870).
 - **Tri kitchen tier**: progress flags 0x23/0x28, set after the village urgent quests 2002/2004. There is no 3U
   counterpart.
