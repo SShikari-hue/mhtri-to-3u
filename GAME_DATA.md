@@ -364,6 +364,50 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   | 0x6E74 | 0x6E5C | quest-clear bits |
   | 0x6EC0-0x757C | −8 | Cha-Cha, looks, title words (0x7478 → 0x7470), announced awards |
 
+- **Full layout for moving a played hunter (`tri2u3/xregion.py`)**. The save is the raw sUserData block: the save
+  writer (USA 0x99dd54, 3G 0x99364c) stores 4 RNG words at block 0x56C8 (3G 0x56E0) and memcpys 0x7A00 bytes, so the
+  layout is the struct layout. Every range below was read from code reached through the sUserData pointer (USA
+  0xc43360, 3G 0xc394c8; obj + 0x18 = block) or through the same routine in both games (new-character routine
+  0x99b128 / 0x990ae8, card refresh 0x9992d4 / 0x98ecc8, addGaugeValue 0x99a7f0 / 0x9901b0, 0x99da4c / 0x993344,
+  0x5edb40, 0x998db4 / 0x98e7a0). Block offsets, 3U → 3G:
+
+  | 3U | 3G | content |
+  |---|---|---|
+  | 0x0000-0x56C8 | same | character, pouches, boxes, equipment, 24 equipment sets (0x4FA8, 0x4C each, name at +0x38) |
+  | — | 0x56C8-0x56E0 | 3G only |
+  | 0x56C8-0x576C | +0x18 | RNG words, 0x0F91 words, recipe bits 0x5708, card looks |
+  | 0x576C / 0x5818 / 0x58C4 | 0x5784 / 0x5884 / 0x5984 | kills, captures, sizes: 86 entries → 128 |
+  | 0x5A1C-0x5A24 | +0x188 | quest points, HR |
+  | 0x5A24-0x5B2C | +0x1A0 | ..., resource points 0x5B28 |
+  | 0x5B2D | 0x5CCF | byte copied to the card |
+  | 0x5B30 | 0x5CD4 | resource points earned in total (u32) |
+  | 0x5B34-0x5B68 | +0x1BC | 4 floats, Hunting Fleet boats 0x5B44 |
+  | 0x5B68-0x5B6B | 0x5D5D | three new-hunter bytes (0x2C, 9, 0x10) |
+  | 0x5B6C-0x5E24 | +0x1F4 | 0x2AC-byte record table, ..., presents taken 0x5E22 |
+  | 0x5E24-0x5E46 | +0x304 | farm |
+  | 0x5E46-0x5F5A | +0x468 | story / event flags, Poogie, ... |
+  | 0x5F5A / 0x6006 | 0x63C2 / 0x64C2 | two u16 per-monster arrays (0x5edb40): 86 entries → 128 |
+  | 0x60B2-0x617C | +0x510 | item log (0xC8 bytes) |
+  | 0x617C | 0x668C | equipment register (per-kind areas, see above) |
+  | 0x6E74-0x6ECA | −0x18 | quest-clear bits, flags up to 0x6EC9 (0x005ddb3c) |
+  | — | 0x6EB2-0x6EC2 | 3G only |
+  | 0x6ECA-0x758C | −8 | Cha-Cha, looks, title words, announced awards 0x7574, 24 × 5 bits at 0x757C (0x998db4) |
+  | — | 0x7584-0x75A4 | 3G only |
+  | 0x758C-0x79E8 | +0x18 | the rest of the block (updateLotteryTable 0x758C, ...) |
+  | 0x79E8-0x7A00 | — | 3U only (zero) |
+
+  Unaccounted bytes (3U 0x5B2C, 0x5B2E-0x5B2F, 0x5B6B) are zero in every save seen; the move reports any changed
+  byte with no place in the other game. Exclusive ids come from the name lists (`DUMMY` in the other game):
+  `tools/gen_xregion.py` → `data/xregion.json`.
+- **Item table** (for the merge): USA `code.bin` address 0xb92a78 (3G 0xb88a60), 20 bytes per item (ids < 1533):
+  u8 type, u8 rarity, u8 flags, u8 pouch max, u8 icon, u8 colour, u16 text, ..., u32 buy price +0x0C, u32 sell
+  price +0x10 (same record as Tri's `Item_data`). Flag bit 0 = Account Item: exactly the 38 items whose description
+  ends with "(Account Item)". Box stacks hold 99. Zenny and resource points are capped at 9,999,999
+  (addClampCounter, addGaugeValue). `tools/gen_u3_items.py` → `data/u3_items.json`.
+- **Check of the full layout**: `tools/check_xregion.py <file>` moves a hunter and runs each game's own card refresh
+  and all 44 award checks on its own file: same card, same awards (two 3U hunters, one played 40 h, and a 3G hunter).
+  3G → 3U → 3G is byte-identical; 3U → 3G → 3U differs only by the register marks 3G has no room for. In game, the
+  40-hour 3U hunter moved to 3G loads with the same file-select data and fleet goods.
 - **Check**: `MH3_REGION=jp tools/compare_engines_3g.py` runs 3G's own story chain, unlock helper (0x5e9fe0), card
   refresh (0x9905e0) and award check on the 3G-laid-out file. Result: 30 variants × 2 modes, byte-identical, with no
   write outside the known fields. In game, 3G loads the converted file and saves it back unchanged.
@@ -385,4 +429,6 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 | `combos.json` | Tri recipe bit → 3U recipe bit | `tools/gen_combos.py` |
 | `award_items.json` | furnishings and commodities counted by two awards | `tools/gen_award_tables.py` |
 | `newgame_block.bin` | 3U new-game user block | the game's new-game routine, run in an emulator |
+| `u3_items.json` | sell price and Account Item flag of every item (merge: full item box) | `tools/gen_u3_items.py` |
+| `xregion.json` | items and equipment present in only one of 3U and 3G (moving a hunter between them) | `tools/gen_xregion.py` |
 | `newgame_block_3g.bin` | 3G new-game user block | 3G's new-game routine (0x990ae8), run in an emulator |

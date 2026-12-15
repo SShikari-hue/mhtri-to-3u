@@ -25,9 +25,65 @@ The three Tri versions share the same save layout, item, equipment and quest ids
 without being told which one it is. Japanese hunter names are read from Shift-JIS. Checked with a European save, an
 American save and a hunter created and saved by the Japanese game.
 
+### Merging hunters into a new one
+
+*Merge hunters into a new one* (first screen of the app) builds a **new** hunter that is the sum of any number of
+Tri hunters and MH3 Ultimate / 3G hunters, for the game you choose (3U North America / Europe or 3G). Every source
+is only read. You pick which hunter's name, looks and worn gear to keep.
+
+| What | How it is combined |
+|---|---|
+| Zenny, play time, resource points | summed (zenny and resource points capped at 9,999,999, like the games) |
+| Item box (and the other hunters' pouches) | same items summed, stacks of 99; if the 1000 slots are not enough the Account Items (the items that only exist to be sold) are sold, then every item is cut to at most 6 stacks |
+| Equipment box | every piece of every hunter (1000 places); the kept hunter's worn gear and equipment sets stay as they are |
+| Monster kills and captures, weapon use on the guild card | summed |
+| Smallest / largest monster sizes | the smallest and the largest of all |
+| Quests cleared, recipes, item log, equipment register, titles, awards | union |
+| Story and Hunter Rank | from the most advanced hunter; the unlocks of all of them are added (farm, fleet, Cha-Cha masks and skills, Poogie costumes, canteen) |
+| Farm and fleet levels, Cha-Cha / Kayamba experience | the highest |
+| Name, looks, voice, worn gear, equipment sets, pouches | from the hunter you keep |
+
+Each Tri hunter goes through the normal conversion first (same rules and report); gear the chosen game does not
+have is taken out and listed, as in the move below.
+
+```
+python -m tri2u3.merge <new file> --tri data00[:character] [--tri ...] --u3 user1 [--u3 ...] --target us|eu|jp \
+                       [--identity N] [--name NAME] [--port auto|manual]
+```
+
+### Moving a hunter between MH3 Ultimate and Monster Hunter 3G
+
+The program can also move a hunter you already play on 3DS from one game to the other, both ways (app: *Move a
+hunter between MH3 Ultimate and Monster Hunter 3G* on the first screen; command line below). No Tri save is involved.
+
+| Hunter file (3DS) | → MH3 Ultimate, North America / Europe | → Monster Hunter 3G (Japan) |
+|---|---|---|
+| MH3 Ultimate, North America / Europe | same file, nothing to do | yes |
+| Monster Hunter 3G (Japan) | yes (the hunter name must use Latin letters) | — |
+
+North American and European 3U already share the very same hunter file: copy `user1`-`user3` from one save
+folder to the other. 3G keeps the same data at other places in the file, so it needs the move. Everything is
+carried over, except:
+
+- **equipment and items that exist in only one game**: 3G's collaboration gear (26 weapons, 67 armour pieces, about
+  27 tickets and items) is not in 3U, and 3U's DLC gear (19 weapons, 18 items such as the coins and Medal Vouchers)
+  is not in 3G. They are taken out and listed in the report; a piece you were wearing leaves its slot empty;
+- **equipment register marks**: 3G keeps "obtained" marks for fewer pieces of each kind than 3U, so some marks are
+  left out going to 3G (the pieces themselves all stay).
+
+```
+python -m tri2u3.xregion <user1|user2|user3 of either game> <new file> [--name NAME]
+```
+
+Checked by running each game's own guild card refresh and award checks on the file before and after the move
+(identical results), and in the real 3G game: a 40-hour 3U hunter loads in 3G with the same name, looks, gear,
+HR, play time, money and fleet goods.
+
 ## Contents
 
 - [Supported versions](#supported-versions)
+- [Merging hunters into a new one](#merging-hunters-into-a-new-one)
+- [Moving a hunter between MH3 Ultimate and Monster Hunter 3G](#moving-a-hunter-between-mh3-ultimate-and-monster-hunter-3g)
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
 - [What is carried over](#what-is-carried-over)

@@ -305,6 +305,20 @@ class App(tk.Tk):
                        command=lambda k=key: self.pick_version(k)).pack(fill='x')
             ttk.Label(f, text=comment, style='CardMuted.TLabel', wraplength=720,
                       justify='left').pack(anchor='w', pady=(8, 2))
+        ttk.Label(self.body, text='Already playing on 3DS?', style='Muted.TLabel').pack(anchor='w', pady=(14, 6))
+        f = self.card(self.body)
+        ttk.Button(f, text='Move a hunter between MH3 Ultimate and Monster Hunter 3G', style='Mode.TButton',
+                   command=self.show_move).pack(fill='x')
+        ttk.Label(f, text='Takes a hunter file (user1, user2 or user3) of either 3DS game and makes the same hunter '
+                          'for the other one, both ways. No Tri save needed.', style='CardMuted.TLabel',
+                  wraplength=720, justify='left').pack(anchor='w', pady=(8, 2))
+        f = self.card(self.body)
+        ttk.Button(f, text='Merge hunters into a new one', style='Mode.TButton',
+                   command=self.show_merge).pack(fill='x')
+        ttk.Label(f, text='Adds up one or more Tri hunters and one or more MH3 Ultimate / 3G hunters into a NEW hunter '
+                          'for the game you choose: money, items, equipment, hunts, quests and unlocks of all of '
+                          'them.', style='CardMuted.TLabel', wraplength=720, justify='left').pack(anchor='w',
+                                                                                                pady=(8, 2))
 
     def pick_version(self, key):
         self.target = key
@@ -425,6 +439,364 @@ class App(tk.Tk):
             self.out_var.set(self.settings['out_dir'])
         self.validate()
 
+    # ------------------------------------------------------------------ 3U <-> 3G
+    def show_move(self):
+        self.mode = 'move'
+        self.mv = None
+        self.clear()
+        top = ttk.Frame(self.body)
+        top.pack(fill='x', pady=(0, 12))
+        ttk.Button(top, text='← Back', command=self.show_versions).pack(side='left')
+        ttk.Label(top, text='MH3 Ultimate ⇄ Monster Hunter 3G', style='H1.TLabel').pack(side='left', padx=14)
+
+        f = self.card(self.body, '1. Hunter file', 'The file user1, user2 or user3 of MH3 Ultimate (North America / '
+                                                   'Europe) or Monster Hunter 3G: the game is recognised from the '
+                                                   'file. It is only read.')
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x')
+        self.mv_lbl = ttk.Label(row, text='No file chosen', style='CardMuted.TLabel', wraplength=560,
+                                justify='left')
+        self.mv_lbl.pack(side='left', fill='x', expand=True)
+        ttk.Button(row, text='Choose file…', command=self.pick_move).pack(side='right')
+        self.mv_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.mv_msg.pack(anchor='w', pady=(6, 0))
+
+        f = self.card(self.body, '2. Name', 'At most 10 characters (6 Japanese ones in 3G); MH3 Ultimate cannot show '
+                                            'Japanese characters.')
+        self.name_var = tk.StringVar()
+        self.name_var.trace_add('write', lambda *a: self.validate_move())
+        ttk.Entry(f, textvariable=self.name_var, width=24, font=self.F['h2']).pack(anchor='w')
+        self.name_msg = ttk.Label(f, text='', style='CardMuted.TLabel')
+        self.name_msg.pack(anchor='w', pady=(4, 0))
+
+        f = self.card(self.body, '3. Where to save the hunter', 'A new folder is created inside the folder you '
+                                                               'choose, with the file, the report and the '
+                                                               'instructions. Nothing is ever overwritten.')
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x')
+        ttk.Label(row, text='Save slot you will put it in:', style='Card.TLabel').pack(side='left')
+        self.slot_var = tk.StringVar(value=self.settings.get('slot', 'user2'))
+        ttk.Combobox(row, textvariable=self.slot_var, state='readonly', width=8,
+                     values=['user1', 'user2', 'user3']).pack(side='left', padx=8)
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x', pady=(8, 0))
+        self.out_var = tk.StringVar()
+        self.out_var.trace_add('write', lambda *a: self.validate_move())
+        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
+                  justify='left').pack(side='left', fill='x', expand=True)
+        ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
+
+        bar = ttk.Frame(self.body)
+        bar.pack(fill='x', pady=(10, 0))
+        self.go = ttk.Button(bar, text='Move', style='Accent.TButton', command=self.start_move)
+        self.go.pack(side='right')
+        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
+        self.go_msg.pack(side='left')
+        if self.settings.get('out_dir') and os.path.isdir(self.settings['out_dir']):
+            self.out_var.set(self.settings['out_dir'])
+        self.validate_move()
+
+    def pick_move(self):
+        start = os.path.dirname(self.settings.get('move_path', '')) or None
+        p = self.ask_path(False, 'Choose the hunter file (user1, user2 or user3)', start)
+        if not p:
+            return
+        from . import xregion
+        self.mv_lbl.configure(text=p, style='Path.TLabel')
+        try:
+            data = open(p, 'rb').read()
+            side = xregion.detect(data)
+        except (OSError, ValueError) as e:
+            self.mv = None
+            self.mv_msg.configure(text='This file cannot be used: %s' % e, style='Bad.TLabel')
+            self.validate_move()
+            return
+        self.settings['move_path'] = p
+        name = data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
+        hr = int.from_bytes(data[4 + 0x5A20:4 + 0x5A22] if side == 'u3' else data[4 + 0x5BA8:4 + 0x5BAA], 'little')
+        self.mv = dict(path=p, data=data, side=side, dst='jp' if side == 'u3' else 'na')
+        self.target = self.mv['dst']
+        self.mv_msg.configure(text='%s hunter "%s", HR %d  →  will become a %s hunter.' % (
+            'MH3 Ultimate' if side == 'u3' else 'Monster Hunter 3G', name, hr,
+            'Monster Hunter 3G' if side == 'u3' else 'MH3 Ultimate'), style='CardMuted.TLabel')
+        self.name_var.set(name)
+        self.validate_move()
+
+    def validate_move(self):
+        if not hasattr(self, 'go'):
+            return
+        from . import xregion
+        problems = []
+        if not self.mv:
+            problems.append('choose the hunter file')
+        else:
+            n = self.name_var.get().strip()
+            err = ('The name is empty.' if not n else
+                   'At most 10 characters.' if len(n) > 10 or len(n.encode('utf-8')) >= 0x19 else
+                   xregion.name_problem(n, 'u3' if self.mv['dst'] == 'na' else '3g'))
+            self.name_msg.configure(text=err or '%d/10 characters' % len(n),
+                                    style='Bad.TLabel' if err else 'CardMuted.TLabel')
+            if err:
+                problems.append('fix the name')
+        if not self.out_var.get():
+            problems.append('choose where to save it')
+        elif not os.path.isdir(self.out_var.get()):
+            problems.append('the chosen folder no longer exists')
+        self.go.state(['disabled'] if problems else ['!disabled'])
+        self.go_msg.configure(text=('First: ' + '; '.join(problems) + '.') if problems else '')
+
+    def start_move(self):
+        self.settings.update(out_dir=self.out_var.get(), slot=self.slot_var.get())
+        self.save_settings()
+        self.target = self.mv['dst']
+        job = dict(data=self.mv['data'], name=self.name_var.get().strip(), out=self.out_var.get(),
+                   u3slot=self.slot_var.get(), target=self.target)
+        self.show_progress()
+        threading.Thread(target=self.worker_move, args=(job,), daemon=True).start()
+        self.after(100, self.poll)
+
+    def worker_move(self, job):
+        try:
+            from . import xregion
+            from .region3g import TARGETS
+            data, dst, rep = xregion.translate(job['data'], job['name'])
+            name = job['name']
+            safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name)
+            folder = unique_dir(job['out'], '%s - %s' % (VERSIONS[job['target']][3], safe))
+            os.makedirs(folder)
+            path = os.path.join(folder, job['u3slot'])
+            with open(path + '.tmp', 'wb') as f:
+                f.write(data)
+            os.replace(path + '.tmp', path)
+            r = rep.as_dict()
+            with open(os.path.join(folder, 'report.txt'), 'w', encoding='utf-8') as f:
+                f.write(report_text(r))
+            with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8') as f:
+                game, title = TARGETS[job['target']]
+                f.write(README.format(name=name, slot=job['u3slot'], n=job['u3slot'][-1], game=game, title=title,
+                                      mode='moved from %s' % ('Monster Hunter 3G' if dst == 'u3' else
+                                                              'MH3 Ultimate'))
+                        .replace('converted from Monster Hunter Tri', 'moved'))
+            self.q.put(('done', dict(report=r, name=name, folder=folder, path=path)))
+        except Exception as e:                       # noqa: BLE001 - shown to the user
+            self.q.put(('error', '%s: %s' % (type(e).__name__, e)))
+
+    # ------------------------------------------------------------------ merge
+    def show_merge(self):
+        self.mode = 'merge'
+        self.mg = []                                   # dict(kind 'tri'/'3ds', path, slot, label, name)
+        self.clear()
+        top = ttk.Frame(self.body)
+        top.pack(fill='x', pady=(0, 8))
+        ttk.Button(top, text='← Back', command=self.show_versions).pack(side='left')
+        ttk.Label(top, text='Merge hunters', style='H1.TLabel').pack(side='left', padx=14)
+
+        outer = ttk.Frame(self.body)
+        outer.pack(fill='both', expand=True)
+        canvas = tk.Canvas(outer, bg=self.C['bg'], highlightthickness=0)
+        sb = ttk.Scrollbar(outer, orient='vertical', command=canvas.yview)
+        inner = ttk.Frame(canvas)
+        inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
+        win = canvas.create_window((0, 0), window=inner, anchor='nw')
+        canvas.bind('<Configure>', lambda e: canvas.itemconfigure(win, width=e.width))
+        canvas.configure(yscrollcommand=sb.set)
+        canvas.pack(side='left', fill='both', expand=True)
+        sb.pack(side='right', fill='y')
+        for ev, dlt in (('<Button-4>', -1), ('<Button-5>', 1)):
+            canvas.bind_all(ev, lambda e, dlt=dlt: canvas.yview_scroll(dlt, 'units'))
+        canvas.bind_all('<MouseWheel>', lambda e: canvas.yview_scroll(-1 if e.delta > 0 else 1, 'units'))
+
+        f = self.card(inner, '1. Hunters to merge', 'Add as many as you like (at least two): Tri saves (data00-data05, '
+                                                    'then pick the character) and MH3 Ultimate / 3G hunter files '
+                                                    '(user1-user3). They are only read. Pick with the dot the hunter '
+                                                    'whose name, looks and worn gear you keep.')
+        self.mg_list = ttk.Frame(f, style='Row.TFrame')
+        self.mg_list.pack(fill='x')
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x', pady=(8, 0))
+        ttk.Button(row, text='+ Tri save…', command=self.merge_add_tri).pack(side='left')
+        ttk.Button(row, text='+ 3U / 3G hunter…', command=self.merge_add_3ds).pack(side='left', padx=8)
+        self.mg_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.mg_msg.pack(anchor='w', pady=(6, 0))
+        self.ident_var = tk.IntVar(value=0)
+
+        f = self.card(inner, '2. Game of the new hunter', None)
+        self.mg_target = tk.StringVar(value=self.settings.get('target', 'na'))
+        for key in ('na', 'jp'):
+            title, region = VERSIONS[key][:2]
+            ttk.Radiobutton(f, text='%s (%s)' % (title, region), value=key, variable=self.mg_target,
+                            command=self.validate_merge).pack(anchor='w')
+        self.mg_port = tk.StringVar(value='auto')
+        self.mg_port_box = ttk.Frame(f, style='Row.TFrame')
+        self.mg_port_box.pack(fill='x', pady=(8, 0))
+        ttk.Label(self.mg_port_box, text='Tri port story:', style='Card.TLabel').pack(side='left')
+        for key in ('auto', 'manual'):
+            ttk.Radiobutton(self.mg_port_box, text=MODES[key][0], value=key, variable=self.mg_port).pack(side='left',
+                                                                                                         padx=6)
+
+        f = self.card(inner, '3. Name', 'Filled in from the hunter you keep; you can change it.')
+        self.name_var = tk.StringVar()
+        self.name_var.trace_add('write', lambda *a: self.validate_merge())
+        ttk.Entry(f, textvariable=self.name_var, width=24, font=self.F['h2']).pack(anchor='w')
+        self.name_msg = ttk.Label(f, text='', style='CardMuted.TLabel')
+        self.name_msg.pack(anchor='w', pady=(4, 0))
+
+        f = self.card(inner, '4. Where to save the new hunter', 'A new folder is created inside the folder you choose, '
+                                                               'with the file, the report and the instructions.')
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x')
+        ttk.Label(row, text='Save slot you will put it in:', style='Card.TLabel').pack(side='left')
+        self.slot_var = tk.StringVar(value=self.settings.get('slot', 'user2'))
+        ttk.Combobox(row, textvariable=self.slot_var, state='readonly', width=8,
+                     values=['user1', 'user2', 'user3']).pack(side='left', padx=8)
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x', pady=(8, 0))
+        self.out_var = tk.StringVar()
+        self.out_var.trace_add('write', lambda *a: self.validate_merge())
+        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
+                  justify='left').pack(side='left', fill='x', expand=True)
+        ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
+
+        bar = ttk.Frame(self.body)
+        bar.pack(fill='x', pady=(10, 0))
+        self.go = ttk.Button(bar, text='Merge', style='Accent.TButton', command=self.start_merge)
+        self.go.pack(side='right')
+        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
+        self.go_msg.pack(side='left')
+        if self.settings.get('out_dir') and os.path.isdir(self.settings['out_dir']):
+            self.out_var.set(self.settings['out_dir'])
+        self.merge_redraw()
+
+    def merge_add_tri(self):
+        start = os.path.dirname(self.settings.get('tri_path', '')) or None
+        p = self.ask_path(False, 'Choose a Monster Hunter Tri save (data00-data05)', start)
+        if not p:
+            return
+        try:
+            info = ds.read_file(p)
+        except (OSError, ValueError) as e:
+            self.mg_msg.configure(text='%s cannot be used: %s.' % (os.path.basename(p), {
+                'size': 'not a Tri save', 'empty': 'no characters'}.get(str(e), e)), style='Bad.TLabel')
+            return
+        self.settings['tri_path'] = p
+        for slot, name in info['chars']:              # every character of the file; remove the ones you do not want
+            self.mg.append(dict(kind='tri', path=p, slot=slot, name=name,
+                                label='Tri  ·  %s  (%s, character %d)' % (name, os.path.basename(p), slot + 1)))
+        self.mg_msg.configure(text='', style='CardMuted.TLabel')
+        self.merge_redraw()
+
+    def merge_add_3ds(self):
+        start = os.path.dirname(self.settings.get('move_path', '')) or None
+        p = self.ask_path(False, 'Choose an MH3 Ultimate or 3G hunter file (user1, user2 or user3)', start)
+        if not p:
+            return
+        from . import xregion
+        try:
+            data = open(p, 'rb').read()
+            side = xregion.detect(data)
+        except (OSError, ValueError) as e:
+            self.mg_msg.configure(text='%s cannot be used: %s' % (os.path.basename(p), e), style='Bad.TLabel')
+            return
+        self.settings['move_path'] = p
+        name = data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
+        game = '3U' if side == 'u3' else '3G'
+        self.mg.append(dict(kind='3ds', path=p, name=name, label='%s  ·  %s  (%s)' % (game, name, os.path.basename(p))))
+        self.mg_msg.configure(text='', style='CardMuted.TLabel')
+        self.merge_redraw()
+
+    def merge_remove(self, k):
+        del self.mg[k]
+        if self.ident_var.get() >= len(self.mg):
+            self.ident_var.set(0)
+        self.merge_redraw()
+
+    def merge_ordered(self):
+        """Tri sources first (the merge engine numbers them that way)."""
+        return [m for m in self.mg if m['kind'] == 'tri'] + [m for m in self.mg if m['kind'] == '3ds']
+
+    def merge_redraw(self):
+        for w in self.mg_list.winfo_children():
+            w.destroy()
+        self.mg[:] = self.merge_ordered()
+        if not self.mg:
+            ttk.Label(self.mg_list, text='No hunter added yet.', style='CardMuted.TLabel').pack(anchor='w')
+        for k, m in enumerate(self.mg):
+            row = ttk.Frame(self.mg_list, style='Row.TFrame')
+            row.pack(fill='x', pady=1)
+            ttk.Radiobutton(row, text=m['label'], value=k, variable=self.ident_var,
+                            command=self.merge_ident_changed).pack(side='left')
+            ttk.Button(row, text='Remove', command=lambda k=k: self.merge_remove(k)).pack(side='right')
+        self.merge_ident_changed()
+
+    def merge_ident_changed(self):
+        if self.mg:
+            self.name_var.set(self.mg[min(self.ident_var.get(), len(self.mg) - 1)]['name'])
+        if any(m['kind'] == 'tri' for m in self.mg):
+            self.mg_port_box.pack(fill='x', pady=(8, 0))
+        else:
+            self.mg_port_box.pack_forget()
+        self.validate_merge()
+
+    def validate_merge(self):
+        if not hasattr(self, 'go'):
+            return
+        from .convert import name_error
+        problems = []
+        tgt = 'jp' if self.mg_target.get() == 'jp' else 'us'
+        if len(self.mg) < 2:
+            problems.append('add at least two hunters')
+        if self.mg:
+            err = name_error(self.name_var.get().strip(), tgt)
+            self.name_msg.configure(text=err or '%d/10 characters' % len(self.name_var.get().strip()),
+                                    style='Bad.TLabel' if err else 'CardMuted.TLabel')
+            if err:
+                problems.append('fix the name')
+        if not self.out_var.get():
+            problems.append('choose where to save it')
+        elif not os.path.isdir(self.out_var.get()):
+            problems.append('the chosen folder no longer exists')
+        self.go.state(['disabled'] if problems else ['!disabled'])
+        self.go_msg.configure(text=('First: ' + '; '.join(problems) + '.') if problems else '')
+
+    def start_merge(self):
+        self.target = self.mg_target.get()
+        self.settings.update(out_dir=self.out_var.get(), slot=self.slot_var.get(), target=self.target)
+        self.save_settings()
+        job = dict(tris=[(m['path'], m['slot']) for m in self.mg if m['kind'] == 'tri'],
+                   u3s=[m['path'] for m in self.mg if m['kind'] == '3ds'], identity=self.ident_var.get(),
+                   name=self.name_var.get().strip(), port=self.mg_port.get(), out=self.out_var.get(),
+                   u3slot=self.slot_var.get(), target=self.target)
+        self.show_progress()
+        threading.Thread(target=self.worker_merge, args=(job,), daemon=True).start()
+        self.after(100, self.poll)
+
+    def worker_merge(self, job):
+        try:
+            from . import merge
+            from .region3g import TARGETS
+            src = merge.load_sources(job['tris'], job['u3s'], job['port'], progress=lambda m: self.q.put(('step', m)))
+            self.q.put(('step', 'Merging %d hunters' % len(src)))
+            data, rep = merge.merge(src, job['identity'], 'jp' if job['target'] == 'jp' else 'us', job['name'])
+            name = job['name']
+            safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name)
+            folder = unique_dir(job['out'], '%s - %s (merged)' % (VERSIONS[job['target']][3], safe))
+            os.makedirs(folder)
+            path = os.path.join(folder, job['u3slot'])
+            with open(path + '.tmp', 'wb') as f:
+                f.write(data)
+            os.replace(path + '.tmp', path)
+            r = rep.as_dict()
+            with open(os.path.join(folder, 'report.txt'), 'w', encoding='utf-8') as f:
+                f.write(report_text(r))
+            with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8') as f:
+                game, title = TARGETS[job['target']]
+                f.write(README.format(name=name, slot=job['u3slot'], n=job['u3slot'][-1], game=game, title=title,
+                                      mode='merge of %d hunters' % len(src))
+                        .replace('converted from Monster Hunter Tri', 'merged from several hunters'))
+            self.q.put(('done', dict(report=r, name=name, folder=folder, path=path)))
+        except Exception as e:                       # noqa: BLE001 - shown to the user
+            self.q.put(('error', '%s: %s' % (type(e).__name__, e)))
+
     # --- Tri
     def pick_tri(self):
         start = os.path.dirname(self.settings.get('tri_path', '')) or None
@@ -536,7 +908,8 @@ class App(tk.Tk):
 
     def show_progress(self):
         self.clear()
-        ttk.Label(self.body, text='Converting…', style='H1.TLabel').pack(anchor='w')
+        ttk.Label(self.body, text={'move': 'Moving…', 'merge': 'Merging…'}.get(self.mode, 'Converting…'),
+                  style='H1.TLabel').pack(anchor='w')
         self.step_lbl = ttk.Label(self.body, text='', style='Muted.TLabel')
         self.step_lbl.pack(anchor='w', pady=(8, 6))
         self.pb = ttk.Progressbar(self.body, mode='indeterminate', style='Bar.Horizontal.TProgressbar')
@@ -564,9 +937,10 @@ class App(tk.Tk):
         ttk.Label(self.body, text='Conversion failed', style='H1.TLabel').pack(anchor='w', pady=(0, 12))
         f = self.card(self.body)
         ttk.Label(f, text=msg, style='Bad.TLabel', wraplength=720, justify='left').pack(anchor='w')
-        ttk.Label(f, text='Your Tri save was not modified.', style='CardMuted.TLabel').pack(anchor='w', pady=(6, 0))
+        ttk.Label(f, text='Your save was not modified.', style='CardMuted.TLabel').pack(anchor='w', pady=(6, 0))
         ttk.Button(self.body, text='← Back to the settings',
-                   command=lambda: self.show_config(self.mode)).pack(anchor='w')
+                   command=lambda: {'move': self.show_move, 'merge': self.show_merge}.get(
+                       self.mode, lambda: self.show_config(self.mode))()).pack(anchor='w')
 
     def show_result(self, res):
         self.clear()
