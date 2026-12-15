@@ -114,9 +114,18 @@ menu: FILE1 = `data00`, FILE2 = `data01`...).
 
 ### Run the converter
 
-**App.** Download it from the Releases page: a `.exe` for Windows, an `.AppImage` for Linux. The Windows
-executables are not signed yet (see the [code signing policy](CODE_SIGNING_POLICY.md)), so Windows SmartScreen may
-warn about them. You can also run it from source with Python 3.10+ and Tk:
+**App.** Download it from the [Releases page](https://github.com/SShikari-hue/mhtri-to-3u/releases/latest):
+
+| System | File |
+|---|---|
+| Windows (most PCs) | `MHTri-to-MH3U-MH3G-windows-x64.exe` |
+| Windows on ARM | `MHTri-to-MH3U-MH3G-windows-arm64.exe` |
+| Linux (most PCs) | `MHTri-to-MH3U-MH3G-linux-x64.AppImage` |
+| Linux on ARM | `MHTri-to-MH3U-MH3G-linux-arm64.AppImage` |
+
+On Linux, make the file executable first (`chmod +x MHTri-to-MH3U-MH3G-linux-x64.AppImage`, or Properties →
+Permissions). The Windows executables are not signed yet (see the [code signing policy](CODE_SIGNING_POLICY.md)),
+so Windows SmartScreen may warn about them. You can also run it from source with Python 3.10+ and Tk:
 
 ```
 python -m tri2u3.gui
