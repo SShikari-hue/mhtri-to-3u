@@ -1,17 +1,21 @@
 # MH Tri → MH3 Ultimate save converter
 
 This program converts a **Monster Hunter Tri** (Wii) hunter into a **brand-new Monster Hunter 3 Ultimate** (3DS)
-hunter file. The 3U game has no way to import a Tri save, and this program fills that gap.
+hunter file. The 3U game has no way to import a Tri save, and this program fills that gap. It does three things:
 
-It reads your Tri save and nothing else: no game files are needed. It writes a separate 3U hunter file
-(`user1`, `user2` or `user3`) that you put into an empty save slot. It then writes a report of what was carried
-over exactly, what was approximated and what could not be carried over.
+- **Convert** a Tri hunter into a new MH3 Ultimate (North America / Europe) or Monster Hunter 3G (Japan) hunter;
+- **Move** a hunter you play on 3DS between MH3 Ultimate and Monster Hunter 3G, both ways;
+- **Merge** any number of Tri hunters and MH3 Ultimate / 3G hunters into one new hunter that adds them all up.
 
-> **Status**: complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including farm
-> requests and fleet voyages still under way; what 3U has no equivalent for is listed in the report (see
+It only reads your saves: no game files are needed. It writes a separate hunter file (`user1`, `user2` or `user3`)
+that you put into an empty save slot, and a report of what was carried over exactly, what was approximated and
+what could not be carried over.
+
+> **Status** (v1.5.0): complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including
+> farm requests and fleet voyages still under way; what 3U has no equivalent for is listed in the report (see
 > [Limits](#limits)). Works with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
-> Ultimate North America / Europe and the Japanese Monster Hunter 3G), tested in the real games. Always back up your
-> 3U saves first.
+> Ultimate North America / Europe and the Japanese Monster Hunter 3G). Moving between 3U and 3G and merging hunters
+> work for played hunters too. All of it is tested in the real games. Always back up your saves first.
 
 ### Supported versions
 
@@ -115,15 +119,23 @@ warn about them. You can also run it from source with Python 3.10+ and Tk:
 python -m tri2u3.gui
 ```
 
-1. Pick your game: **MH3 Ultimate (North America / Europe)** or **Monster Hunter 3G (Japan)**.
-2. Pick **Automatic** or **Manual** conversion (see [Port story](#port-story-automatic-or-manual)).
-3. Choose the Tri `data00` file, the character, the hunter name, the save slot and an output folder.
-4. The app creates a new folder containing:
-   - the hunter file;
-   - `report.txt`;
-   - `README.txt`, with the install steps for a 3DS (Checkpoint) or a 3DS emulator.
+The first screen offers the three functions:
 
-**Command line:**
+- **Convert a Tri hunter**: pick your game, **MH3 Ultimate (North America / Europe)** or **Monster Hunter 3G
+  (Japan)**; then **Automatic** or **Manual** conversion (see [Port story](#port-story-automatic-or-manual)); then the
+  Tri `data00` file, the character, the hunter name, the save slot and an output folder.
+- **Move a hunter between MH3 Ultimate and Monster Hunter 3G**: pick the hunter file (`user1`-`user3`) of either
+  game, the name, the save slot and an output folder (see [Moving a hunter](#moving-a-hunter-between-mh3-ultimate-and-monster-hunter-3g)).
+- **Merge hunters into a new one**: add Tri saves and 3U / 3G hunter files, pick the hunter whose name and looks you
+  keep, the game of the new hunter, the name, the save slot and an output folder (see [Merging](#merging-hunters-into-a-new-one)).
+
+Every time, the app creates a new folder containing:
+- the hunter file;
+- `report.txt`;
+- `README.txt`, with the install steps for a 3DS (Checkpoint) or a 3DS emulator.
+
+**Command line** (conversion; the move and the merge are `python -m tri2u3.xregion` and `python -m tri2u3.merge`,
+see their sections above):
 
 ```
 python -m tri2u3 data00 user2 --port auto --report report.json
@@ -303,7 +315,16 @@ running in 3U:
     in Latin letters.
 - **3G equipment register**: 3G keeps "obtained" marks for fewer pieces per kind than 3U; marks beyond that limit
   are left out (the report says how many). The equipment itself is carried over.
-- **One character per run**: run it again for another Tri character, with another empty 3U slot.
+- **One character per conversion**: run it again for another Tri character, with another empty 3U slot, or put
+  several characters into one hunter with the merge.
+- **Moving between 3U and 3G**: gear that exists in only one of the two games (3G collaboration weapons, armour and
+  tickets; 3U DLC weapons, coins and Medal Vouchers) cannot cross and is taken out, with the list in the report; a
+  worn piece leaves its slot empty. Names with Japanese characters cannot go to 3U. On a real 3DS Capcom offers no
+  transfer between the two games: the file goes through Checkpoint or an emulator.
+- **Merge**: story and Hunter Rank come from the most advanced hunter (two stories cannot be added up), with the
+  unlocks of all of them added. Name, looks, worn gear, equipment sets and pouches come from the hunter you keep. If
+  even after selling the Account Items and cutting every item to 6 stacks the 1000 box slots are not enough, the
+  rest is left out and listed (with real saves the box stays well below the limit).
 - **Not carried over**, because 3U has no equivalent:
   - Loc Lac online quests that don't exist in 3U, and arena quests;
   - Tri's kitchen tier;
@@ -327,6 +348,10 @@ running in 3U:
 ```
 tri2u3/            the converter (standard library only; Tk for the GUI)
   convert.py       conversion steps and report
+  xregion.py       moving a hunter between MH3 Ultimate and Monster Hunter 3G (full layout map of both games)
+  merge.py         merging several Tri and 3U / 3G hunters into a new one
+  region3g.py      3G layout of a converted hunter
+  farmfleet.py     farm requests and fleet voyages under way
   trisave.py       Tri save reader
   u3save.py        3U hunter file writer
   story.py         3U story chain, replayed from data/story_tables.json
