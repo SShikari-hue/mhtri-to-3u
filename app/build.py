@@ -2,19 +2,19 @@
 """Builds the stand-alone app for the system and architecture it runs on (PyInstaller).
 
   python -m pip install pyinstaller
-  python build.py      Windows ->  dist/MHTri-to-3U-windows-<arch>.exe
-                       Linux   ->  dist/MHTri-to-3U-linux-<arch>.AppImage   (downloads appimagetool if missing)
-                       macOS   ->  dist/MHTri-to-3U-macos-<arch>.zip        (not tested)
+  python build.py      Windows ->  dist/MHTri-to-MH3U-MH3G-windows-<arch>.exe
+                       Linux   ->  dist/MHTri-to-MH3U-MH3G-linux-<arch>.AppImage   (downloads appimagetool if missing)
+                       macOS   ->  dist/MHTri-to-MH3U-MH3G-macos-<arch>.zip        (not tested)
 
 PyInstaller does not cross-compile: run it on each system, or use .github/workflows/build-app.yml.
 No game file is needed or bundled.
 """
 import os, platform, shutil, stat, subprocess, sys, urllib.request
 
-NAME = 'MHTri-to-3U'
+NAME = 'MHTri-to-MH3U-MH3G'
 ENTRY = 'tri2u3_app.py'
-TITLE = 'MH Tri to MH3 Ultimate'
-COMMENT = 'Converts a Monster Hunter Tri (Wii) hunter into Monster Hunter 3 Ultimate (3DS)'
+TITLE = 'MHTri -> MH3U/MH3G save converter'
+COMMENT = 'Converts, moves and merges Monster Hunter Tri (Wii), MH3 Ultimate and MH3G (3DS) hunters'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = [(os.path.join(ROOT, 'tri2u3', 'data'), os.path.join('tri2u3', 'data')),
