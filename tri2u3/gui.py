@@ -25,7 +25,7 @@ if __package__ in (None, ''):
 
 from . import dolphin_save as ds              # noqa: E402
 
-APP_TITLE = 'MH Tri to MH3 Ultimate / MH3G'
+APP_TITLE = 'MHTri -> MH3U/MH3G save converter'
 LIGHT = dict(bg='#edf2f1', surface='#ffffff', sunk='#e2eae8', line='#c9d5d2', ink='#13201f', muted='#566866',
              accent='#a95a17', accent_soft='#f4e3d2', sea='#1d6a65', sea_soft='#d6ebe8',
              ok='#26764a', ok_soft='#dcefe3', bad='#a83434', bad_soft='#f5dede', gold='#8a6400', gold_soft='#f7edc6')

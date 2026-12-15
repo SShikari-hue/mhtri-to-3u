@@ -1,4 +1,4 @@
-# MH Tri → MH3 Ultimate / MH3G save converter
+# MHTri -> MH3U/MH3G save converter
 
 This program converts a **Monster Hunter Tri** (Wii) hunter into a **brand-new Monster Hunter 3 Ultimate** (3DS)
 hunter file. The 3U game has no way to import a Tri save, and this program fills that gap. It does three things:
