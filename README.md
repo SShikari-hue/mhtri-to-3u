@@ -11,7 +11,7 @@ It only reads your saves: no game files are needed. It writes a separate hunter 
 that you put into an empty save slot, and a report of what was carried over exactly, what was approximated and
 what could not be carried over.
 
-> **Status** (v1.5.0): complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including
+> **Status** (v1.5.2): complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including
 > farm requests and fleet voyages still under way; what 3U has no equivalent for is listed in the report (see
 > [Limits](#limits)). Works with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
 > Ultimate North America / Europe and the Japanese Monster Hunter 3G). Moving between 3U and 3G and merging hunters
@@ -141,7 +141,16 @@ The first screen offers the three functions:
 - **Merge hunters into a new one**: add Tri saves and 3U / 3G hunter files, pick the hunter whose name and looks you
   keep, the game of the new hunter, the name, the save slot and an output folder (see [Merging](#merging-hunters-into-a-new-one)).
 
-Every time, the app creates a new folder containing:
+**Find in Dolphin** finds the Tri save folder by itself. If Dolphin has saves of more than one Tri version (Europe,
+North America, Japan), the app asks which one to use, then which `data0X` file if there are several.
+
+**Find in Azahar**, under the output folder, finds the save folder of the game you are writing for in Azahar (also
+Lime3DS and Citra). If there are several (for example 3U North America and Europe), the app asks which one. The game
+must have saved at least once. The hunter file then goes **straight into the game's saves**, without a subfolder,
+and only into an empty slot: the app picks a free one and refuses a slot that is taken. The report is shown in the
+app. Close the game in the emulator first.
+
+With a folder you choose yourself, the app creates a new folder inside it containing:
 - the hunter file;
 - `report.txt`;
 - `README.txt`, with the install steps for a 3DS (Checkpoint) or a 3DS emulator.

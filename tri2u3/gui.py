@@ -145,6 +145,8 @@ class App(tk.Tk):
             self.settings = json.load(open(self.cfg_path, encoding='utf-8'))
         except (OSError, ValueError):
             self.settings = {}
+        for k in ('out_dir', 'tri_path', 'move_path'):   # folders are never remembered (older versions saved them)
+            self.settings.pop(k, None)
         self.mode = None
         self.target = self.settings.get('target') if self.settings.get('target') in VERSIONS else 'na'
         self.tri = None
@@ -388,6 +390,10 @@ class App(tk.Tk):
         self.tri_lbl.pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose file…', command=self.pick_tri).pack(side='right')
         row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x', pady=(6, 0))
+        ttk.Button(row, text='Find in Dolphin', command=lambda: self.find_dolphin(self.set_tri, self.tri_msg)).pack(
+            side='right')
+        row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x', pady=(8, 0))
         ttk.Label(row, text='Character:', style='Card.TLabel').pack(side='left')
         self.char_var = tk.StringVar()
@@ -410,8 +416,9 @@ class App(tk.Tk):
         # --- 3. slot + output folder
         f = self.card(inner, '3. Where to save the hunter', 'Inside the folder you choose a new folder is created '
                                                            'with the hunter file, the report and the instructions '
-                                                           'to put it on your 3DS or emulator. Nothing is ever '
-                                                           'overwritten.')
+                                                           'to put it on your 3DS or emulator. "Find in Azahar" '
+                                                           'instead puts the hunter file straight into the game\'s '
+                                                           'saves, in an empty slot. Nothing is ever overwritten.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         ttk.Label(row, text='%s save slot you will put it in:' % self.game(), style='Card.TLabel').pack(side='left')
@@ -427,6 +434,7 @@ class App(tk.Tk):
         ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
                   justify='left').pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
+        self.out_extras(f)
 
         bar = ttk.Frame(self.body)
         bar.pack(fill='x', pady=(10, 0))
@@ -435,8 +443,6 @@ class App(tk.Tk):
         self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
         self.go_msg.pack(side='left')
 
-        if self.settings.get('out_dir') and os.path.isdir(self.settings['out_dir']):
-            self.out_var.set(self.settings['out_dir'])
         self.validate()
 
     # ------------------------------------------------------------------ 3U <-> 3G
@@ -471,7 +477,9 @@ class App(tk.Tk):
 
         f = self.card(self.body, '3. Where to save the hunter', 'A new folder is created inside the folder you '
                                                                'choose, with the file, the report and the '
-                                                               'instructions. Nothing is ever overwritten.')
+                                                               'instructions. "Find in Azahar" instead puts the file '
+                                                               'straight into the game\'s saves, in an empty slot. '
+                                                               'Nothing is ever overwritten.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         ttk.Label(row, text='Save slot you will put it in:', style='Card.TLabel').pack(side='left')
@@ -485,6 +493,7 @@ class App(tk.Tk):
         ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
                   justify='left').pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
+        self.out_extras(f)
 
         bar = ttk.Frame(self.body)
         bar.pack(fill='x', pady=(10, 0))
@@ -492,13 +501,10 @@ class App(tk.Tk):
         self.go.pack(side='right')
         self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
         self.go_msg.pack(side='left')
-        if self.settings.get('out_dir') and os.path.isdir(self.settings['out_dir']):
-            self.out_var.set(self.settings['out_dir'])
         self.validate_move()
 
     def pick_move(self):
-        start = os.path.dirname(self.settings.get('move_path', '')) or None
-        p = self.ask_path(False, 'Choose the hunter file (user1, user2 or user3)', start)
+        p = self.ask_path(False, 'Choose the hunter file (user1, user2 or user3)')
         if not p:
             return
         from . import xregion
@@ -511,7 +517,6 @@ class App(tk.Tk):
             self.mv_msg.configure(text='This file cannot be used: %s' % e, style='Bad.TLabel')
             self.validate_move()
             return
-        self.settings['move_path'] = p
         name = data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
         hr = int.from_bytes(data[4 + 0x5A20:4 + 0x5A22] if side == 'u3' else data[4 + 0x5BA8:4 + 0x5BAA], 'little')
         self.mv = dict(path=p, data=data, side=side, dst='jp' if side == 'u3' else 'na')
@@ -538,19 +543,16 @@ class App(tk.Tk):
                                     style='Bad.TLabel' if err else 'CardMuted.TLabel')
             if err:
                 problems.append('fix the name')
-        if not self.out_var.get():
-            problems.append('choose where to save it')
-        elif not os.path.isdir(self.out_var.get()):
-            problems.append('the chosen folder no longer exists')
+        problems += self.out_problems()
         self.go.state(['disabled'] if problems else ['!disabled'])
         self.go_msg.configure(text=('First: ' + '; '.join(problems) + '.') if problems else '')
 
     def start_move(self):
-        self.settings.update(out_dir=self.out_var.get(), slot=self.slot_var.get())
+        self.settings.update(slot=self.slot_var.get())
         self.save_settings()
         self.target = self.mv['dst']
         job = dict(data=self.mv['data'], name=self.name_var.get().strip(), out=self.out_var.get(),
-                   u3slot=self.slot_var.get(), target=self.target)
+                   u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto))
         self.show_progress()
         threading.Thread(target=self.worker_move, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -561,6 +563,13 @@ class App(tk.Tk):
             from .region3g import TARGETS
             data, dst, rep = xregion.translate(job['data'], job['name'])
             name = job['name']
+            r = rep.as_dict()
+            if job['install']:
+                r['info'] = [x for x in r.get('info', []) if not x.startswith('Put the file in')]
+                folder = self.install(job, data)
+                self.q.put(('done', dict(report=r, name=name, folder=folder, path=os.path.join(folder, job['u3slot']),
+                                         installed=True)))
+                return
             safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name)
             folder = unique_dir(job['out'], '%s - %s' % (VERSIONS[job['target']][3], safe))
             os.makedirs(folder)
@@ -568,7 +577,6 @@ class App(tk.Tk):
             with open(path + '.tmp', 'wb') as f:
                 f.write(data)
             os.replace(path + '.tmp', path)
-            r = rep.as_dict()
             with open(os.path.join(folder, 'report.txt'), 'w', encoding='utf-8') as f:
                 f.write(report_text(r))
             with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8') as f:
@@ -616,6 +624,8 @@ class App(tk.Tk):
         row.pack(fill='x', pady=(8, 0))
         ttk.Button(row, text='+ Tri save…', command=self.merge_add_tri).pack(side='left')
         ttk.Button(row, text='+ 3U / 3G hunter…', command=self.merge_add_3ds).pack(side='left', padx=8)
+        ttk.Button(row, text='+ Tri save from Dolphin',
+                   command=lambda: self.find_dolphin(self.merge_add_tri, self.mg_msg)).pack(side='left')
         self.mg_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
         self.mg_msg.pack(anchor='w', pady=(6, 0))
         self.ident_var = tk.IntVar(value=0)
@@ -642,7 +652,9 @@ class App(tk.Tk):
         self.name_msg.pack(anchor='w', pady=(4, 0))
 
         f = self.card(inner, '4. Where to save the new hunter', 'A new folder is created inside the folder you choose, '
-                                                               'with the file, the report and the instructions.')
+                                                               'with the file, the report and the instructions. '
+                                                               '"Find in Azahar" instead puts the file straight into '
+                                                               'the game\'s saves, in an empty slot.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         ttk.Label(row, text='Save slot you will put it in:', style='Card.TLabel').pack(side='left')
@@ -656,6 +668,7 @@ class App(tk.Tk):
         ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
                   justify='left').pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
+        self.out_extras(f)
 
         bar = ttk.Frame(self.body)
         bar.pack(fill='x', pady=(10, 0))
@@ -663,13 +676,10 @@ class App(tk.Tk):
         self.go.pack(side='right')
         self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
         self.go_msg.pack(side='left')
-        if self.settings.get('out_dir') and os.path.isdir(self.settings['out_dir']):
-            self.out_var.set(self.settings['out_dir'])
         self.merge_redraw()
 
-    def merge_add_tri(self):
-        start = os.path.dirname(self.settings.get('tri_path', '')) or None
-        p = self.ask_path(False, 'Choose a Monster Hunter Tri save (data00-data05)', start)
+    def merge_add_tri(self, p=None):
+        p = p or self.ask_path(False, 'Choose a Monster Hunter Tri save (data00-data05)')
         if not p:
             return
         try:
@@ -678,7 +688,6 @@ class App(tk.Tk):
             self.mg_msg.configure(text='%s cannot be used: %s.' % (os.path.basename(p), {
                 'size': 'not a Tri save', 'empty': 'no characters'}.get(str(e), e)), style='Bad.TLabel')
             return
-        self.settings['tri_path'] = p
         for slot, name in info['chars']:              # every character of the file; remove the ones you do not want
             self.mg.append(dict(kind='tri', path=p, slot=slot, name=name,
                                 label='Tri  ·  %s  (%s, character %d)' % (name, os.path.basename(p), slot + 1)))
@@ -686,8 +695,7 @@ class App(tk.Tk):
         self.merge_redraw()
 
     def merge_add_3ds(self):
-        start = os.path.dirname(self.settings.get('move_path', '')) or None
-        p = self.ask_path(False, 'Choose an MH3 Ultimate or 3G hunter file (user1, user2 or user3)', start)
+        p = self.ask_path(False, 'Choose an MH3 Ultimate or 3G hunter file (user1, user2 or user3)')
         if not p:
             return
         from . import xregion
@@ -697,7 +705,6 @@ class App(tk.Tk):
         except (OSError, ValueError) as e:
             self.mg_msg.configure(text='%s cannot be used: %s' % (os.path.basename(p), e), style='Bad.TLabel')
             return
-        self.settings['move_path'] = p
         name = data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
         game = '3U' if side == 'u3' else '3G'
         self.mg.append(dict(kind='3ds', path=p, name=name, label='%s  ·  %s  (%s)' % (game, name, os.path.basename(p))))
@@ -751,21 +758,18 @@ class App(tk.Tk):
                                     style='Bad.TLabel' if err else 'CardMuted.TLabel')
             if err:
                 problems.append('fix the name')
-        if not self.out_var.get():
-            problems.append('choose where to save it')
-        elif not os.path.isdir(self.out_var.get()):
-            problems.append('the chosen folder no longer exists')
+        problems += self.out_problems()
         self.go.state(['disabled'] if problems else ['!disabled'])
         self.go_msg.configure(text=('First: ' + '; '.join(problems) + '.') if problems else '')
 
     def start_merge(self):
         self.target = self.mg_target.get()
-        self.settings.update(out_dir=self.out_var.get(), slot=self.slot_var.get(), target=self.target)
+        self.settings.update(slot=self.slot_var.get(), target=self.target)
         self.save_settings()
         job = dict(tris=[(m['path'], m['slot']) for m in self.mg if m['kind'] == 'tri'],
                    u3s=[m['path'] for m in self.mg if m['kind'] == '3ds'], identity=self.ident_var.get(),
                    name=self.name_var.get().strip(), port=self.mg_port.get(), out=self.out_var.get(),
-                   u3slot=self.slot_var.get(), target=self.target)
+                   u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto))
         self.show_progress()
         threading.Thread(target=self.worker_merge, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -778,6 +782,13 @@ class App(tk.Tk):
             self.q.put(('step', 'Merging %d hunters' % len(src)))
             data, rep = merge.merge(src, job['identity'], 'jp' if job['target'] == 'jp' else 'us', job['name'])
             name = job['name']
+            r = rep.as_dict()
+            if job['install']:
+                r['info'] = [x for x in r.get('info', []) if not x.startswith('Put the file in')]
+                folder = self.install(job, data)
+                self.q.put(('done', dict(report=r, name=name, folder=folder, path=os.path.join(folder, job['u3slot']),
+                                         installed=True)))
+                return
             safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name)
             folder = unique_dir(job['out'], '%s - %s (merged)' % (VERSIONS[job['target']][3], safe))
             os.makedirs(folder)
@@ -785,7 +796,6 @@ class App(tk.Tk):
             with open(path + '.tmp', 'wb') as f:
                 f.write(data)
             os.replace(path + '.tmp', path)
-            r = rep.as_dict()
             with open(os.path.join(folder, 'report.txt'), 'w', encoding='utf-8') as f:
                 f.write(report_text(r))
             with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8') as f:
@@ -799,8 +809,7 @@ class App(tk.Tk):
 
     # --- Tri
     def pick_tri(self):
-        start = os.path.dirname(self.settings.get('tri_path', '')) or None
-        p = self.ask_path(False, 'Choose your Monster Hunter Tri save (data00-data05)', start)
+        p = self.ask_path(False, 'Choose your Monster Hunter Tri save (data00-data05)')
         if p:
             self.set_tri(p)
 
@@ -818,7 +827,6 @@ class App(tk.Tk):
             self.validate()
             return
         self.tri = dict(path=p, info=info)
-        self.settings['tri_path'] = p
         self.tri_lbl.configure(text=p, style='Path.TLabel')
         reg = next((v[0] for k, v in ds.TITLES.items() if k in p.lower()), None)
         self.tri['region'] = {'eu': 'Europe', 'us': 'North America', 'jp': 'Japan'}.get(reg)
@@ -844,7 +852,9 @@ class App(tk.Tk):
     def pick_out(self):
         p = self.ask_path(True, 'Folder in which to create the %s hunter' % self.game(), self.out_var.get() or None)
         if p:
+            self.out_auto = None
             self.out_var.set(p)
+            self.out_msg.configure(text='')
 
     # --- validation
     def validate(self):
@@ -861,20 +871,152 @@ class App(tk.Tk):
                                     style='Bad.TLabel' if err else 'CardMuted.TLabel')
             if err:
                 problems.append('fix the name')
-        if not self.out_var.get():
-            problems.append('choose where to save it')
-        elif not os.path.isdir(self.out_var.get()):
-            problems.append('the chosen folder no longer exists')
+        problems += self.out_problems()
         self.go.state(['disabled'] if problems else ['!disabled'])
         self.go_msg.configure(text=('First: ' + '; '.join(problems) + '.') if problems else '')
+
+    # ------------------------------------------------------------------ emulator folders
+    def revalidate(self):
+        {'move': self.validate_move, 'merge': self.validate_merge}.get(self.mode, self.validate)()
+
+    def out_target(self):
+        """Game of the hunter being written ('na' / 'jp'), or None while it is not known yet (move screen)."""
+        if self.mode == 'move':
+            return self.mv['dst'] if getattr(self, 'mv', None) else None
+        if self.mode == 'merge':
+            return self.mg_target.get()
+        return self.target
+
+    def out_extras(self, card):
+        """Under "Choose folder…": the Azahar finder and its message."""
+        self.out_auto = None                          # dict(folder, target, label) when found by the finder
+        row = ttk.Frame(card, style='Row.TFrame')
+        row.pack(fill='x', pady=(6, 0))
+        ttk.Button(row, text='Find in Azahar', command=self.find_azahar).pack(side='right')
+        self.out_msg = ttk.Label(card, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.out_msg.pack(anchor='w', pady=(4, 0))
+        self.slot_var.trace_add('write', lambda *a: self.revalidate())
+
+    def out_problems(self):
+        out = self.out_var.get()
+        if not out:
+            return ['choose where to save it']
+        if not os.path.isdir(out):
+            return ['the chosen folder no longer exists']
+        a = self.out_auto
+        if not a:
+            return []
+        if self.out_target() and a['target'] != self.out_target():
+            return ['the save folder found is for %s: press "Find in Azahar" again' % a['label']]
+        if os.path.exists(os.path.join(out, self.slot_var.get())):
+            return ['slot %s is already taken in that save folder: choose an empty one' % self.slot_var.get()]
+        return []
+
+    def choose_one(self, title, text, options):
+        """Small modal list; returns the index chosen, or None."""
+        C = self.C
+        dlg = tk.Toplevel(self)
+        dlg.title(title)
+        dlg.configure(bg=C['bg'])
+        dlg.transient(self)
+        fr = ttk.Frame(dlg, padding=(20, 16))
+        fr.pack(fill='both', expand=True)
+        ttk.Label(fr, text=text, wraplength=640, justify='left').pack(anchor='w', pady=(0, 10))
+        var = tk.IntVar(value=0)
+        for i, o in enumerate(options):
+            ttk.Radiobutton(fr, text=o, value=i, variable=var).pack(anchor='w', pady=2)
+        res = {}
+        bar = ttk.Frame(fr)
+        bar.pack(fill='x', pady=(14, 0))
+        ttk.Button(bar, text='Use this folder', style='Accent.TButton',
+                   command=lambda: (res.update(i=var.get()), dlg.destroy())).pack(side='right')
+        ttk.Button(bar, text='Cancel', command=dlg.destroy).pack(side='right', padx=8)
+        dlg.bind('<Escape>', lambda e: dlg.destroy())
+        dlg.wait_visibility()
+        dlg.grab_set()
+        self.wait_window(dlg)
+        return res.get('i')
+
+    def find_dolphin(self, use, msg):
+        """Finds the Tri save folder in Dolphin (Europe / North America / Japan); asks which one if there are
+        several, then the save file (directly if the folder holds only one)."""
+        from . import emufind
+        found = emufind.tri_folders()
+        if not found:
+            msg.configure(text='No Monster Hunter Tri save found in Dolphin\'s folders. Choose the file yourself '
+                               '(data00-data05 in Wii/title/00010000/...).', style='Bad.TLabel')
+            return
+        i = 0
+        if len(found) > 1:
+            i = self.choose_one('Tri saves in Dolphin', 'Dolphin has saves of more than one Monster Hunter Tri '
+                                'version. Which folder do you want to use?',
+                                ['%s  ·  %d save file%s, last saved %s\n%s' % (
+                                    f['label'], len(f['saves']), '' if len(f['saves']) == 1 else 's',
+                                    ds.fmt_time(f['mtime']), f['folder']) for f in found])
+            if i is None:
+                return
+        f = found[i]
+        p = f['saves'][0] if len(f['saves']) == 1 else \
+            self.ask_path(False, 'Choose the save (%s: data00 = FILE1)' % f['label'], f['folder'])
+        if p:
+            use(p)
+
+    def find_azahar(self):
+        """Finds the save folder of the game being written in Azahar (or Lime3DS / Citra)."""
+        from . import emufind
+        target = self.out_target()
+        if not target:
+            self.out_msg.configure(text='First choose the hunter file: it decides the game.', style='Bad.TLabel')
+            return
+        found = emufind.save_folders_3ds(target)
+        game = VERSIONS[target][0]
+        if not found:
+            self.out_msg.configure(text='No %s save folder found in Azahar. Start the game in Azahar and save once, '
+                                        'or choose the folder yourself.' % game, style='Bad.TLabel')
+            return
+        i = 0
+        if len(found) > 1:
+            i = self.choose_one('%s saves' % game, 'There is more than one %s save folder. Which one should the '
+                                'hunter go into?' % game,
+                                ['%s (%s)  ·  slots taken: %s\n%s' % (f['label'], f['emulator'],
+                                                                      ', '.join(f['used']) or 'none', f['folder'])
+                                 for f in found])
+            if i is None:
+                return
+        f = found[i]
+        free = [s for s in emufind.SLOTS if s not in f['used']]
+        self.out_auto = dict(folder=f['folder'], target=target, label=f['label'])
+        if free and self.slot_var.get() not in free:
+            self.slot_var.set(free[0])
+        self.out_var.set(f['folder'])
+        self.out_msg.configure(
+            text=('%s save folder (%s). The hunter file goes straight in here, as %s. Close the game in the '
+                  'emulator before converting.' % (f['label'], f['emulator'], self.slot_var.get())) if free else
+            ('%s save folder (%s): all three slots are taken. Free one in the game, or choose another folder.'
+             % (f['label'], f['emulator'])), style='CardMuted.TLabel' if free else 'Bad.TLabel')
+        self.revalidate()
+
+    @staticmethod
+    def install(job, data):
+        """Writes the hunter file straight into the save folder found: only into an empty slot."""
+        folder = job['out']
+        path = os.path.join(folder, job['u3slot'])
+        with open(path, 'xb') as f:                  # 'x': fails if the slot is taken, never overwrites
+            try:
+                f.write(data)
+            except BaseException:
+                f.close()
+                os.remove(path)
+                raise
+        return folder
 
     # ------------------------------------------------------------------ screen 3: conversion
     def start(self):
         target = self.target
-        self.settings.update(out_dir=self.out_var.get(), slot=self.slot_var.get())
+        self.settings.update(slot=self.slot_var.get())
         self.save_settings()
         job = dict(tri=self.tri['path'], slot=self.tri['slot'], name=self.name_var.get().strip(), mode=self.mode,
-                   out=self.out_var.get(), u3slot=self.slot_var.get(), target=target)
+                   out=self.out_var.get(), u3slot=self.slot_var.get(), target=target, install=bool(self.out_auto))
         self.show_progress()
         threading.Thread(target=self.worker, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -888,6 +1030,13 @@ class App(tk.Tk):
             data = export(u, rep, job['target'])
             name = u.name()
             self.q.put(('step', 'Writing the files'))
+            r = rep.as_dict()
+            if job['install']:
+                r['info'] = [x for x in r.get('info', []) if not x.startswith('Put the file in')]
+                folder = self.install(job, data)
+                self.q.put(('done', dict(report=r, name=name, folder=folder, path=os.path.join(folder, job['u3slot']),
+                                         installed=True)))
+                return
             safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name)
             folder = unique_dir(job['out'], '%s - %s' % (VERSIONS[job['target']][3], safe))
             os.makedirs(folder)
@@ -895,7 +1044,6 @@ class App(tk.Tk):
             with open(path + '.tmp', 'wb') as f:
                 f.write(data)
             os.replace(path + '.tmp', path)
-            r = rep.as_dict()
             with open(os.path.join(folder, 'report.txt'), 'w', encoding='utf-8') as f:
                 f.write(report_text(r))
             with open(os.path.join(folder, 'README.txt'), 'w', encoding='utf-8') as f:
@@ -947,12 +1095,20 @@ class App(tk.Tk):
         ttk.Label(self.body, text='Done: %s is ready for %s' % (res['name'], self.game()), style='H1.TLabel').pack(anchor='w')
         f = self.card(self.body)
         f.pack_configure(pady=(12, 12))
-        ttk.Label(f, text='Created the folder:', style='Card.TLabel').pack(anchor='w')
-        ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=760, justify='left').pack(anchor='w')
-        ttk.Label(f, text='Inside you will find the file "%s" to copy into your %s saves, report.txt and README.txt '
-                          'with the instructions for 3DS (Checkpoint) and emulators.'
-                          % (os.path.basename(res['path']), self.game()), style='CardMuted.TLabel', wraplength=760,
-                  justify='left').pack(anchor='w', pady=(6, 0))
+        if res.get('installed'):
+            ttk.Label(f, text='The hunter file "%s" is in the %s saves:' % (os.path.basename(res['path']), self.game()),
+                      style='Card.TLabel').pack(anchor='w')
+            ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=760, justify='left').pack(anchor='w')
+            ttk.Label(f, text='Start the game: the hunter is in save slot %s. What was carried over and what was not '
+                              'is listed below.' % res['path'][-1], style='CardMuted.TLabel', wraplength=760,
+                      justify='left').pack(anchor='w', pady=(6, 0))
+        else:
+            ttk.Label(f, text='Created the folder:', style='Card.TLabel').pack(anchor='w')
+            ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=760, justify='left').pack(anchor='w')
+            ttk.Label(f, text='Inside you will find the file "%s" to copy into your %s saves, report.txt and '
+                              'README.txt with the instructions for 3DS (Checkpoint) and emulators.'
+                              % (os.path.basename(res['path']), self.game()), style='CardMuted.TLabel',
+                      wraplength=760, justify='left').pack(anchor='w', pady=(6, 0))
         bar = ttk.Frame(self.body)
         bar.pack(fill='x', pady=(0, 10))
         ttk.Button(bar, text='Open the folder', style='Accent.TButton',
