@@ -1,4 +1,4 @@
-# MH Tri → MH3 Ultimate save converter
+# MH Tri → MH3 Ultimate / MH3G save converter
 
 This program converts a **Monster Hunter Tri** (Wii) hunter into a **brand-new Monster Hunter 3 Ultimate** (3DS)
 hunter file. The 3U game has no way to import a Tri save, and this program fills that gap. It does three things:
@@ -15,7 +15,10 @@ what could not be carried over.
 > farm requests and fleet voyages still under way; what 3U has no equivalent for is listed in the report (see
 > [Limits](#limits)). Works with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
 > Ultimate North America / Europe and the Japanese Monster Hunter 3G). Moving between 3U and 3G and merging hunters
-> work for played hunters too. All of it is tested in the real games. Always back up your saves first.
+> work for played hunters too. All of it is tested in the real games and checked against the games' own code. The
+> [roadmap](#roadmap) is closed. By design it never marks as cleared a quest you did not play (except the port key
+> quests the automatic mode needs, listed in the report) and never gives what the game makes you buy or earn in 3U
+> (canteen levels from quests or from the Chief's Son's village improvements). Always back up your saves first.
 
 ### Supported versions
 
@@ -151,18 +154,19 @@ python -m tri2u3 data00 user2 --port auto --report report.json
 | `--hr N` | force the Hunter Rank (not recommended, see below) |
 | `--force` | overwrite an existing output file |
 
-### Install the 3U file
+### Install the hunter file
 
-The slot you write into **must be empty** in 3U. The program never touches existing hunters; slot 1 (`user1`) is
-usually your main hunter.
+The same steps hold for every file the program writes (conversion, move, merge), for MH3 Ultimate and for 3G. The
+slot you write into **must be empty** in the game. The program never touches existing hunters; slot 1 (`user1`)
+is usually your main hunter.
 
 - **3DS with Checkpoint**:
-  1. Make a backup of MH3U.
+  1. Make a backup of the game.
   2. Copy the file into that backup's folder.
   3. Restore the backup.
 - **Azahar, Lime3DS, Citra**:
   1. Close the game.
-  2. Right-click MH3U and choose *Open Save Data Location*.
+  2. Right-click the game and choose *Open Save Data Location*.
   3. Copy the file there.
 
 The North American and European 3U use the very same file, so `--target eu` gives the same output as `us`; only
