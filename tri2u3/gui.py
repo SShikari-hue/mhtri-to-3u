@@ -292,6 +292,8 @@ class App(tk.Tk):
             pass
 
     def clear(self):
+        for ev in ('<Button-4>', '<Button-5>', '<MouseWheel>'):    # wheel bindings of the previous screen's list
+            self.unbind_all(ev)
         for w in self.body.winfo_children():
             w.destroy()
 
