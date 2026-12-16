@@ -189,6 +189,7 @@ class App(tk.Tk):
         self.target = self.settings.get('target') if self.settings.get('target') in VERSIONS else 'na'
         self.tri = None
         self.q = queue.Queue()
+        self.k = max(1.0, float(self.tk.call('tk', 'scaling')) / (96 / 72))   # 1 at 96 dpi
         self._style()
         self.title(APP_TITLE)
         for icon in (os.path.join(getattr(sys, '_MEIPASS', ''), 'icon.png'),
@@ -199,8 +200,9 @@ class App(tk.Tk):
                 except tk.TclError:
                     pass
                 break
-        self.minsize(720, 560)
-        self.geometry('%dx%d' % (min(860, self.winfo_screenwidth() - 40), min(760, self.winfo_screenheight() - 80)))
+        sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
+        self.minsize(min(self.px(720), sw - 40), min(self.px(520), sh - 80))
+        self.geometry('%dx%d' % (min(self.px(860), sw - 40), min(self.px(760), sh - 80)))
         self._hidden_toggle()
         self.body = ttk.Frame(self, padding=(28, 22))
         self.body.pack(fill='both', expand=True)
@@ -303,9 +305,49 @@ class App(tk.Tk):
         if title:
             ttk.Label(f, text=title, style='H2.TLabel').pack(anchor='w')
         if hint:
-            ttk.Label(f, text=hint, style='CardMuted.TLabel', wraplength=720, justify='left').pack(anchor='w',
+            ttk.Label(f, text=hint, style='CardMuted.TLabel', wraplength=self.px(720), justify='left').pack(anchor='w',
                                                                                              pady=(2, 8))
         return f
+
+    def px(self, n):
+        """n pixels at 100 % scaling -> pixels on this screen (Windows 125-200 %, HiDPI Linux): fonts grow with the
+        DPI, so window size and text widths must grow with them."""
+        return round(n * self.k)
+
+    def scrolled(self):
+        """A vertically scrolling area filling the rest of the screen; the scroll bar shows only when needed."""
+        outer = ttk.Frame(self.body)
+        outer.pack(fill='both', expand=True)
+        canvas = tk.Canvas(outer, bg=self.C['bg'], highlightthickness=0)
+        sb = ttk.Scrollbar(outer, orient='vertical', command=canvas.yview)
+        inner = ttk.Frame(canvas)
+        win = canvas.create_window((0, 0), window=inner, anchor='nw')
+
+        def fit(_e=None):
+            canvas.configure(scrollregion=(0, 0, inner.winfo_reqwidth(), inner.winfo_reqheight()))
+            if inner.winfo_reqheight() > canvas.winfo_height() > 1:
+                sb.pack(side='right', fill='y', before=canvas)
+            else:
+                sb.pack_forget()
+                canvas.yview_moveto(0)
+        inner.bind('<Configure>', fit)
+        canvas.bind('<Configure>', lambda e: (canvas.itemconfigure(win, width=e.width), fit()))
+        canvas.configure(yscrollcommand=sb.set)
+        canvas.pack(side='left', fill='both', expand=True)
+
+        def wheel(units):
+            if sb.winfo_ismapped():
+                canvas.yview_scroll(units, 'units')
+        for ev, dlt in (('<Button-4>', -1), ('<Button-5>', 1)):
+            canvas.bind_all(ev, lambda e, dlt=dlt: wheel(dlt))
+        canvas.bind_all('<MouseWheel>', lambda e: wheel(-1 if e.delta > 0 else 1))
+        return inner
+
+    def bottom_bar(self):
+        """The row with the main button: packed first at the bottom, so a small window squeezes the list, never it."""
+        bar = ttk.Frame(self.body)
+        bar.pack(side='bottom', fill='x', pady=(10, 0), before=self.body.winfo_children()[0])
+        return bar
 
     def ask_path(self, folder, title, start=None):
         """The desktop's native dialog where available (Windows/macOS: Tk's own; Linux: kdialog/zenity)."""
@@ -352,30 +394,31 @@ class App(tk.Tk):
     def show_versions(self):
         self.clear()
         ttk.Label(self.body, text='Monster Hunter Tri to 3DS', style='H1.TLabel').pack(anchor='w')
-        ttk.Label(self.body, text='Converts a Monster Hunter Tri (Wii) hunter into a hunter for the 3DS game. Your '
+        inner = self.scrolled()
+        ttk.Label(inner, text='Converts a Monster Hunter Tri (Wii) hunter into a hunter for the 3DS game. Your '
                                   'Tri save is only read: the new hunter is created in a folder of your choice.\n'
                                   'Which version of the game do you have?',
-                  style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(4, 22))
+                  style='Muted.TLabel', wraplength=self.px(760), justify='left').pack(anchor='w', pady=(4, 22))
         for key in ('na', 'jp'):
             title, region, _, _, comment = VERSIONS[key]
-            f = self.card(self.body)
+            f = self.card(inner)
             ttk.Button(f, text='%s  —  %s' % (title, region), style='Mode.TButton',
                        command=lambda k=key: self.pick_version(k)).pack(fill='x')
-            ttk.Label(f, text=comment, style='CardMuted.TLabel', wraplength=720,
+            ttk.Label(f, text=comment, style='CardMuted.TLabel', wraplength=self.px(720),
                       justify='left').pack(anchor='w', pady=(8, 2))
-        ttk.Label(self.body, text='Already playing on 3DS?', style='Muted.TLabel').pack(anchor='w', pady=(14, 6))
-        f = self.card(self.body)
+        ttk.Label(inner, text='Already playing on 3DS?', style='Muted.TLabel').pack(anchor='w', pady=(14, 6))
+        f = self.card(inner)
         ttk.Button(f, text='Move a hunter between MH3 Ultimate and Monster Hunter 3G', style='Mode.TButton',
                    command=self.show_move).pack(fill='x')
         ttk.Label(f, text='Takes a hunter file (user1, user2 or user3) of either 3DS game and makes the same hunter '
                           'for the other one, both ways. No Tri save needed.', style='CardMuted.TLabel',
-                  wraplength=720, justify='left').pack(anchor='w', pady=(8, 2))
-        f = self.card(self.body)
+                  wraplength=self.px(720), justify='left').pack(anchor='w', pady=(8, 2))
+        f = self.card(inner)
         ttk.Button(f, text='Merge hunters into a new one', style='Mode.TButton',
                    command=self.show_merge).pack(fill='x')
         ttk.Label(f, text='Adds up one or more Tri hunters and one or more MH3 Ultimate / 3G hunters into a NEW hunter '
                           'for the game you choose: money, items, equipment, hunts, quests and unlocks of all of '
-                          'them.', style='CardMuted.TLabel', wraplength=720, justify='left').pack(anchor='w',
+                          'them.', style='CardMuted.TLabel', wraplength=self.px(720), justify='left').pack(anchor='w',
                                                                                                 pady=(8, 2))
 
     def pick_version(self, key):
@@ -395,19 +438,20 @@ class App(tk.Tk):
         top.pack(fill='x')
         ttk.Button(top, text='← Back', command=self.show_versions).pack(side='left')
         ttk.Label(top, text='%s (%s)' % (self.game(0), self.game(1)), style='H1.TLabel').pack(side='left', padx=14)
-        ttk.Label(self.body, text='How should the story be converted?',
-                  style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(10, 22))
+        inner = self.scrolled()
+        ttk.Label(inner, text='How should the story be converted?',
+                  style='Muted.TLabel', wraplength=self.px(760), justify='left').pack(anchor='w', pady=(10, 22))
         for key in ('auto', 'manual'):
             title, comment = MODES[key]
-            f = self.card(self.body)
+            f = self.card(inner)
             ttk.Button(f, text=title, style='Mode.TButton',
                        command=lambda k=key: self.show_config(k)).pack(fill='x')
-            ttk.Label(f, text=comment, style='CardMuted.TLabel', wraplength=720,
+            ttk.Label(f, text=comment, style='CardMuted.TLabel', wraplength=self.px(720),
                       justify='left').pack(anchor='w', pady=(8, 2))
-        ttk.Label(self.body, text='Both conversions carry over equipment, items, logs, farm, Cha-Cha, guild card and '
+        ttk.Label(inner, text='Both conversions carry over equipment, items, logs, farm, Cha-Cha, guild card and '
                                   'the village story. At the end you get a report of what was carried over and what '
                                   'was not.',
-                  style='Muted.TLabel', wraplength=760, justify='left').pack(anchor='w', pady=(10, 0))
+                  style='Muted.TLabel', wraplength=self.px(760), justify='left').pack(anchor='w', pady=(10, 0))
 
     # ------------------------------------------------------------------ screen 3: configuration
     def show_config(self, mode):
@@ -419,20 +463,7 @@ class App(tk.Tk):
         ttk.Button(top, text='← Back', command=self.show_menu).pack(side='left')
         ttk.Label(top, text='%s · %s' % (MODES[mode][0], self.game(0)), style='H1.TLabel').pack(side='left', padx=14)
 
-        outer = ttk.Frame(self.body)
-        outer.pack(fill='both', expand=True)
-        canvas = tk.Canvas(outer, bg=self.C['bg'], highlightthickness=0)
-        sb = ttk.Scrollbar(outer, orient='vertical', command=canvas.yview)
-        inner = ttk.Frame(canvas)
-        inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
-        win = canvas.create_window((0, 0), window=inner, anchor='nw')
-        canvas.bind('<Configure>', lambda e: canvas.itemconfigure(win, width=e.width))
-        canvas.configure(yscrollcommand=sb.set)
-        canvas.pack(side='left', fill='both', expand=True)
-        sb.pack(side='right', fill='y')
-        for ev, dlt in (('<Button-4>', -1), ('<Button-5>', 1)):
-            canvas.bind_all(ev, lambda e, dlt=dlt: canvas.yview_scroll(dlt, 'units'))
-        canvas.bind_all('<MouseWheel>', lambda e: canvas.yview_scroll(-1 if e.delta > 0 else 1, 'units'))
+        inner = self.scrolled()
 
         # --- 1. Tri save
         f = self.card(inner, '1. Tri save file', 'Any Tri version works (Europe, North America, Japan). The files are '
@@ -441,7 +472,7 @@ class App(tk.Tk):
                                                  '524d484a (Japan), then data/nocopy/. It is only read.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
-        self.tri_lbl = ttk.Label(row, text='No file chosen', style='CardMuted.TLabel', wraplength=560,
+        self.tri_lbl = ttk.Label(row, text='No file chosen', style='CardMuted.TLabel', wraplength=self.px(560),
                                  justify='left')
         self.tri_lbl.pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose file…', command=self.pick_tri).pack(side='right')
@@ -456,7 +487,7 @@ class App(tk.Tk):
         self.char_cb = ttk.Combobox(row, textvariable=self.char_var, state='readonly', width=24)
         self.char_cb.pack(side='left', padx=8)
         self.char_cb.bind('<<ComboboxSelected>>', lambda e: self.char_changed())
-        self.tri_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.tri_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=self.px(720), justify='left')
         self.tri_msg.pack(anchor='w', pady=(6, 0))
 
         # --- 2. name
@@ -482,21 +513,20 @@ class App(tk.Tk):
         ttk.Combobox(row, textvariable=self.slot_var, state='readonly', width=8,
                      values=['user1', 'user2', 'user3']).pack(side='left', padx=8)
         ttk.Label(f, text='The slot must be empty in the game: it is the name of the file (user1, user2 or user3).',
-                  style='CardMuted.TLabel', wraplength=720, justify='left').pack(anchor='w', pady=(4, 8))
+                  style='CardMuted.TLabel', wraplength=self.px(720), justify='left').pack(anchor='w', pady=(4, 8))
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         self.out_var = tk.StringVar()
         self.out_var.trace_add('write', lambda *a: self.validate())
-        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
+        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=self.px(560),
                   justify='left').pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
         self.out_extras(f)
 
-        bar = ttk.Frame(self.body)
-        bar.pack(fill='x', pady=(10, 0))
+        bar = self.bottom_bar()
         self.go = ttk.Button(bar, text='Convert', style='Accent.TButton', command=self.start)
         self.go.pack(side='right')
-        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
+        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=self.px(600), justify='left')
         self.go_msg.pack(side='left')
 
         self.validate()
@@ -510,20 +540,21 @@ class App(tk.Tk):
         top.pack(fill='x', pady=(0, 12))
         ttk.Button(top, text='← Back', command=self.show_versions).pack(side='left')
         ttk.Label(top, text='MH3 Ultimate ⇄ Monster Hunter 3G', style='H1.TLabel').pack(side='left', padx=14)
+        inner = self.scrolled()
 
-        f = self.card(self.body, '1. Hunter file', 'The file user1, user2 or user3 of MH3 Ultimate (North America / '
+        f = self.card(inner, '1. Hunter file', 'The file user1, user2 or user3 of MH3 Ultimate (North America / '
                                                    'Europe) or Monster Hunter 3G: the game is recognised from the '
                                                    'file. It is only read.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
-        self.mv_lbl = ttk.Label(row, text='No file chosen', style='CardMuted.TLabel', wraplength=560,
+        self.mv_lbl = ttk.Label(row, text='No file chosen', style='CardMuted.TLabel', wraplength=self.px(560),
                                 justify='left')
         self.mv_lbl.pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose file…', command=self.pick_move).pack(side='right')
-        self.mv_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.mv_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=self.px(720), justify='left')
         self.mv_msg.pack(anchor='w', pady=(6, 0))
 
-        f = self.card(self.body, '2. Name', 'At most 10 characters (6 Japanese ones in 3G); MH3 Ultimate cannot show '
+        f = self.card(inner, '2. Name', 'At most 10 characters (6 Japanese ones in 3G); MH3 Ultimate cannot show '
                                             'Japanese characters.')
         self.name_var = tk.StringVar()
         self.name_var.trace_add('write', lambda *a: self.validate_move())
@@ -531,7 +562,7 @@ class App(tk.Tk):
         self.name_msg = ttk.Label(f, text='', style='CardMuted.TLabel')
         self.name_msg.pack(anchor='w', pady=(4, 0))
 
-        f = self.card(self.body, '3. Where to save the hunter', 'A new folder is created inside the folder you '
+        f = self.card(inner, '3. Where to save the hunter', 'A new folder is created inside the folder you '
                                                                'choose, with the file, the report and the '
                                                                'instructions. "Find in Azahar" instead puts the file '
                                                                'straight into the game\'s saves, in an empty slot. '
@@ -546,16 +577,15 @@ class App(tk.Tk):
         row.pack(fill='x', pady=(8, 0))
         self.out_var = tk.StringVar()
         self.out_var.trace_add('write', lambda *a: self.validate_move())
-        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
+        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=self.px(560),
                   justify='left').pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
         self.out_extras(f)
 
-        bar = ttk.Frame(self.body)
-        bar.pack(fill='x', pady=(10, 0))
+        bar = self.bottom_bar()
         self.go = ttk.Button(bar, text='Move', style='Accent.TButton', command=self.start_move)
         self.go.pack(side='right')
-        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
+        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=self.px(600), justify='left')
         self.go_msg.pack(side='left')
         self.validate_move()
 
@@ -655,20 +685,7 @@ class App(tk.Tk):
         ttk.Button(top, text='← Back', command=self.show_versions).pack(side='left')
         ttk.Label(top, text='Merge hunters', style='H1.TLabel').pack(side='left', padx=14)
 
-        outer = ttk.Frame(self.body)
-        outer.pack(fill='both', expand=True)
-        canvas = tk.Canvas(outer, bg=self.C['bg'], highlightthickness=0)
-        sb = ttk.Scrollbar(outer, orient='vertical', command=canvas.yview)
-        inner = ttk.Frame(canvas)
-        inner.bind('<Configure>', lambda e: canvas.configure(scrollregion=canvas.bbox('all')))
-        win = canvas.create_window((0, 0), window=inner, anchor='nw')
-        canvas.bind('<Configure>', lambda e: canvas.itemconfigure(win, width=e.width))
-        canvas.configure(yscrollcommand=sb.set)
-        canvas.pack(side='left', fill='both', expand=True)
-        sb.pack(side='right', fill='y')
-        for ev, dlt in (('<Button-4>', -1), ('<Button-5>', 1)):
-            canvas.bind_all(ev, lambda e, dlt=dlt: canvas.yview_scroll(dlt, 'units'))
-        canvas.bind_all('<MouseWheel>', lambda e: canvas.yview_scroll(-1 if e.delta > 0 else 1, 'units'))
+        inner = self.scrolled()
 
         f = self.card(inner, '1. Hunters to merge', 'Add as many as you like (at least two): Tri saves (data00-data05, '
                                                     'then pick the character) and MH3 Ultimate / 3G hunter files '
@@ -682,7 +699,7 @@ class App(tk.Tk):
         ttk.Button(row, text='+ 3U / 3G hunter…', command=self.merge_add_3ds).pack(side='left', padx=8)
         ttk.Button(row, text='+ Tri save from Dolphin',
                    command=lambda: self.find_dolphin(self.merge_add_tri, self.mg_msg)).pack(side='left')
-        self.mg_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.mg_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=self.px(720), justify='left')
         self.mg_msg.pack(anchor='w', pady=(6, 0))
         self.ident_var = tk.IntVar(value=0)
         self.mg_ident = None                          # the entry of self.mg whose looks / name / gear are kept
@@ -722,16 +739,15 @@ class App(tk.Tk):
         row.pack(fill='x', pady=(8, 0))
         self.out_var = tk.StringVar()
         self.out_var.trace_add('write', lambda *a: self.validate_merge())
-        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=560,
+        ttk.Label(row, textvariable=self.out_var, style='Path.TLabel', wraplength=self.px(560),
                   justify='left').pack(side='left', fill='x', expand=True)
         ttk.Button(row, text='Choose folder…', command=self.pick_out).pack(side='right')
         self.out_extras(f)
 
-        bar = ttk.Frame(self.body)
-        bar.pack(fill='x', pady=(10, 0))
+        bar = self.bottom_bar()
         self.go = ttk.Button(bar, text='Merge', style='Accent.TButton', command=self.start_merge)
         self.go.pack(side='right')
-        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=600, justify='left')
+        self.go_msg = ttk.Label(bar, text='', style='Muted.TLabel', wraplength=self.px(600), justify='left')
         self.go_msg.pack(side='left')
         self.merge_redraw()
 
@@ -974,7 +990,7 @@ class App(tk.Tk):
         row = ttk.Frame(card, style='Row.TFrame')
         row.pack(fill='x', pady=(6, 0))
         ttk.Button(row, text='Find in Azahar', command=self.find_azahar).pack(side='right')
-        self.out_msg = ttk.Label(card, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
+        self.out_msg = ttk.Label(card, text='', style='CardMuted.TLabel', wraplength=self.px(720), justify='left')
         self.out_msg.pack(anchor='w', pady=(4, 0))
         self.slot_var.trace_add('write', lambda *a: self.revalidate())
 
@@ -1002,7 +1018,7 @@ class App(tk.Tk):
         dlg.transient(self)
         fr = ttk.Frame(dlg, padding=(20, 16))
         fr.pack(fill='both', expand=True)
-        ttk.Label(fr, text=text, wraplength=640, justify='left').pack(anchor='w', pady=(0, 10))
+        ttk.Label(fr, text=text, wraplength=self.px(640), justify='left').pack(anchor='w', pady=(0, 10))
         var = tk.IntVar(value=0)
         for i, o in enumerate(options):
             ttk.Radiobutton(fr, text=o, value=i, variable=var).pack(anchor='w', pady=2)
@@ -1166,7 +1182,7 @@ class App(tk.Tk):
         ttk.Label(self.body, text={'move': 'Move failed', 'merge': 'Merge failed'}.get(self.mode, 'Conversion failed'),
                   style='H1.TLabel').pack(anchor='w', pady=(0, 12))
         f = self.card(self.body)
-        ttk.Label(f, text=msg, style='Bad.TLabel', wraplength=720, justify='left').pack(anchor='w')
+        ttk.Label(f, text=msg, style='Bad.TLabel', wraplength=self.px(720), justify='left').pack(anchor='w')
         ttk.Label(f, text='Your save was not modified.', style='CardMuted.TLabel').pack(anchor='w', pady=(6, 0))
         ttk.Button(self.body, text='← Back to the settings',
                    command=lambda: {'move': self.show_move, 'merge': self.show_merge}.get(
@@ -1180,17 +1196,17 @@ class App(tk.Tk):
         if res.get('installed'):
             ttk.Label(f, text='The hunter file "%s" is in the %s saves:' % (os.path.basename(res['path']), self.game()),
                       style='Card.TLabel').pack(anchor='w')
-            ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=760, justify='left').pack(anchor='w')
+            ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=self.px(760), justify='left').pack(anchor='w')
             ttk.Label(f, text='Start the game: the hunter is in save slot %s. What was carried over and what was not '
-                              'is listed below.' % res['path'][-1], style='CardMuted.TLabel', wraplength=760,
+                              'is listed below.' % res['path'][-1], style='CardMuted.TLabel', wraplength=self.px(760),
                       justify='left').pack(anchor='w', pady=(6, 0))
         else:
             ttk.Label(f, text='Created the folder:', style='Card.TLabel').pack(anchor='w')
-            ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=760, justify='left').pack(anchor='w')
+            ttk.Label(f, text=res['folder'], style='Path.TLabel', wraplength=self.px(760), justify='left').pack(anchor='w')
             ttk.Label(f, text='Inside you will find the file "%s" to copy into your %s saves, report.txt and '
                               'README.txt with the instructions for 3DS (Checkpoint) and emulators.'
                               % (os.path.basename(res['path']), self.game()), style='CardMuted.TLabel',
-                      wraplength=760, justify='left').pack(anchor='w', pady=(6, 0))
+                      wraplength=self.px(760), justify='left').pack(anchor='w', pady=(6, 0))
         bar = ttk.Frame(self.body)
         bar.pack(fill='x', pady=(0, 10))
         ttk.Button(bar, text='Open the folder', style='Accent.TButton',
