@@ -10,12 +10,10 @@ tools/gen_farm_fleet.py):
 A request whose item 3U does not grow on that area cannot continue: the cycles already done are paid out the way Tri
 would (`lb_ship_holds_fill`, the request's own seed) and the cycles left are refunded.
 """
-import json
-import os
 import struct
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-T = json.load(open(os.path.join(HERE, 'data', 'farm_fleet.json')))
+T = load_json('farm_fleet.json')
 TRI_FARM, TRI_FLEET = 0x4654, 0x3F38
 U3_FARM, U3_FLEET = 0x5E24 + 4, 0x5B44 + 4          # file offsets (block + 4)
 BONUS_10 = (0xF4, 0xE0, 0xE2, 0xC5)                 # Tri bonus items: chance +10, rolls +2

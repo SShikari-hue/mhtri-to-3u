@@ -6,6 +6,7 @@ The file is the game's `sUserData` block (file offset = block offset + 4) follow
 """
 import os
 import struct
+from .datafiles import load_bytes
 
 FILE_SIZE = 0x8A00
 HEADER = 0x2C            # u32 at file+0 in every 3U save seen
@@ -33,12 +34,11 @@ USAGE_KINDS = [7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19]
 SEEN_BASE = [0, 0, 382, 745, 1116, 1493, 1873, 1883, 2019, 2160, 2295, 2441, 2441, 2538, 2630, 2745, 2859,
              2974, 3090, 3216]
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def template():
     """A brand-new 3U hunter: the block the game's own new-character init (0x99b128) produces."""
-    blk = open(os.path.join(HERE, 'data', 'newgame_block.bin'), 'rb').read()
+    blk = load_bytes('newgame_block.bin')
     f = bytearray(FILE_SIZE)
     struct.pack_into('<I', f, 0, HEADER)
     f[BLOCK:BLOCK + len(blk)] = blk

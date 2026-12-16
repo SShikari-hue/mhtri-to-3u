@@ -9,15 +9,13 @@ Granting does what the game does: the earned bit in the card (file 0x81B0), the 
 (file 0x7578) and a dated "Award earned" entry at the top of the card's 10-entry log.
 """
 import datetime
-import json
-import os
 import struct
 
 from . import card
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-A = json.load(open(os.path.join(HERE, 'data', 'awards.json'), encoding='utf-8'))
-QUESTS_NEEDED = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'data', 'award_tables.json'))).items()}
+A = load_json('awards.json')
+QUESTS_NEEDED = {int(k): v for k, v in load_json('award_tables.json').items()}
 B = 4
 CARD = card.CARD
 EARNED = CARD + 0x7AC               # 2 x u32
@@ -96,7 +94,7 @@ def requirement_met(d, award):
 
 
 # Furnishings / commodities counted by awards 36 and 33 (3U item ids, lists 0xc06d00 and 0xc06cd0): "seen" items
-FURNISHINGS, COMMODITIES = (json.load(open(os.path.join(HERE, 'data', 'award_items.json')))[k]
+FURNISHINGS, COMMODITIES = (load_json('award_items.json')[k]
                             for k in ('furnishings', 'commodities'))
 MASK_FLAGS = [0x7D, 0x7E] + list(range(0x89, 0x8F)) + list(range(0x97, 0xA3))
 

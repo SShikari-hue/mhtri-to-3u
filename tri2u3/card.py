@@ -5,12 +5,10 @@ rows, the crown marks and the title words unlocked by HR / story flags.
 Flags that live in the 3DS system file (DLC, StreetPass...) are not known here and stay off; the game refreshes the
 card by itself whenever it needs to.
 """
-import json
-import os
 import struct
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-T = json.load(open(os.path.join(HERE, 'data', 'card_tables.json')))
+T = load_json('card_tables.json')
 B = 4                    # file offset of the save block
 CARD = 0x7A04            # file offset of the card
 TITLES = B + 0x7478      # title-word bitset (18 x u32)

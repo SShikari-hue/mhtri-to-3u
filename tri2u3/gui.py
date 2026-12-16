@@ -11,6 +11,7 @@ file (user1/user2/user3), the report and the instructions to install it: nothing
 import json
 import os
 import queue
+import re
 import shutil
 import subprocess
 import sys
@@ -84,6 +85,21 @@ def config_dir():
     return os.path.join(base, 'mhtri-tools', 'tri2u3')
 
 
+def host_env():
+    """Environment for the desktop's own programs (file dialogs, file manager, settings).
+    A PyInstaller app on Linux puts its bundled libraries first in LD_LIBRARY_PATH; a system program started with
+    them (kdialog, zenity, xdg-open) loads the bundled, older copies and crashes. The original value is restored."""
+    env = dict(os.environ)
+    if getattr(sys, 'frozen', False) and os.name != 'nt' and sys.platform != 'darwin':
+        for var in ('LD_LIBRARY_PATH',):
+            orig = env.pop(var + '_ORIG', None)
+            if orig is not None:
+                env[var] = orig
+            else:
+                env.pop(var, None)
+    return env
+
+
 def system_dark():
     try:
         if os.name == 'nt':
@@ -93,15 +109,14 @@ def system_dark():
                 return winreg.QueryValueEx(k, 'AppsUseLightTheme')[0] == 0
         if sys.platform == 'darwin':
             r = subprocess.run(['defaults', 'read', '-g', 'AppleInterfaceStyle'], capture_output=True, text=True,
-                               timeout=2)
+                               timeout=2, env=host_env())
             return 'dark' in r.stdout.lower()
         r = subprocess.run(['gsettings', 'get', 'org.gnome.desktop.interface', 'color-scheme'],
-                           capture_output=True, text=True, timeout=2)
+                           capture_output=True, text=True, timeout=2, env=host_env())
         if 'dark' in r.stdout.lower():
             return True
         kde = os.path.expanduser('~/.config/kdeglobals')
         if os.path.exists(kde):
-            import re
             txt = open(kde, encoding='utf-8', errors='replace').read()
             m = re.search(r'\[Colors:Window\][^\[]*?BackgroundNormal=(\d+),(\d+),(\d+)', txt)
             if m:
@@ -269,6 +284,8 @@ class App(tk.Tk):
 
     def ask_path(self, folder, title, start=None):
         """The desktop's native dialog where available (Windows/macOS: Tk's own; Linux: kdialog/zenity)."""
+        if getattr(self, '_asking', False):
+            return ''
         start = start if start and os.path.isdir(start) else os.path.expanduser('~')
         if os.name != 'nt' and sys.platform != 'darwin':
             kde = 'kde' in os.environ.get('XDG_CURRENT_DESKTOP', '').lower()
@@ -280,14 +297,30 @@ class App(tk.Tk):
                       (['--directory'] if folder else [])
             if cmd:
                 res = {}
-                th = threading.Thread(target=lambda: res.update(r=subprocess.run(cmd, capture_output=True,
-                                                                                 text=True)), daemon=True)
+
+                def run():
+                    try:
+                        res['r'] = subprocess.run(cmd, capture_output=True, text=True, env=host_env())
+                    except OSError:
+                        pass
+                th = threading.Thread(target=run, daemon=True)
                 th.start()
-                while th.is_alive():
-                    self.update()
-                    time.sleep(0.03)
+                self._asking = True                      # a second click does not open a second dialog
+                try:
+                    while th.is_alive():
+                        self.update()
+                        time.sleep(0.03)
+                finally:
+                    self._asking = False
                 r = res.get('r')
-                return r.stdout.strip() if r is not None and r.returncode == 0 else ''
+                if r is not None and r.returncode == 0:
+                    return r.stdout.strip()
+                broken = r is None or re.search(r'error while loading shared libraries|version `[^\']*\' not '
+                                                r'found|symbol lookup error|undefined symbol|cannot open display',
+                                                r.stderr or '')
+                if r is not None and r.returncode == 1 and not broken:   # closed / cancelled (kdialog, zenity)
+                    return ''
+                # the program could not start or crashed: fall back to Tk's own dialog
         if folder:
             return filedialog.askdirectory(parent=self, initialdir=start, title=title)
         return filedialog.askopenfilename(parent=self, initialdir=start, title=title)
@@ -1139,9 +1172,9 @@ class App(tk.Tk):
             if os.name == 'nt':
                 os.startfile(d)                       # noqa: S606
             elif sys.platform == 'darwin':
-                subprocess.Popen(['open', d])
+                subprocess.Popen(['open', d], env=host_env())
             else:
-                subprocess.Popen(['xdg-open', d])
+                subprocess.Popen(['xdg-open', d], env=host_env())
         except OSError:
             pass
 

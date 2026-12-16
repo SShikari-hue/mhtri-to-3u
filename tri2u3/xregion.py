@@ -28,8 +28,8 @@ from .u3save import (FILE_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX
                      WORN_IDX, NAME, NAME_LEN, CARD)
 from .u3save import template as u3_template
 from .region3g import template as g3_template, SEEN_BASE_3G, SEEN_END_3G, SEEN_END_U3
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 B = 4                                   # file offset of the block (both games)
 VER_U3, VER_3G = 0x2C, 0x2B
 
@@ -58,8 +58,8 @@ MON_ARRAYS = [(0x576C, 0x5784, 2), (0x5818, 0x5884, 2), (0x58C4, 0x5984, 4),   #
 SEEN_U3, SEEN_3G = 0x617C, 0x668C       # equipment obtained/seen bytes, per-kind bases SEEN_BASE / SEEN_BASE_3G
 CARD_LEN = FILE_SIZE - CARD             # guild card: same layout in both games
 
-X = json.load(open(os.path.join(HERE, 'data', 'xregion.json'), encoding='utf-8'))
-NAMES = json.load(open(os.path.join(HERE, 'data', 'maps.json'), encoding='utf-8'))['names']
+X = load_json('xregion.json')
+NAMES = load_json('maps.json')['names']
 
 
 class Report:

@@ -4,8 +4,6 @@ Reads the Tri save and builds a brand-new 3U hunter file from scratch: nothing e
 Never writes the Tri save. Everything that cannot be carried over is listed in the report; deep discrepancies (the
 ones that may confuse the 3U save) are flagged.
 """
-import json
-import os
 import struct
 import unicodedata
 from collections import OrderedDict
@@ -14,17 +12,17 @@ from . import trisave
 from . import farmfleet
 from .u3save import U3, EQUIP_SEEN, SEEN_BASE
 from .keys import PORT_KEYS
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-M = json.load(open(os.path.join(HERE, 'data', 'maps.json'), encoding='utf-8'))
+M = load_json('maps.json')
 N = M['names']
 MODES = ('auto', 'manual')
 # jewel slots of every 3U armour piece, by kind (tools/gen_armor_slots.py)
-ARMOR_SLOTS = json.load(open(os.path.join(HERE, 'data', 'armor_slots.json')))
+ARMOR_SLOTS = load_json('armor_slots.json')
 # armour levels and dyes of both games (tools/gen_armor_levels.py)
-ARMOR_LV = json.load(open(os.path.join(HERE, 'data', 'armor_levels.json')))
+ARMOR_LV = load_json('armor_levels.json')
 # Tri sell price of every item (tools/gen_tri_prices.py): Tri items with no 3U item are sold at this price
-TRI_SELL = json.load(open(os.path.join(HERE, 'data', 'tri_sell.json')))
+TRI_SELL = load_json('tri_sell.json')
 
 KILLS, CAPTURES, SIZES, N_MON = 0x5770, 0x581C, 0x58C8, 86
 ITEM_SEEN = 0x60B8          # u32 words LE, bit id&31 of word id>>5 == byte id>>3 bit id&7 (code 0x99b5c0)
@@ -121,7 +119,7 @@ BOWGUN_SERIES = {   # series: ({frame ids}, {barrel ids}, {stock ids}, 3U (kind,
     'Aquamatic': ({17, 18}, {4, 17, 18}, {4, 17, 18}, (11, 85)),
     'Vulcannon': ({19}, {19}, {19}, (11, 68)),
 }
-_BG = json.load(open(os.path.join(HERE, 'data', 'bowguns.json')))
+_BG = load_json('bowguns.json')
 BOWGUN_DATA, BOWGUN_MAKE = _BG['frame_upgrades'], _BG['make_cost']
 
 # Tri skin: average colour of the 4 skin textures the Tri slider blends (files/08/skin/m_skin.tpl, f_skin.tpl,
@@ -605,7 +603,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
 
     # ---------------- combination list: recipes already known (Tri slot 0x3960 bit = recipe known_bit, 3U block
     # 0x5708 bit = recipe bit; recipes matched on both ingredients + result through the item map: data/combos.json)
-    combos = json.load(open(os.path.join(HERE, 'data', 'combos.json')))
+    combos = load_json('combos.json')
     known = [b for b in t['combos_known'] if str(b) in combos]
     for b in known:
         j = combos[str(b)]

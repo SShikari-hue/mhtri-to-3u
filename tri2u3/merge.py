@@ -29,17 +29,17 @@ import os
 import struct
 import sys
 
-from . import xregion
+from . import story, xregion
 from .card import refresh as card_refresh
 from .convert import convert, Report, name_error, MODES
-from .u3save import (U3, FILE_SIZE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N, EQBOX, EQBOX_N, NAME, NAME_LEN,
+from .u3save import (FILE_SIZE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N, EQBOX, EQBOX_N, NAME, NAME_LEN,
                      CARD, CARD_USAGE_VILLAGE, CARD_USAGE_PORT)
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 B = 4
-ITEMS = json.load(open(os.path.join(HERE, 'data', 'u3_items.json')))
+ITEMS = load_json('u3_items.json')
 ACCOUNT = set(ITEMS['account'])
-NAMES = json.load(open(os.path.join(HERE, 'data', 'maps.json'), encoding='utf-8'))['names']
+NAMES = load_json('maps.json')['names']
 CAP_MONEY = 9_999_999          # zenny and resource points (addClampCounter / addGaugeValue)
 CAP_COUNT = 9999               # kills, captures, counters
 PLAYTIME_MAX = 0x22550FF
@@ -71,6 +71,7 @@ FARM, FARM_REQ, FARM_SLOTS = B + 0x5E24, B + 0x5E28, B + 0x5E40
 FLEET = B + 0x5B44
 COMPANIONS = [(B + 0x6F40, 'Cha-Cha'), (B + 0x7088, 'Kayamba')]   # records of 0x148 bytes, experience u32 at +0xC
 COMP_LEN = 0x148
+PRESENTS = B + 0x5E22          # presents taken from the Tanzia Felyne (story.companion_exp_flag)
 HR = B + 0x5A20
 
 
@@ -134,6 +135,8 @@ def merge(sources, identity, target, name, progress=None):
     """sources from load_sources; identity = index of the hunter whose looks / name / worn gear are kept;
     target = 'us' / 'eu' / 'jp'. Returns (file bytes for the target game, Report)."""
     rep = Report()
+    if name is None:
+        name = sources[identity]['name']
     err = name_error(name, target)
     if err:
         raise ValueError(err)
@@ -207,6 +210,11 @@ def merge(sources, identity, target, name, progress=None):
         best = max(datas, key=lambda d: u32(d, o + 0xC))
         if best is not out and u32(best, o + 0xC) > u32(out, o + 0xC):
             out[o:o + COMP_LEN] = best[o:o + COMP_LEN]
+    # Felyne in Tanzia: one present per 20000 points of the two companions' experience, PRESENTS counts those taken.
+    # With the experience taken from the best hunter, the most presents any hunter took is kept (no present twice),
+    # then the "present waiting" flag is recomputed as the game does at the end of its story update.
+    out[PRESENTS] = max(d[PRESENTS] for d in datas)
+    story.companion_exp_flag(out)
     # farm requests: the base hunter's, empty request slots filled from the others
     free = [r for r in range(min(3, max(out[FARM_SLOTS], 1))) if not u16(out, FARM_REQ + 8 * r)]
     for d in datas:

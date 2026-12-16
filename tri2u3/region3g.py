@@ -13,12 +13,11 @@ is checked against 3G's own code run in an emulator (tools/compare_engines_3g.py
 The 3G hunter starts from the block 3G's own new-character routine (0x990ae8) writes; only the fields the
 converter fills are copied over, and any converted byte outside the known fields stops the conversion.
 """
-import os
 import struct
 
 from .u3save import FILE_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N
+from .datafiles import load_bytes
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 VERSION = 0x2B
 B = 4                                  # file offset of the block (both games)
 
@@ -56,7 +55,7 @@ class UnmappedField(Exception):
 
 def template():
     """A brand-new 3G hunter (3G's own new-character routine, emulated once: tools/... newgame_jp)."""
-    blk = open(os.path.join(HERE, 'data', 'newgame_block_3g.bin'), 'rb').read()
+    blk = load_bytes('newgame_block_3g.bin')
     f = bytearray(FILE_SIZE)
     struct.pack_into('<I', f, 0, VERSION)
     f[B:B + len(blk)] = blk

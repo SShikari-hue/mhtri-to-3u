@@ -10,11 +10,9 @@ game's own code (tools/gen_story_tables.py):
 Unlock side effects (farm levels, argosy ships) and Kayamba joining (flag 0x28: Cha-Cha's record is merged into
 Kayamba's) are applied here as the game's unlock routine (0x5f2cb0) does.
 """
-import json
-import os
+from .datafiles import load_json
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-D = json.load(open(os.path.join(HERE, 'data', 'story_tables.json')))
+D = load_json('story_tables.json')
 CASE_Q = {int(k): v for k, v in D['case_q'].items()}
 PCASE = {int(k): v for k, v in D['pcase'].items()}
 QUESTS = D['quest_bits']                         # quest-clear bit index -> quest id (0 = unused)
