@@ -142,6 +142,24 @@ def report_text(rep):
     return '\n'.join(out)
 
 
+def error_text(e):
+    """What went wrong, in words, for the error screen."""
+    import errno
+    where = getattr(e, 'filename', None)
+    if isinstance(e, FileExistsError):
+        return ('The file %s already exists: nothing was overwritten. Another hunter is in that slot (maybe written '
+                'meanwhile): choose an empty slot.' % where)
+    if isinstance(e, PermissionError):
+        return 'The app may not write in %s: choose another folder.' % (os.path.dirname(where) if where else 'it')
+    if isinstance(e, OSError) and e.errno == errno.ENOSPC:
+        return 'The disk is full: free some space or choose another folder.'
+    if isinstance(e, OSError) and where:
+        return 'Cannot use %s: %s.' % (where, e.strerror or e)
+    if isinstance(e, ValueError):
+        return str(e)
+    return '%s: %s' % (type(e).__name__, e)
+
+
 def unique_dir(parent, name):
     d, n = os.path.join(parent, name), 1
     while os.path.exists(d):
@@ -623,7 +641,7 @@ class App(tk.Tk):
                         .replace('converted from Monster Hunter Tri', 'moved'))
             self.q.put(('done', dict(report=r, name=name, folder=folder, path=path)))
         except Exception as e:                       # noqa: BLE001 - shown to the user
-            self.q.put(('error', '%s: %s' % (type(e).__name__, e)))
+            self.q.put(('error', error_text(e)))
 
     # ------------------------------------------------------------------ merge
     def show_merge(self):
@@ -665,6 +683,7 @@ class App(tk.Tk):
         self.mg_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=720, justify='left')
         self.mg_msg.pack(anchor='w', pady=(6, 0))
         self.ident_var = tk.IntVar(value=0)
+        self.mg_ident = None                          # the entry of self.mg whose looks / name / gear are kept
 
         f = self.card(inner, '2. Game of the new hunter', None)
         self.mg_target = tk.StringVar(value=self.settings.get('target', 'na'))
@@ -724,10 +743,13 @@ class App(tk.Tk):
             self.mg_msg.configure(text='%s cannot be used: %s.' % (os.path.basename(p), {
                 'size': 'not a Tri save', 'empty': 'no characters'}.get(str(e), e)), style='Bad.TLabel')
             return
+        added = 0
         for slot, name in info['chars']:              # every character of the file; remove the ones you do not want
-            self.mg.append(dict(kind='tri', path=p, slot=slot, name=name,
-                                label='Tri  ·  %s  (%s, character %d)' % (name, os.path.basename(p), slot + 1)))
-        self.mg_msg.configure(text='', style='CardMuted.TLabel')
+            added += self.merge_append(dict(kind='tri', path=p, slot=slot, name=name,
+                                            label='Tri  ·  %s  (%s, character %d)' % (name, os.path.basename(p),
+                                                                                     slot + 1)))
+        self.mg_msg.configure(text='' if added else '%s is already in the list.' % os.path.basename(p),
+                              style='CardMuted.TLabel' if added else 'Bad.TLabel')
         self.merge_redraw()
 
     def merge_add_3ds(self):
@@ -743,14 +765,22 @@ class App(tk.Tk):
             return
         name = data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
         game = '3U' if side == 'u3' else '3G'
-        self.mg.append(dict(kind='3ds', path=p, name=name, label='%s  ·  %s  (%s)' % (game, name, os.path.basename(p))))
-        self.mg_msg.configure(text='', style='CardMuted.TLabel')
+        added = self.merge_append(dict(kind='3ds', path=p, slot=None, name=name,
+                                       label='%s  ·  %s  (%s)' % (game, name, os.path.basename(p))))
+        self.mg_msg.configure(text='' if added else '%s is already in the list.' % os.path.basename(p),
+                              style='CardMuted.TLabel' if added else 'Bad.TLabel')
         self.merge_redraw()
+
+    def merge_append(self, m):
+        """Adds a hunter unless the same file (and Tri character) is already listed: it would be counted twice."""
+        key = (os.path.normcase(os.path.realpath(m['path'])), m['slot'])
+        if any((os.path.normcase(os.path.realpath(x['path'])), x['slot']) == key for x in self.mg):
+            return False
+        self.mg.append(m)
+        return True
 
     def merge_remove(self, k):
         del self.mg[k]
-        if self.ident_var.get() >= len(self.mg):
-            self.ident_var.set(0)
         self.merge_redraw()
 
     def merge_ordered(self):
@@ -767,13 +797,25 @@ class App(tk.Tk):
             row = ttk.Frame(self.mg_list, style='Row.TFrame')
             row.pack(fill='x', pady=1)
             ttk.Radiobutton(row, text=m['label'], value=k, variable=self.ident_var,
-                            command=self.merge_ident_changed).pack(side='left')
+                            command=lambda m=m: self.merge_set_ident(m)).pack(side='left')
             ttk.Button(row, text='Remove', command=lambda k=k: self.merge_remove(k)).pack(side='right')
+        # the chosen hunter is followed by identity, not by position: the list is reordered (Tri first) and shrinks
+        if not any(m is self.mg_ident for m in self.mg):
+            self.merge_set_ident(self.mg[0] if self.mg else None)
+        else:
+            self.ident_var.set(next(k for k, m in enumerate(self.mg) if m is self.mg_ident))
+            self.merge_ident_changed()
+
+    def merge_set_ident(self, m):
+        """A new hunter chosen to keep: its name is proposed (a name typed for the same hunter stays)."""
+        if m is not self.mg_ident and m is not None:
+            self.name_var.set(m['name'])
+        self.mg_ident = m
+        if m is not None:
+            self.ident_var.set(next(k for k, x in enumerate(self.mg) if x is m))
         self.merge_ident_changed()
 
     def merge_ident_changed(self):
-        if self.mg:
-            self.name_var.set(self.mg[min(self.ident_var.get(), len(self.mg) - 1)]['name'])
         if any(m['kind'] == 'tri' for m in self.mg):
             self.mg_port_box.pack(fill='x', pady=(8, 0))
         else:
@@ -803,7 +845,8 @@ class App(tk.Tk):
         self.settings.update(slot=self.slot_var.get(), target=self.target)
         self.save_settings()
         job = dict(tris=[(m['path'], m['slot']) for m in self.mg if m['kind'] == 'tri'],
-                   u3s=[m['path'] for m in self.mg if m['kind'] == '3ds'], identity=self.ident_var.get(),
+                   u3s=[m['path'] for m in self.mg if m['kind'] == '3ds'],
+                   identity=next(k for k, m in enumerate(self.mg) if m is self.mg_ident),
                    name=self.name_var.get().strip(), port=self.mg_port.get(), out=self.out_var.get(),
                    u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto))
         self.show_progress()
@@ -841,7 +884,7 @@ class App(tk.Tk):
                         .replace('converted from Monster Hunter Tri', 'merged from several hunters'))
             self.q.put(('done', dict(report=r, name=name, folder=folder, path=path)))
         except Exception as e:                       # noqa: BLE001 - shown to the user
-            self.q.put(('error', '%s: %s' % (type(e).__name__, e)))
+            self.q.put(('error', error_text(e)))
 
     # --- Tri
     def pick_tri(self):
@@ -1088,7 +1131,7 @@ class App(tk.Tk):
                                       mode=MODES[job['mode']][0]))
             self.q.put(('done', dict(report=r, name=name, folder=folder, path=path)))
         except Exception as e:                       # noqa: BLE001 - shown to the user
-            self.q.put(('error', '%s: %s' % (type(e).__name__, e)))
+            self.q.put(('error', error_text(e)))
 
     def show_progress(self):
         self.clear()
@@ -1118,7 +1161,8 @@ class App(tk.Tk):
 
     def show_error(self, msg):
         self.clear()
-        ttk.Label(self.body, text='Conversion failed', style='H1.TLabel').pack(anchor='w', pady=(0, 12))
+        ttk.Label(self.body, text={'move': 'Move failed', 'merge': 'Merge failed'}.get(self.mode, 'Conversion failed'),
+                  style='H1.TLabel').pack(anchor='w', pady=(0, 12))
         f = self.card(self.body)
         ttk.Label(f, text=msg, style='Bad.TLabel', wraplength=720, justify='left').pack(anchor='w')
         ttk.Label(f, text='Your save was not modified.', style='CardMuted.TLabel').pack(anchor='w', pady=(6, 0))
