@@ -1,0 +1,136 @@
+"""Self-test of a built app: `<app> --selftest` (or python -m tri2u3.selftest).
+
+Runs every function of the program on data made up on the spot (a Tri save with one hunter, built in memory), so
+nothing on the computer is read or written: Tri -> 3U and -> 3G, 3U <-> 3G move, merge to both games, the emulator
+folder search, and the window toolkit. It proves the packaged app has every module and data file it needs.
+Exit code 0 = all good; the result is also printed.
+"""
+import os
+import struct
+import sys
+import tempfile
+import traceback
+
+
+def fake_tri():
+    """A Tri save (0x14000 bytes) holding one hunter, character slot 1, with a few items and a quest cleared."""
+    from .trisave import SAVE_SIZE, SLOT_BASE
+    d = bytearray(SAVE_SIZE)
+    struct.pack_into('>i', d, 0, 1)
+    d[0x1A] = 1                                       # slot 1 used
+    s = SLOT_BASE
+    d[s + 3:s + 7] = b'Test'
+    struct.pack_into('>i', d, s + 0x18, 12345)        # zenny
+    struct.pack_into('>HhHh', d, s + 0x180, 1, 10, 2, 5)   # two box items
+    struct.pack_into('>I', d, s + 0x512C, 1)          # first quest of the event table cleared
+    struct.pack_into('>I', d, 4, sum(d[8:]) & 0xFFFFFFFF)
+    return bytes(d)
+
+
+def run(log=print):
+    from . import convert, region3g, xregion, merge, emufind, dolphin_save, u3save
+    ok = True
+
+    def step(name, fn):
+        nonlocal ok
+        try:
+            r = fn()
+            log('ok    %s%s' % (name, (': ' + r) if r else ''))
+        except Exception:                            # noqa: BLE001 - reported
+            ok = False
+            log('FAIL  %s\n%s' % (name, traceback.format_exc()))
+
+    with tempfile.TemporaryDirectory() as tmp:       # only for the made-up Tri save; removed at the end
+        tri = os.path.join(tmp, 'data00')
+        with open(tri, 'wb') as f:
+            f.write(fake_tri())
+        files = {}
+
+        def conv(target):
+            u, rep, _ = convert.convert(tri, 0, target=target)
+            files[target] = region3g.export(u, rep, target)
+            assert len(files[target]) == u3save.FILE_SIZE
+            return '%d bytes, %s' % (len(files[target]), xregion.detect(files[target]))
+        step('Tri -> MH3 Ultimate', lambda: conv('us'))
+        step('Tri -> Monster Hunter 3G', lambda: conv('jp'))
+
+        def move(src, want):
+            data, dst, _ = xregion.translate(files[src])
+            assert dst == want and xregion.detect(data) == want
+            return dst
+        step('move 3U -> 3G', lambda: move('us', '3g'))
+        step('move 3G -> 3U', lambda: move('jp', 'u3'))
+
+        def mrg(target):
+            p3 = os.path.join(tmp, 'user1')
+            with open(p3, 'wb') as f:
+                f.write(files['us'])
+            src = merge.load_sources([(tri, 0)], [p3], 'auto')
+            data, _ = merge.merge(src, 0, target, None)
+            return xregion.detect(data)
+        step('merge -> 3U', lambda: mrg('us'))
+        step('merge -> 3G', lambda: mrg('jp'))
+        step('Tri save reader', lambda: str(dolphin_save.read_file(tri)['chars']))
+
+    def japanese():
+        from .trisave import tri_name
+        name = tri_name('ハンター'.encode('cp932'))       # Japanese Tri names are Shift-JIS
+        assert name == 'ハンター', name
+        assert convert.name_error(name, 'jp') is None and convert.name_error(name, 'us')
+        return 'Shift-JIS names read'
+    step('Japanese text', japanese)
+    step('emulator folders (read only)', lambda: '%d Tri, %d 3U, %d 3G folders' % (
+        len(emufind.tri_folders()), len(emufind.save_folders_3ds('na')), len(emufind.save_folders_3ds('jp'))))
+
+    def toolkit():
+        import tkinter
+        from . import gui                            # the app's window module must import
+        assert gui.APP_TITLE
+        try:
+            root = tkinter.Tk()
+        except tkinter.TclError as e:                # no display (e.g. a server): the toolkit itself loaded
+            return 'Tk %s loaded, no display (%s)' % (tkinter.TkVersion, e)
+        root.withdraw()
+        root.update()
+        root.destroy()
+        return 'Tk %s window opened and closed' % tkinter.TkVersion
+    step('window toolkit', toolkit)
+
+    def desktop_programs():
+        """Linux: the file dialogs and the file manager start the way the app starts them (gui.host_env)."""
+        import shutil
+        import subprocess
+        from .gui import host_env, LOADER_ERROR
+        res = []
+        for prog in ('kdialog', 'zenity', 'xdg-open'):
+            if shutil.which(prog):
+                r = subprocess.run([prog, '--version'], capture_output=True, text=True, env=host_env(), timeout=20)
+                err = (r.stderr or '').strip()
+                assert not LOADER_ERROR.search(err), '%s cannot load its libraries: %s' % (prog, err[:300])
+                res.append(prog if r.returncode == 0 else prog + ' (loads; no display to start)')
+        return ', '.join(res) if res else 'none installed'
+    if os.name != 'nt' and sys.platform != 'darwin':
+        step('desktop programs', desktop_programs)
+    log('SELFTEST %s' % ('PASSED' if ok else 'FAILED'))
+    return ok
+
+
+def main():
+    out = []
+
+    def log(msg):
+        out.append(msg)
+        try:
+            print(msg, flush=True)
+        except (OSError, AttributeError, ValueError):  # windowed app on Windows: no console
+            pass
+    ok = run(log)
+    path = os.environ.get('TRI2U3_SELFTEST_LOG')
+    if path:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(out) + '\n')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

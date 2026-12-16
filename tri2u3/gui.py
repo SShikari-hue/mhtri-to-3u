@@ -85,6 +85,11 @@ def config_dir():
     return os.path.join(base, 'mhtri-tools', 'tri2u3')
 
 
+# what the system's dynamic loader prints when a program cannot load its libraries
+LOADER_ERROR = re.compile(r"error while loading shared libraries|version `[^']*' not found|symbol lookup error|"
+                          r"undefined symbol")
+
+
 def host_env():
     """Environment for the desktop's own programs (file dialogs, file manager, settings).
     A PyInstaller app on Linux puts its bundled libraries first in LD_LIBRARY_PATH; a system program started with
@@ -315,9 +320,7 @@ class App(tk.Tk):
                 r = res.get('r')
                 if r is not None and r.returncode == 0:
                     return r.stdout.strip()
-                broken = r is None or re.search(r'error while loading shared libraries|version `[^\']*\' not '
-                                                r'found|symbol lookup error|undefined symbol|cannot open display',
-                                                r.stderr or '')
+                broken = r is None or LOADER_ERROR.search(r.stderr or '') or 'cannot open display' in r.stderr
                 if r is not None and r.returncode == 1 and not broken:   # closed / cancelled (kdialog, zenity)
                     return ''
                 # the program could not start or crashed: fall back to Tk's own dialog

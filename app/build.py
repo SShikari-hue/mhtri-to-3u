@@ -19,6 +19,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = [(os.path.join(ROOT, 'tri2u3', 'data'), os.path.join('tri2u3', 'data')),
         (os.path.join(HERE, 'icon.png'), '.')]
+# standard modules the app never uses, kept out of the package (smaller files; OpenSSL and liblzma are not bundled).
+# The Japanese codec stays (_codecs_jp: Shift-JIS names of the Japanese Tri). `app --selftest` checks the result.
+EXCLUDE = ['email', 'urllib', 'http', 'xml', 'xmlrpc', 'ssl', '_ssl', '_hashlib', 'bz2', '_bz2', 'lzma', '_lzma',
+           'tarfile', 'unittest', 'pydoc', 'doctest', 'pdb', 'decimal', '_decimal', 'csv', '_csv',
+           'sqlite3', 'multiprocessing', 'asyncio', 'socket', '_socket', 'pickle', '_pickle', 'statistics',
+           '_statistics', '_codecs_cn', '_codecs_hk', '_codecs_kr', '_codecs_tw', '_codecs_iso2022', 'tracemalloc']
 TOOL_URL = 'https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-%s.AppImage'
 
 
@@ -39,6 +45,8 @@ def pyinstaller(name, onefile):
             '--collect-submodules', 'tri2u3']
     if onefile:
         args.append('--onefile')
+    for mod in EXCLUDE:
+        args += ['--exclude-module', mod]
     for src, dst in DATA:
         args += ['--add-data', '%s%s%s' % (src, os.pathsep, dst)]
     args.append(ENTRY)
