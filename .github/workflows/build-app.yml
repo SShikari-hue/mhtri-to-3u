@@ -41,6 +41,7 @@ jobs:
         run: python build.py
       - name: Self-test of the built app (made-up data; fails the job before anything is published)
         shell: bash
+        timeout-minutes: 5
         env:
           APPIMAGE_EXTRACT_AND_RUN: '1'
           TRI2U3_SELFTEST_LOG: selftest.log
