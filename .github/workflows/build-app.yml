@@ -45,7 +45,9 @@ jobs:
           APPIMAGE_EXTRACT_AND_RUN: '1'
           TRI2U3_SELFTEST_LOG: selftest.log
         run: |
-          f=$(ls dist/*.exe dist/*.AppImage 2>/dev/null | head -1)
+          shopt -s nullglob
+          files=(dist/*.exe dist/*.AppImage)
+          f=${files[0]:?no built app in dist}
           chmod +x "$f"
           code=0
           "$f" --selftest || code=$?
