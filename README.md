@@ -192,6 +192,15 @@ the save folder differs (title `00040000000AE400` USA, `00040000000B1D00` Europe
 (`0004000000048100`) needs `--target jp`: 3G stores some fields at other offsets, so the file is laid out for it.
 In 3G the name entry is Japanese: a name with letters outside plain Latin may not display correctly.
 
+### If the app does not work
+
+Start it with `--selftest`: on Linux `./MHTri-to-MH3U-MH3G-linux-x64.AppImage --selftest` in a terminal; on
+Windows `MHTri-to-MH3U-MH3G-windows-x64.exe --selftest` (from the Run box or a shortcut), which shows the result in a
+window. It runs every function on made-up data and reads or writes
+nothing of yours: conversion to both games, move both ways, merge, Japanese names, emulator folder search, the
+window toolkit and, on Linux, the desktop's file dialogs. Each line says `ok` or `FAIL` with the reason: include
+it in a bug report. The same test runs on every release build before it is published.
+
 ## How it works
 
 The converter **builds the 3U file from scratch** and never patches an existing one.
@@ -384,6 +393,9 @@ tri2u3/            the converter (standard library only; Tk for the GUI)
   card.py          3U guild card refresh
   awards.py        3U award checks
   gui.py           the app
+  emufind.py       finds the Dolphin (Tri) and Azahar / Lime3DS / Citra (3U, 3G) save folders
+  selftest.py      `--selftest`: every function on made-up data (also run by CI on each build)
+  datafiles.py     reads the data files (UTF-8 on every system)
   data/            tables generated from the games (see GAME_DATA.md)
 tools/             developer tools: rebuild the tables and check the converter against the game's own code
 app/               packaging (PyInstaller); .github/workflows builds Windows and Linux releases

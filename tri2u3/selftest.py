@@ -129,6 +129,17 @@ def main():
     if path:
         with open(path, 'w', encoding='utf-8') as f:
             f.write('\n'.join(out) + '\n')
+    elif sys.stdout is None:                         # started without a console (Windows app): show it in a window
+        try:
+            import tkinter
+            from tkinter import messagebox
+            root = tkinter.Tk()
+            root.withdraw()
+            (messagebox.showinfo if ok else messagebox.showerror)('Self-test', '\n'.join(
+                line.split('\n')[0] for line in out))
+            root.destroy()
+        except Exception:                            # noqa: BLE001 - nothing else to show it with
+            pass
     return 0 if ok else 1
 
 
