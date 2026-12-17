@@ -11,7 +11,7 @@ It only reads your saves: no game files are needed. It writes a separate hunter 
 that you put into an empty save slot, and a report of what was carried over exactly, what was approximated and
 what could not be carried over.
 
-> **Status** (v1.5.3): complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including
+> **Status** (v1.5.4): complete. Everything a Tri save holds that has a counterpart in 3U is carried over, including
 > farm requests and fleet voyages still under way; what 3U has no equivalent for is listed in the report (see
 > [Limits](#limits)). Works with **every version of Tri** (Europe, North America and Japan) and every 3DS target (MH3
 > Ultimate North America / Europe and the Japanese Monster Hunter 3G). Moving between 3U and 3G and merging hunters
@@ -365,7 +365,9 @@ running in 3U:
     progress);
   - weapon usage counts (Tri doesn't record them);
   - equipment missing from 3U (items and jewels missing from 3U are sold at their Tri price instead);
-  - awards that 3U grants elsewhere or whose 3U requirements aren't met.
+  - awards that 3U grants elsewhere or whose 3U requirements aren't met. For each one the report says what 3U asks
+    for and how far the hunter is: the quests still to clear, the monsters still to capture, and so on. Some can
+    never come from Tri: the Argosy License, for example, needs the 21 Argosy Commodities, which exist only in 3U.
 - **No 3U equivalent**: Tri eye colour and face paint (beards, scars, war paint, masks). 3U eyes come with the face
   and 3U features are light make-up drawn on each face, so you choose them again in 3U.
 - **Story fill-in**: to bring the village story (and, in automatic mode, the port story) to where you were in Tri,

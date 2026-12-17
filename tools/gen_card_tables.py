@@ -16,6 +16,9 @@ for i in range(0x4c // 8):
         break
     title_rows.append(r)                                                 # (HR needed, flag, first title, end)
 crowns = [list(struct.unpack('<3H', rd(0xbeb338 + 6 * m, 6))) for m in range(90)]   # per monster id
-json.dump(dict(card_monsters=card_monsters, title_rows=title_rows, crowns=crowns),
+sys.path.insert(0, os.path.join(ROOT, 'work'))
+from gmd import read_gmd                                                 # English monster names (report texts)
+names = read_gmd(os.path.join(ROOT, 'rom3u', 'arcx', 'GUI', 'font', 'Monster_eng.242bb29a'))[:90]
+json.dump(dict(card_monsters=card_monsters, title_rows=title_rows, crowns=crowns, monster_names=names),
           open(os.path.join(ROOT, 'tri2u3', 'data', 'card_tables.json'), 'w'))
 print(card_monsters[:12], title_rows, crowns[1:4])

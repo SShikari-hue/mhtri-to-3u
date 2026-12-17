@@ -63,6 +63,7 @@ class awards:
     A = awards_emu.A
     tri_awards = staticmethod(awards_emu.tri_awards)
     u3_name = staticmethod(awards_emu.u3_name)
+    why_not = staticmethod(awards_emu.why_not)
 
     @staticmethod
     def run(data, wanted, date=None):

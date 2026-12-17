@@ -4,6 +4,7 @@ A Tri award is carried over only when 3U has the same award AND 3U's own require
 hunter. The requirements are MH3U's award checks (code.bin USA 0x898d7c) written out:
   - most awards need a fixed set of quests cleared (data/award_tables.json, recorded from the game's check);
   - 16 Jhen Crystal / 20 Alatreon's Ring: that monster hunted (killed or captured) at least once;
+  - 29 Bionomical Report: every large monster that can be captured captured at least once (Deviljho: either kind);
   - 41 / 42 / 43: every monster's record size reaches the silver / gold / mini crown (data/card_tables.json).
 Granting does what the game does: the earned bit in the card (file 0x81B0), the "already announced" bit in the save
 (file 0x7578) and a dated "Award earned" entry at the top of the card's 10-entry log.
@@ -27,6 +28,14 @@ KILLS, CAPTURES, SIZES = B + 0x576C, B + 0x5818, B + 0x58C4
 NOT_BY_CHECK = {2, 12, 24, 25, 26, 27, 28, 32, 33, 34, 35, 36, 37, 38, 40}
 HUNTED = {16: 25, 20: 24}           # award -> monster id (Jhen Mohran, Alatreon)
 CROWN_MODE = {41: 2, 42: 1, 43: 3}  # award -> 2 silver or better, 1 gold, 3 mini (code 0x89b42c)
+# award 29 (check 0x89937c): every monster 0..85 whose entry in a table the game builds at start-up is >= 0 has
+# captures > 0, monster 71 passing when 7 is captured. That table is not in the files; the monsters it can hold are the
+# hunting-log ones (card_tables.json card_monsters), less those no quest lets you capture: Ceadeus, Alatreon, Jhen
+# Mohran, Goldbeard Ceadeus, Dire Miralis, Hallowed Jhen Mohran. Asking for more monsters than the game would only
+# hold the award back, never give it early.
+NOT_CAPTURABLE = {20, 24, 25, 70, 75, 85}
+CAPTURABLE = [m for m in card.T['card_monsters'] if m not in NOT_CAPTURABLE]
+MONSTER = card.T['monster_names']
 
 
 def tri_awards(tri_slot):
@@ -77,6 +86,16 @@ def _crowns_ok(d, mode):
     return True
 
 
+def _count(d, table, m):
+    return struct.unpack_from('<H', d, table + 2 * m)[0]
+
+
+def not_captured(d):
+    """Capturable monsters with no capture (Deviljho counts with either of its two records)."""
+    return [m for m in CAPTURABLE
+            if not _count(d, CAPTURES, m) and not (m == 7 and _count(d, CAPTURES, 0x47))]
+
+
 def requirement_met(d, award):
     """True / False, or None when 3U decides this award somewhere else (or it cannot be checked here)."""
     if award in NOT_BY_CHECK:
@@ -88,6 +107,8 @@ def requirement_met(d, award):
         return bool(struct.unpack_from('<H', d, KILLS + 2 * m)[0] or struct.unpack_from('<H', d, CAPTURES + 2 * m)[0])
     if award in CROWN_MODE:
         return _crowns_ok(d, CROWN_MODE[award])
+    if award == 29:
+        return not not_captured(d)
     if award == 7:                   # A rank in every arena quest: arena records are not converted
         return False
     return None
@@ -118,6 +139,64 @@ def progress_awards(d):
         40: lambda: all(flag(d, f) for f in range(0x78, 0x7C)),                 # Poogie costumes
     }
     return [a for a, ok in rules.items() if not _bit(d, EARNED, a) and ok()]
+
+
+def _names(xs, most=8):
+    xs = list(xs)
+    more = f' and {len(xs) - most} more' if len(xs) > most else ''
+    return ', '.join(xs[:most]) + more
+
+
+def why_not(d, award):
+    """Plain-English reason a converted hunter does not have this 3U award, with the numbers from the file."""
+    from .story import flag
+    from .convert import quest_name
+    item = load_json('maps.json')['names']['u3_items']
+    seen = lambda items: [i for i in dict.fromkeys(items) if _bit(d, B + 0x60B4, i)]
+    if award in QUESTS_NEEDED:
+        need = QUESTS_NEEDED[award]
+        miss = [q for q in dict.fromkeys(need) if not _quest_cleared(d, q)]
+        return (f'{len(miss)} of its {len(set(need))} quests are not cleared in 3U '
+                f'({_names(quest_name(q) for q in miss)}); clear them in 3U to earn it.')
+    if award in HUNTED:
+        return f'3U wants {MONSTER[HUNTED[award]]} hunted at least once.'
+    if award == 29:
+        caught = [m for m in CAPTURABLE if m not in not_captured(d)]
+        miss = not_captured(d)
+        return (f'3U wants one capture of every large monster that can be captured: {len(caught)} captured, '
+                f'{len(miss)} to go ({_names((MONSTER[m] for m in miss), 40)}). Captures already in the file '
+                'count: only the missing monsters are needed.')
+    if award in CROWN_MODE:
+        return ('3U wants a ' + {41: 'silver or gold', 42: 'gold', 43: 'miniature'}[award] +
+                ' crown size for every large monster.')
+    if award == 7:
+        return '3U wants an A rank in every arena quest; arena records are not carried over.'
+    if award == 33:
+        got = seen(COMMODITIES)
+        return (f'3U wants all {len(set(COMMODITIES))} Argosy Commodities seen in the item log '
+                f'({_names(item[i] for i in dict.fromkeys(COMMODITIES))}). They exist only in 3U, so no Tri save can '
+                f'carry this award: trade with the 3U Argosy to earn it. Seen: {len(got)} of {len(set(COMMODITIES))}.')
+    if award == 28:
+        n = sum(bin(x).count('1') for x in d[B + 0x5708:B + 0x5748])
+        return f'3U wants 176 combinations known; this hunter knows {n}.'
+    if award == 36:
+        return f'3U wants 20 furnishings seen in the item log; seen: {len(seen(FURNISHINGS))}.'
+    if award == 32:
+        return 'the farm needs all 4 areas at level 3 in 3U.'
+    if award == 34:
+        return 'the Hunting Fleet needs all 3 boats at level 2 or more in 3U.'
+    if award == 24:
+        return f'3U wants every Cha-Cha mask and dance: {sum(flag(d, f) for f in MASK_FLAGS)} of {len(MASK_FLAGS)}.'
+    if award == 37:
+        return 'the canteen needs every ingredient unlocked in 3U.'
+    if award == 38:
+        return '3U wants 1,000,000 resource points earned in total (a 3U counter, not the points in hand).'
+    if award == 40:
+        return 'every Poogie costume is needed in 3U.'
+    if award == 35:
+        return ('3U wants 5 pieces of every armour kind and 10 final weapons of every 3U weapon type; several types do '
+                'not exist in Tri.')
+    return '3U grants it somewhere else in the game, so the converter cannot check it; it comes as you play 3U.'
 
 
 def grant(d, award, date, announced=True):

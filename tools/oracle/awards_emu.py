@@ -100,3 +100,9 @@ def run(data, wanted, date=None):
 def earned(data):
     b = int.from_bytes(data[0x81B0:0x81B8], 'little')
     return [i for i in range(44) if b >> i & 1]
+
+
+def why_not(d, award):
+    """Report text only (no game code needed): the same explanation as the built-in engine."""
+    from tri2u3.awards import why_not as text
+    return text(d, award)

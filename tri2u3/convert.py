@@ -737,10 +737,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                      [j for j in granted if j not in cand])):
         if js:
             rep.info.append(txt + ', '.join(aw.u3_name(j) for j in js) + '.')
-    why = {'requirement': '3U\'s requirements are not met yet',
-           'nocheck': 'in 3U it depends on farm/argosy/fleet/Cha-Cha progress or similar, not reached yet or not converted'}
-    for j, reason in failed.items():
-        rep.lost.append(f'Tri award "{names[cand[j]]}" not carried over: {why.get(reason, reason)} '
+    for j in failed:
+        rep.lost.append(f'Tri award "{names[cand[j]]}" not carried over: {aw.why_not(u.d, j)} '
                         f'(3U "{aw.u3_name(j)}": {aw.A["u3_eng"]["desc"][j]})')
     for nm in no_eq:
         rep.lost.append(f'Tri award "{nm}" does not exist in 3U.')
