@@ -88,7 +88,7 @@ def slot(save, n):
         equip_box=[(i, e) for i, e in ((i, equip(u, 0xE00 + 12 * i)) for i in range(800)) if e['kind']],
         face_type=u[0x39A0], face_eye=u[0x39A1], inner_color=be32(u, 0x39BC),
         sizes=[(be16(u, 0x3BC0 + 4 * i), be16(u, 0x3BC2 + 4 * i)) for i in range(0x29)],
-        count_a=list(struct.unpack_from('>36H', u, 0x39C0)), count_b=list(struct.unpack_from('>36H', u, 0x3AC0)),
+        count_a=list(struct.unpack_from('>41H', u, 0x39C0)), count_b=list(struct.unpack_from('>41H', u, 0x3AC0)),
         count_c=list(struct.unpack_from('>36H', u, 0x490)), count_d=list(struct.unpack_from('>36H', u, 0x4E2)),
         hrp=bes32(u, 0x3DE0), hr=be16(u, 0x3DE4), makeup=u[0x3DE6], makeup_color=u[0x3DE7],
         res_points=bes32(u, 0x3F04),

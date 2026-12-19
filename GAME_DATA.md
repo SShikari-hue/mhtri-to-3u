@@ -55,7 +55,7 @@ Conventions:
 | 0x3960 | known combination recipes (64-byte bitset) |
 | 0x39A0, 0x39A1 | skin slider (`face_type`, `face_eye`) |
 | 0x39BC | innerwear colour, RGBA |
-| 0x39C0 / 0x3AC0 | kills / captures per monster |
+| 0x39C0 / 0x3AC0 | kills / captures: 41 u16 each (`Q_CountSet`), every one capped at 9999. Indexes = the monster list; 35 (Giggi Sac) and 40 (Rock, enemy em040) have no Tri name; 36-39 are four Bnahabra counters that the game shows as one sum (`quest_record_a_count_get`), so Tri can show more than 9999. A kill adds only to kills, a capture only to captures (`em_set_kill_record`). |
 | 0x3BC0 | smallest / largest size per monster (u16, u16) |
 | 0x3DE0 / 0x3DE4 | HR points / HR |
 | 0x3DE6, 0x3DE7 | "make-up": 0x3DE6 = eye colour 0-9 (cell of `08/skin/facemake.tpl` image 0), 0x3DE7 = face paint 0-12 (0 none, else image n + 12 × sex) |
@@ -110,7 +110,7 @@ Conventions:
 | 0x18C | item box, 1000 × (u16, u16) |
 | 0x112C | equipment box, 1000 × 16 bytes |
 | 0x570C | known combination recipes (block 0x5708) |
-| 0x5770 / 0x581C / 0x58C8 | kills / captures / (min, max) size per monster (86 monsters, `Monster_eng` order) |
+| 0x5770 / 0x581C / 0x58C8 | kills / captures / (min, max) size per monster (86 monsters, `Monster_eng` order: Tri's list extended, same indexes). Capped at 9999 (0x99da64 / 0x99dbd8). A kill adds only to kills, a capture only to captures (0x191b40 / 0x191b90). Every Bnahabra counts in 36. |
 | 0x5A24 | HR (u16) |
 | 0x5B2C | resource points |
 | 0x5E28..0x5E2B | farm area levels (block 0x5E24) |

@@ -27,6 +27,13 @@ TRI_SELL = load_json('tri_sell.json')
 
 RNG_CHANNELS = 0x56CC       # the game's 4 random channels (block 0x56C8); channel 1 = the charm table (charms.py)
 KILLS, CAPTURES, SIZES, N_MON = 0x5770, 0x581C, 0x58C8, 86
+# Tri keeps 41 hunting counters (Q_CountSet: 36 + 4 + 1, each capped at 9999). 3U's monster list is Tri's list
+# extended: every monster Tri names sits at the same index. Two entries have no name in Tri but are the same ones
+# 3U names: 35 Giggi Sac, 40 Rock (enemy em040, the Uragaan rocks). Tri counts Bnahabra in four counters 36-39 and shows
+# their sum (quest_record_a_count_get); 3U counts every Bnahabra in 36 (37-39 stay 0), capped at 9999.
+TRI_N_COUNT = 41
+TRI_UNNAMED_MON = {35: 35, 40: 40}
+BNAHABRA, BNAHABRA_TRI = 36, (36, 37, 38, 39)
 ITEM_SEEN = 0x60B8          # u32 words LE, bit id&31 of word id>>5 == byte id>>3 bit id&7 (code 0x99b5c0)
 # Cha-Cha experience needed for levels 1..30 (Tri main.dol 0x805D0C68 rows, = 3U table 0xb00698)
 CHACHA_CURVE = [0, 4, 20, 56, 120, 220, 364, 560, 816, 1140, 1540, 2024, 2600, 3276, 4060, 4960, 5984, 7140, 8436,
@@ -565,12 +572,26 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
 
     # ---------------- hunting records
     step('Hunting log')
-    for tid, uid in M['monsters'].items():
-        tid = int(tid)
-        if tid >= 36 or uid >= N_MON:
+    mon = {int(k): v for k, v in M['monsters'].items()}
+    mon.update(TRI_UNNAMED_MON)
+    for tid in BNAHABRA_TRI:
+        mon[tid] = BNAHABRA
+    kills, caps = OrderedDict(), OrderedDict()
+    for tid, uid in sorted(mon.items()):
+        if tid >= TRI_N_COUNT or uid >= N_MON:
             continue
-        u.u16(KILLS + 2 * uid, min(t['count_a'][tid], 9999))
-        u.u16(CAPTURES + 2 * uid, min(t['count_b'][tid], 9999))
+        kills[uid] = kills.get(uid, 0) + t['count_a'][tid]
+        caps[uid] = caps.get(uid, 0) + t['count_b'][tid]
+    for uid in kills:
+        u.u16(KILLS + 2 * uid, min(kills[uid], 9999))
+        u.u16(CAPTURES + 2 * uid, min(caps[uid], 9999))
+    bn = sum(t['count_a'][i] for i in BNAHABRA_TRI)
+    if bn > 9999:
+        rep.approx.append(f'Bnahabra: Tri shows {bn} kills (the sum of its four Bnahabra counters); 3U counts every '
+                          'Bnahabra in one counter, which stops at 9999.')
+    for tid, uid in sorted(mon.items()):
+        if tid >= len(t['sizes']) or uid >= N_MON:
+            continue
         lo, hi = t['sizes'][tid]
         if lo or hi:
             u.u16(SIZES + 4 * uid, lo)
