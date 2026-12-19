@@ -446,6 +446,7 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 | `xregion.json` | items and equipment present in only one of 3U and 3G (moving a hunter between them) | `tools/gen_xregion.py` |
 | `newgame_block_3g.bin` | 3G new-game user block | 3G's new-game routine (0x990ae8), run in an emulator |
 | `charms.json` | 3U / 3G charm generation lists and slot weights | `tools/gen_charms.py` |
+| `approx.json` | Tri items that become a different 3U item (20 jewels 3U lacks, Jhen Mohran materials), with the text of the report | `tools/gen_approx.py` |
 
 ## 15. Talismans and charm tables
 

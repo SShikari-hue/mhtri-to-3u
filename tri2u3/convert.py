@@ -24,6 +24,8 @@ ARMOR_SLOTS = load_json('armor_slots.json')
 ARMOR_LV = load_json('armor_levels.json')
 # Tri sell price of every item (tools/gen_tri_prices.py): Tri items with no 3U item are sold at this price
 TRI_SELL = load_json('tri_sell.json')
+# Tri items that become a different 3U item (jewels 3U lacks, Jhen Mohran materials): reported (tools/gen_approx.py)
+APPROX = load_json('approx.json')
 
 RNG_CHANNELS = 0x56CC       # the game's 4 random channels (block 0x56C8); channel 1 = the charm table (charms.py)
 KILLS, CAPTURES, SIZES, N_MON = 0x5770, 0x581C, 0x58C8, 86
@@ -248,11 +250,14 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     step('Items')
     totals = OrderedDict()
     lost_items = OrderedDict()
+    approx_used = OrderedDict()             # Tri item id -> how many became a different 3U item
     for src in (t['pouch_blade'], t['pouch_gunner'], t['box']):
         for it, c in src:
             j = map_item(it)
             if j:
                 totals[j] = totals.get(j, 0) + c
+                if str(it) in APPROX:
+                    approx_used[it] = approx_used.get(it, 0) + c
             else:
                 lost_items[it] = lost_items.get(it, 0) + c
 
@@ -262,6 +267,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         j = map_item(it)
         if j:
             totals[j] = totals.get(j, 0) + c
+            if str(it) in APPROX:
+                approx_used[it] = approx_used.get(it, 0) + c
         else:
             lost_items[it] = lost_items.get(it, 0) + c
     if ff_refund:
@@ -281,6 +288,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         """3U jewel id (row of the 3U jewel table) for a Tri jewel, None if 3U has no such jewel (reported)."""
         j = M['decos'].get(str(tri_deco_id))
         if j and M['u3_deco_table'].get(str(j)):
+            if str(615 + tri_deco_id) in APPROX:
+                approx_used[615 + tri_deco_id] = approx_used.get(615 + tri_deco_id, 0) + 1
             return j
         lost_items[615 + tri_deco_id] = lost_items.get(615 + tri_deco_id, 0) + 1   # sold with the other items
         return None
@@ -469,6 +478,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         u.set_equip(n, rec)
         u.mark_seen(rec[0], struct.unpack_from('<H', rec, 2)[0])
 
+    if approx_used:
+        rep.approx.append('Items 3U does not have exactly, replaced by the closest 3U item (also when socketed):')
+        rep.approx.extend(f'  {APPROX[str(it)]} (x{c}).' for it, c in approx_used.items())
     if charms_fixed:
         rep.approx.append(f'Talismans: {len(charms_fixed)} Tri talismans cannot come out of 3U for this hunter (3U makes '
                           'talismans with other rules and other point limits, and each hunter has a charm table). '
