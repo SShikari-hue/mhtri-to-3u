@@ -83,6 +83,9 @@ def slot(save, n):
         armor=[equip(u, 0x44 + 12 * i) for i in range(6)],
         worn_box=[be16(u, 0x8C + 2 * i) for i in range(9)],
         equip_set=u[0x9E], voice=u[0x9F],
+        # saved equipment sets (Q_MySet 0x2A: weapon, 2 parts, 6 armour box indices) and bowgun sets (Q_GunSet 0x1E)
+        my_sets=[struct.unpack_from('>9H', u, 0x3380 + 0x2A * i) for i in range(20)],
+        gun_sets=[struct.unpack_from('>3H', u, 0x36C8 + 0x1E * i) for i in range(20)],
         pouch_blade=items(u, 0xA0, 0x18), pouch_gunner=items(u, 0x100, 0x20),
         box=items(u, 0x180, 800),
         equip_box=[(i, e) for i, e in ((i, equip(u, 0xE00 + 12 * i)) for i in range(800)) if e['kind']],

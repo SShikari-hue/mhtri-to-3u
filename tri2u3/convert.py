@@ -378,6 +378,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                 j = map_item(it)
                 if j:
                     refund_items[j] = refund_items.get(j, 0) + n_
+                    if str(it) in APPROX:
+                        approx_used[it] = approx_used.get(it, 0) + n_
                 else:
                     gun_lost_mats[it] = gun_lost_mats.get(it, 0) + n_
         return True
@@ -446,6 +448,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                         if j:
                             armor_items[j] = armor_items.get(j, 0) + c
                             mats[it] = mats.get(it, 0) + c
+                            if str(it) in APPROX:
+                                approx_used[it] = approx_used.get(it, 0) + c
                         else:                        # sold with the other items
                             lost_items[it] = lost_items.get(it, 0) + c
                 armor_z += back
@@ -501,6 +505,11 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         rep.approx.extend('  ' + x for x in charms_fixed)
     rep.info.append('Charm table: a random one of the 12 full tables, as for a hunter made in the game; every '
                     'talisman carried over is one this table can produce.')
+
+    n_sets = sum(any(x != 0xFFFF for x in st) for st in t['my_sets'] + t['gun_sets'])
+    if n_sets:
+        rep.lost.append(f'Equipment sets: the {n_sets} set{"s" if n_sets > 1 else ""} saved in Tri {"are" if n_sets > 1 else "is"} '
+                        'not carried over (the pieces are all in the 3U box): register them again in 3U.')
 
     # equipment ever obtained / seen at the smithy (same bits in both games: bit0 obtained, bit1 seen in lists)
     carried = 0
