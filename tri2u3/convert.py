@@ -4,6 +4,7 @@ Reads the Tri save and builds a brand-new 3U hunter file from scratch: nothing e
 Never writes the Tri save. Everything that cannot be carried over is listed in the report; deep discrepancies (the
 ones that may confuse the 3U save) are flagged.
 """
+import re
 import struct
 import unicodedata
 from collections import OrderedDict
@@ -26,6 +27,8 @@ ARMOR_LV = load_json('armor_levels.json')
 TRI_SELL = load_json('tri_sell.json')
 # Tri items that become a different 3U item (jewels 3U lacks, Jhen Mohran materials): reported (tools/gen_approx.py)
 APPROX = load_json('approx.json')
+# Tri online event weapons came in colour versions, separate weapons; 3U kept one of each (build_maps.variants)
+COLOUR_VARIANT = re.compile(r' \((?:R|Y|B|P|G)\)$')
 
 RNG_CHANNELS = 0x56CC       # the game's 4 random channels (block 0x56C8); channel 1 = the charm table (charms.py)
 KILLS, CAPTURES, SIZES, N_MON = 0x5770, 0x581C, 0x58C8, 86
@@ -251,6 +254,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     totals = OrderedDict()
     lost_items = OrderedDict()
     approx_used = OrderedDict()             # Tri item id -> how many became a different 3U item
+    variants = OrderedDict()                # (Tri colour-version weapon, 3U weapon) -> count
     for src in (t['pouch_blade'], t['pouch_gunner'], t['box']):
         for it, c in src:
             j = map_item(it)
@@ -467,6 +471,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
             if not hit:
                 lost_eq.append(tri_equip_name(k, i))
                 continue
+            if COLOUR_VARIANT.search(tri_equip_name(k, i)) and not COLOUR_VARIANT.search(u3_equip_name(*hit)):
+                variants[(tri_equip_name(k, i), u3_equip_name(*hit))] = \
+                    variants.get((tri_equip_name(k, i), u3_equip_name(*hit)), 0) + 1
             rec = U3.pack_equip(hit[0], hit[1])
         tri_to_u3_idx[idx] = len(eq_records)
         eq_records.append(rec)
@@ -478,6 +485,12 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         u.set_equip(n, rec)
         u.mark_seen(rec[0], struct.unpack_from('<H', rec, 2)[0])
 
+    if variants:
+        rep.approx.append('Weapons: the colour versions of Tri\'s online event weapons ((R), (Y), (B), (P), (G)) were '
+                          'separate weapons with their own attack, affinity or element; 3U has one version of each, '
+                          'with 3U\'s own values. Your Tri versions became that one: '
+                          + '; '.join(f'{a} -> {b}' + (f' (x{c})' if c > 1 else '') for (a, b), c in variants.items())
+                          + '.')
     if approx_used:
         rep.approx.append('Items 3U does not have exactly, replaced by the closest 3U item (also when socketed):')
         rep.approx.extend(f'  {APPROX[str(it)]} (x{c}).' for it, c in approx_used.items())
