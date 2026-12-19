@@ -28,7 +28,9 @@ Conventions:
 10. [Logs and recipes](#10-logs-and-recipes)
 11. [Looks](#11-looks)
 12. [Guild card and awards](#12-guild-card-and-awards)
-13. [Files in `tri2u3/data/`](#13-files-in-tri2u3data)
+13. [Other versions: 3U Europe, Monster Hunter 3G](#13-other-versions-3u-europe-monster-hunter-3g)
+14. [Files in `tri2u3/data/`](#14-files-in-tri2u3data)
+15. [Talismans and charm tables](#15-talismans-and-charm-tables)
 
 ## 1. Tri save (`data00`)
 
@@ -443,3 +445,36 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 | `u3_items.json` | sell price and Account Item flag of every item (merge: full item box) | `tools/gen_u3_items.py` |
 | `xregion.json` | items and equipment present in only one of 3U and 3G (moving a hunter between them) | `tools/gen_xregion.py` |
 | `newgame_block_3g.bin` | 3G new-game user block | 3G's new-game routine (0x990ae8), run in an emulator |
+| `charms.json` | 3U / 3G charm generation lists and slot weights | `tools/gen_charms.py` |
+
+## 15. Talismans and charm tables
+
+- **Generation**: USA 0x897d40, 3G 0x88de80 (same code; only branch targets and data addresses differ, the tables are
+  byte-identical). Charm items 37 Mystery, 38 Shining, 39 Timeworn, 40 Enduring. List pointers at 0xc41d24 (T1, T2 per
+  item; 3G 0xc37e8c), slot weights at 0xc41d44 + 0x54 * k (21 rows x 4 bytes).
+  - Skill 1: row `rand % n1` of T1 (n1 = 60, 62, 35, 55). Rows: u8 skill tree, u8 ?, s8 min, s8 max.
+  - Skill 2: only if `rand % 100` is at least 100 / 35 / 25 / 20 (Mystery never), then row `rand % n2` of T2
+    (n2 = 62, 57, 83).
+  - Points: when max > 0 and min <= 0, `rand & 1` picks 1..max or min..0; otherwise min..max. 0 points drops the skill;
+    the same skill twice drops skill 2; skill 2 moves up when skill 1 is gone.
+  - Score = sum of points / (row max * 0.1f) (negative points count 0), clamped to 0..20. Slots = weights row
+    `int(score)` against `rand % 100`. Type from `slots * 2 + score`: Mystery Pawn / Bishop (>= 8), Shining Knight /
+    Rook (>= 8), Timeworn Queen / King (>= 8) / Dragon (>= 13), Enduring Hero / Legend (>= 10) / Creator (>= 16).
+- **Charm table**: every number comes from channel 1 of the random ring (func 0x590c80: x -> 176 * x mod 65363, 0
+  counts as 1; ring object at *0xc3b978 + 0x20, 3G *0xc31ae0). The 4 channels are saved at block 0x56C8 (3G 0x56E0)
+  by `sUserData_pack` 0x99dd54 and loaded back by `sUserData_unpack` 0x99dd00 (3G 0x99364c / 0x9935f8), so a hunter
+  stays on the cycle of its channel 1 forever. The ring has 17 cycles: 12 of 5400 values, 2 of 200, 3 of 54. These are
+  the players' "charm tables". Each full table can produce about 12,800 different talismans, about 10 % of all those
+  possible.
+- **Checked**: 39 of the 40 talismans of a played 3U hunter can be produced by its own table (the other one is the
+  Auto-Guard +10 event talisman). In the emulator the channels read right after the load equal the file's, in 3U and
+  3G.
+- **Converter**: hunter files built from the new-game block had all channels at 0, so every converted hunter was on the
+  same table, and about 3 in 4 Tri talismans could not come out of 3U at all (Tri has fixed rows with fixed points).
+  Now each conversion gets 4 random channels on full cycles (`charms.random_channels`) and every Tri talisman becomes
+  the closest one the hunter's table can produce (`charms.Legalizer`: fewest skill points changed, a slot counting 2
+  points). A merge keeps the table of the most advanced hunter and converts the Tri hunters again for it.
+- **Rejected**: computing the Tri random states that produced a talisman and running the 3U routine on them. A Tri
+  talisman comes from about 8 states, which give about 7 different 3U talismans; some have no Tri state at all; the
+  value of the talisman is lost; and the converted hunters would all have to sit on Tri's cycle (the one holding 16),
+  one table for everyone.

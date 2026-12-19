@@ -29,7 +29,7 @@ import os
 import struct
 import sys
 
-from . import story, xregion
+from . import charms, story, xregion
 from .card import refresh as card_refresh
 from .convert import convert, Report, name_error, MODES
 from .u3save import (FILE_SIZE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N, EQBOX, EQBOX_N, NAME, NAME_LEN,
@@ -98,17 +98,26 @@ def set_story_flag(d, i):
     d[STORY + (i >> 4) * 2 + ((i & 15) >> 3)] |= 1 << (i & 7)
 
 
-def load_sources(tris, u3s, port, progress=None):
-    """tris = [(path, slot)], u3s = [path]. Returns [dict(label, data (3U layout bytes), game, report)]."""
+RNG_CHANNELS = 0x56CC          # 4 u16 random channels; channel 1 = the charm table (charms.py)
+
+
+def channels_of(d):
+    return list(struct.unpack_from('<4H', d, RNG_CHANNELS))
+
+
+def load_sources(tris, u3s, port, progress=None, channels=None):
+    """tris = [(path, slot)], u3s = [path]. Returns [dict(label, data (3U layout bytes), game, report)].
+    All the Tri hunters are converted with the same random channels (charm table), `channels` if given."""
     out = []
+    channels = list(channels) if channels else charms.random_channels()
     for path, slot in tris:
         if progress:
             progress(f'Converting the Tri hunter {os.path.basename(path)} #{slot + 1}')
-        u, rep, _ = convert(path, slot, port=port, name='Hunter', target='jp')
+        u, rep, _ = convert(path, slot, port=port, name='Hunter', target='jp', channels=channels)
         from .trisave import read as tri_read, slot as tri_slot
         t = tri_slot(tri_read(path), slot)
         out.append(dict(label=f'Tri "{t["name"]}" ({os.path.basename(path)}, character {slot + 1})', data=bytes(u.d),
-                        game='tri', report=rep, name=t['name']))
+                        game='tri', report=rep, name=t['name'], tri=(path, slot, port)))
     for path in u3s:
         raw = open(path, 'rb').read()
         side = xregion.detect(raw)
@@ -142,13 +151,29 @@ def merge(sources, identity, target, name, progress=None):
         raise ValueError(err)
     datas = [bytearray(s['data']) for s in sources]
     base_i = max(range(len(sources)), key=lambda i: _progress_key(datas[i]))
+    reports = [s['report'] for s in sources]
+    tri_i = [k for k, s in enumerate(sources) if s['game'] == 'tri']
+    # charm table of the new hunter: the most advanced hunter's; a Tri conversion's talismans must be legal for it
+    chan = channels_of(datas[base_i])
+    if not any(chan):                    # a hunter converted by an older version (all channels 0): a random table
+        chan = channels_of(datas[tri_i[0]]) if tri_i else charms.random_channels()
+    for k in tri_i:
+        if charms.cycle_of(channels_of(datas[k])[1]) is not charms.cycle_of(chan[1]):
+            if progress:
+                progress(f'Converting {sources[k]["label"]} again for the charm table of the new hunter')
+            path, slot, port = sources[k]['tri']
+            u, reports[k], _ = convert(path, slot, port=port, name='Hunter', target='jp', channels=chan)
+            datas[k] = bytearray(u.d)
     out = bytearray(datas[base_i])
+    struct.pack_into('<4H', out, RNG_CHANNELS, *chan)
     ident = datas[identity]
     rep.info.append('Sources: ' + '; '.join(f'{k + 1}. {s["label"]}' for k, s in enumerate(sources)) + '.')
     rep.info.append(f'Looks, name, worn gear, equipment sets and pouches: from {sources[identity]["label"]}.')
-    for s in sources:                                    # what each Tri conversion could not carry over
-        if s['report']:
-            r = s['report']
+    rep.info.append('Charm table: ' + (f'the one of {sources[base_i]["label"]}' if any(channels_of(datas[base_i]))
+                                       else 'a random one of the 12 full tables') + '; the talismans of the Tri hunters '
+                    'are made legal for it, the ones of 3U / 3G hunters stay as they are.')
+    for s, r in zip(sources, reports):                   # what each Tri conversion could not carry over
+        if r:
             rep.deep.extend(f'{s["label"]}: {x}' for x in r.deep)
             rep.lost.extend(f'{s["label"]}: {x}' for x in r.lost)
             rep.approx.extend(f'{s["label"]}: {x}' for x in r.approx)

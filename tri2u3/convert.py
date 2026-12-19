@@ -10,6 +10,7 @@ from collections import OrderedDict
 
 from . import trisave
 from . import farmfleet
+from . import charms
 from .u3save import U3, EQUIP_SEEN, SEEN_BASE
 from .keys import PORT_KEYS
 from .datafiles import load_json
@@ -24,6 +25,7 @@ ARMOR_LV = load_json('armor_levels.json')
 # Tri sell price of every item (tools/gen_tri_prices.py): Tri items with no 3U item are sold at this price
 TRI_SELL = load_json('tri_sell.json')
 
+RNG_CHANNELS = 0x56CC       # the game's 4 random channels (block 0x56C8); channel 1 = the charm table (charms.py)
 KILLS, CAPTURES, SIZES, N_MON = 0x5770, 0x581C, 0x58C8, 86
 ITEM_SEEN = 0x60B8          # u32 words LE, bit id&31 of word id>>5 == byte id>>3 bit id&7 (code 0x99b5c0)
 # Cha-Cha experience needed for levels 1..30 (Tri main.dol 0x805D0C68 rows, = 3U table 0xb00698)
@@ -160,11 +162,13 @@ def map_item(i):
 
 
 def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=None, progress=None, engines=None,
-            target='us'):
+            target='us', channels=None):
     """port='auto': the Tanzia key quests needed to reach your Tri progress are marked cleared and the port story and
     HR advance; port='manual': every quest cleared in Tri stays cleared, but the port story starts over and the urgent
     quests must be cleared again to raise HR (the remaining key quests are done rank by rank).
-    engines = (story module, awards module) replaces the built-in ones (used by the tests)."""
+    engines = (story module, awards module) replaces the built-in ones (used by the tests).
+    channels = the 4 random channels of the new hunter (its charm table); None = random ones on a full table, like a
+    hunter made in the game. The Tri talismans are made legal for that table."""
     assert port in MODES
     step = progress or (lambda msg: None)
     rep = rep or Report()
@@ -196,6 +200,11 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     u.u32(0x24, min(max(t['zenny'], 0), U3_ZENNY_MAX))
     u.u32(0x28, t['playtime'])
     u.u32(0x5B2C, max(t['res_points'], 0))
+    channels = list(channels) if channels else charms.random_channels()
+    for k, v in enumerate(channels):
+        u.u16(RNG_CHANNELS + 2 * k, v)
+    legal = charms.Legalizer(channels[1])
+    charms_fixed = []
     rep.info.append(f"Hunter: {t['name']} (Tri HR {t['hr']}), {t['zenny']}z, "
                     f"{t['playtime'] // 3600} h {t['playtime'] % 3600 // 60} min")
     # innerwear colour: Tri 0x39BC RGBA -> 3U "Clothing Color" block 0x5768 (same 0xRRGGBBAA value)
@@ -272,6 +281,21 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     def to_box(j):
         item = M['u3_deco_table'][str(j)][0]
         deco_items[item] = deco_items.get(item, 0) + 1
+
+    def charm_text(c):
+        sk = [f"{N['u3_skills'][c[k]]} {c[k + 1]:+d}" for k in (2, 4) if c[k]]
+        return f"{u3_equip_name(6, c[0])} ({c[1]} slot{'' if c[1] == 1 else 's'}{', ' if sk else ''}{', '.join(sk)})"
+
+    def fix_charm(c):
+        """The talisman as 3U can give it to this hunter: unchanged if its charm table can produce it, else the
+        closest one the table can produce (charms.Legalizer)."""
+        c = tuple(c)
+        f = legal.fix(c)
+        if f != c:
+            gone = [N['u3_skills'][c[k]] for k in (2, 4) if c[k] and c[k] not in (f[2], f[4])]
+            why = f"; {', '.join(gone)} cannot be on a 3U talisman like this one" if gone else ''
+            charms_fixed.append(f'{charm_text(c)} -> {charm_text(f)}{why}.')
+        return f
 
     def socket(tri_decos, slots, piece):
         """Puts the Tri jewels back into a 3U piece with `slots` slots, as the smithy does (0x8958ec): a jewel goes
@@ -376,8 +400,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                         deco_out += 1
                 lost_eq.append(tri_equip_name(k, i))
                 continue
-            decos = socket(e['sk'][:slots], slots, u3_equip_name(6, hit[1]))
-            rec = U3.pack_equip(6, hit[1], slots, skills, decos)
+            tid, slots, *skills = fix_charm((hit[1], slots, *skills))
+            decos = socket(e['sk'][:slots], slots, u3_equip_name(6, tid))
+            rec = U3.pack_equip(6, tid, slots, skills, decos)
         elif 1 <= k <= 5:                            # armour: slots from the 3U armour data
             if not hit:
                 for d in e['sk']:
@@ -436,6 +461,14 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     for n, rec in enumerate(eq_records):
         u.set_equip(n, rec)
         u.mark_seen(rec[0], struct.unpack_from('<H', rec, 2)[0])
+
+    if charms_fixed:
+        rep.approx.append(f'Talismans: {len(charms_fixed)} Tri talismans cannot come out of 3U for this hunter (3U makes '
+                          'talismans with other rules and other point limits, and each hunter has a charm table). '
+                          'Each became the closest talisman 3U can make for this hunter:')
+        rep.approx.extend('  ' + x for x in charms_fixed)
+    rep.info.append('Charm table: a random one of the 12 full tables, as for a hunter made in the game; every '
+                    'talisman carried over is one this table can produce.')
 
     # equipment ever obtained / seen at the smithy (same bits in both games: bit0 obtained, bit1 seen in lists)
     carried = 0

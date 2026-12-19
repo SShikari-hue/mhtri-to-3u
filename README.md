@@ -241,7 +241,8 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Character | Name, sex, face, hair and hair colour, voice and clothing colour are copied. The skin colour is approximated. |
 | Zenny, play time, resource points | Copied (zenny is capped at 9,999,999). |
 | Items | The pouches and the box all go into the 3U item box, merged in stacks of 99. Items that don't exist in 3U (e.g. Cricket, Waterblock Seed, Giggi Stinger) are sold at their Tri price and the zenny is added. |
-| Equipment | Weapons, armour and talismans are converted, and the worn set stays worn. |
+| Equipment | Weapons and armour are converted, and the worn set stays worn. |
+| Talismans | Every converted hunter gets a random charm table (one of the 12 full ones), as a hunter made in 3U does. 3U makes talismans with other rules and point limits than Tri, so a Tri talisman that 3U could never give this hunter becomes the closest one its table can make (same skills and slots where possible, points cut to the 3U limit). The report lists every change. |
 | Armour level | Every piece keeps its upgrade level. If the 3U piece stops earlier (only the Skull Mask: level 5), the levels above are refunded in zenny and materials. The defence is 3U's own value for that level. |
 | Armour colour | Pieces you recoloured keep the colour, if 3U lets you recolour that piece; the others get 3U's default colour. |
 | Jewels | Socketed jewels go back into the same pieces, following 3U's slot rules; jewels that no longer fit go to the box. |

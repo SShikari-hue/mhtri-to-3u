@@ -24,6 +24,8 @@ B = 4                                  # file offset of the block (both games)
 # (3U file offset, length, 3G file offset): plain copies
 FIELDS = [
     (0x0004, 0x4FA8, 0x0004),          # character, pouches, item box, equipment box (identical layout)
+    (0x56CC, 0x0008, 0x56E4),          # the 4 random channels = charm table (block 0x56C8 -> 0x56E0, save writers
+                                       # 0x99dd54 / 0x99364c)
     (0x570C, 0x0040, 0x5724),          # combination list bits (block 0x5708, +0x18)
     (0x574C, 0x0024, 0x5764),          # card looks / features / clothing colour (block 0x5748-0x576C, +0x18)
     (0x5A20, 0x0008, 0x5BA8),          # quest points, HR, card bytes (block 0x5A1C-0x5A24, +0x188)

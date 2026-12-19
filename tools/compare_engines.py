@@ -7,6 +7,8 @@ sys.path.insert(0, ROOT)
 from tri2u3.convert import convert
 from tri2u3 import trisave
 from tools.oracle import story_emu, awards_emu
+from tri2u3.charms import random_channels
+CH = random_channels()          # one charm table for both runs of a comparison
 
 src = sys.argv[1]
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 20
@@ -45,8 +47,8 @@ for seed in range(n):
     p = os.path.join(tmp, 'data00_%d' % seed)
     open(p, 'wb').write(variant(seed))
     for mode in ('auto', 'manual'):
-        a = bytes(convert(p, port=mode)[0].d)
-        b = bytes(convert(p, port=mode, engines=(story_emu, awards_emu))[0].d)
+        a = bytes(convert(p, port=mode, channels=CH)[0].d)
+        b = bytes(convert(p, port=mode, channels=CH, engines=(story_emu, awards_emu))[0].d)
         diff = [i for i in range(len(a)) if a[i] != b[i]]
         ok = 'OK' if not diff else 'DIFF %d %s' % (len(diff), [hex(x) for x in diff[:12]])
         if diff:

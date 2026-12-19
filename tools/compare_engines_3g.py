@@ -14,6 +14,8 @@ from tri2u3.convert import convert            # noqa: E402
 from tri2u3.u3save import U3                   # noqa: E402
 from tri2u3 import region3g                    # noqa: E402
 from tools.oracle import engines_3g            # noqa: E402
+from tri2u3.charms import random_channels      # noqa: E402
+CH = random_channels()                         # one charm table for both runs of a comparison
 
 src = sys.argv[1]
 n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
@@ -29,9 +31,9 @@ for seed in range(n):
     p = os.path.join(tmp, 'data00_%d' % seed)
     open(p, 'wb').write(variant(seed))
     for mode in ('auto', 'manual'):
-        a, _ = region3g.to_3g(bytes(convert(p, port=mode)[0].d), base)
+        a, _ = region3g.to_3g(bytes(convert(p, port=mode, channels=CH)[0].d), base)
         n0 = len(engines_3g.UNMAPPED)
-        b, _ = region3g.to_3g(bytes(convert(p, port=mode, engines=(engines_3g.story, engines_3g.awards))[0].d), base)
+        b, _ = region3g.to_3g(bytes(convert(p, port=mode, channels=CH, engines=(engines_3g.story, engines_3g.awards))[0].d), base)
         diff = [i for i in range(len(a)) if a[i] != b[i]]
         un = engines_3g.UNMAPPED[n0:]
         ok = 'OK' if not diff and not un else 'DIFF %d %s unmapped %s' % (
