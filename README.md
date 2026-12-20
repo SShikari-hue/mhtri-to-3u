@@ -334,7 +334,9 @@ running in 3U:
 
 - **Skin colour**: Tri uses a slider across four skin textures, while 3U stores a free colour that tints its skin
   texture. The converter averages the Tri textures and turns your slider position into that tint.
-- **Hunting log**: sizes are copied as they are. 3U's crown thresholds can differ from Tri's.
+- **Hunting log**: sizes are copied as they are: every size Tri's quests can give, 3U can give too. A size outside
+  what 3U can give (for example from an online event quest) becomes the nearest one 3U can give, and the report lists
+  it. 3U's crown thresholds can differ from Tri's.
 
 ## Limits
 

@@ -25,6 +25,9 @@ ARMOR_SLOTS = load_json('armor_slots.json')
 ARMOR_LV = load_json('armor_levels.json')
 # Tri sell price of every item (tools/gen_tri_prices.py): Tri items with no 3U item are sold at this price
 TRI_SELL = load_json('tri_sell.json')
+# smallest / largest size of each 3U monster (quests + Moga Woods), tools/gen_sizes.py
+U3_SIZES = {int(k): v for k, v in load_json('u3_sizes.json')['ranges'].items()}
+MONSTER_NAMES = load_json('card_tables.json')['monster_names']
 # Tri items that become a different 3U item (jewels 3U lacks, Jhen Mohran materials): reported (tools/gen_approx.py)
 APPROX = load_json('approx.json')
 # Tri online event weapons came in colour versions, separate weapons; 3U kept one of each (build_maps.variants)
@@ -623,13 +626,24 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     if bn > 9999:
         rep.approx.append(f'Bnahabra: Tri shows {bn} kills (the sum of its four Bnahabra counters); 3U counts every '
                           'Bnahabra in one counter, which stops at 9999.')
+    clamped = []
     for tid, uid in sorted(mon.items()):
         if tid >= len(t['sizes']) or uid >= N_MON:
             continue
         lo, hi = t['sizes'][tid]
         if lo or hi:
+            span = U3_SIZES.get(uid)
+            if span:
+                # a size no 3U monster can have (no quest or Moga Woods monster reaches it) becomes the nearest one
+                nlo, nhi = (min(max(v, span[0]), span[1]) if v else 0 for v in (lo, hi))
+                if (nlo, nhi) != (lo, hi):
+                    clamped.append(f'{MONSTER_NAMES[uid]} {lo}-{hi}% -> {nlo}-{nhi}% (3U: {span[0]}-{span[1]}%)')
+                lo, hi = nlo, nhi
             u.u16(SIZES + 4 * uid, lo)
             u.u16(SIZES + 4 * uid + 2, hi)
+    if clamped:
+        rep.approx.append('Monster sizes 3U cannot give (no 3U quest or Moga Woods monster can be that small or that '
+                          'large) set to the nearest size it can: ' + '; '.join(clamped) + '.')
     rep.approx.append('Monster kills, captures and smallest/largest sizes copied into the 3U hunting log (3U crown '
                       'thresholds may differ from Tri\'s).')
 

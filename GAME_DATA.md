@@ -447,6 +447,7 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
 | `newgame_block_3g.bin` | 3G new-game user block | 3G's new-game routine (0x990ae8), run in an emulator |
 | `charms.json` | 3U / 3G charm generation lists and slot weights | `tools/gen_charms.py` |
 | `approx.json` | Tri items that become a different 3U item (20 jewels 3U lacks, Jhen Mohran materials), with the text of the report | `tools/gen_approx.py` |
+| `u3_sizes.json` | smallest and largest size of each 3U / 3G monster (quests and Moga Woods) | `tools/gen_sizes.py` |
 
 ## 15. Talismans and charm tables
 
@@ -479,3 +480,23 @@ All of these are Tri progress flags that match 3U story flags. Each is set throu
   talisman comes from about 8 states, which give about 7 different 3U talismans; some have no Tri state at all; the
   value of the talisman is lost; and the converted hunters would all have to sit on Tri's cycle (the one holding 16),
   one table for everyone.
+
+## 16. Monster sizes
+
+- **Roll**: USA 0x5c0754 (the same routine as Tri's `em_size_scale_pick`): size = base + pct − 100, pct from a
+  weighted row {u16 weight, u16 min, u16 max} of size table `variant` (rows end at weight 0xFFFF). Base 0 = 100 %.
+  The 34 tables are reached through the pointer array at 0xc39f04 (index 0 = none; 3G 0xc3006c), stored by the enemy
+  manager set-up (literal at 0x5c0028). The tables are byte-identical in 3G, and 13 of them are Tri's.
+- **Base size and table**:
+  - quests: `.quest` files (`rQuestData`, loader `rQuestData_vf11` 0x15bc4c; 'QTDS' version 5; text fields are 5
+    languages in 3U and 1 in 3G) hold 5 monster records of 11 bytes: byte 0 = monster, byte 8 = base size, byte 9 =
+    size table. The game reads them back by monster with 0x62e428 (size) and 0x635110 (table);
+  - Moga Woods (`sFreeQuest`): 41 records of 16 bytes at 0xc00118 (byte 0 = monster, u16 +10 = base size, u16 +12 =
+    table; 3G 0xbf6280), copied into the hunter's file at 0x5B70 by the new-hunter set-up 0x603aa4. A 40-hour 3U file
+    still holds them unchanged.
+- **Ranges** (`tools/gen_sizes.py` → `data/u3_sizes.json`): most large monsters 88–125 %, Gigginox and Barioth 90–118,
+  Deviljho 88–130, Great Baggi 80–140, Arzuros 88–150, Nibelsnarf 88–230, story and siege monsters 100. 3U and 3G
+  give the same ranges.
+- **Tri**: every monster of Tri's own quests has exactly the same range in 3U, so a size earned in Tri is a size 3U
+  can give. The converter still brings any size outside the 3U range back to the nearest size inside it and lists it
+  in the report (a size from an online event quest could fall outside).

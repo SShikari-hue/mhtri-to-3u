@@ -32,6 +32,9 @@ The tools that run game code also need `unicorn` (`pip install unicorn`).
 | `gen_combos.py` | `data/combos.json` | combination recipes that are the same in both games |
 | `gen_bowgun_tables.py` | `data/bowguns.json` | Tri bowgun part make costs and frame upgrade costs |
 | `build_maps.py` | `data/maps.json` | Tri → 3U item, equipment, skill, jewel, quest and monster maps |
+| `gen_charms.py` | `data/charms.json` | 3U / 3G talisman generation lists and slot weights (charm tables) |
+| `gen_approx.py` | `data/approx.json` | Tri items that become a different 3U item, with the report text (needs `MHTRI_DATA`) |
+| `gen_sizes.py` | `data/u3_sizes.json` | smallest and largest size each 3U / 3G monster can have (quests + Moga Woods); needs both RomFS |
 
 `build_maps.py` uses the quest title lists of both games in `tools/data/`, and `textfmt.py` reads the two games' text
 formats.
