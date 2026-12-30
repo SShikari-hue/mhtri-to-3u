@@ -24,7 +24,7 @@ def fake_tri():
     struct.pack_into('>HhHh', d, s + 0x180, 1, 10, 2, 5)   # two box items
     struct.pack_into('>I', d, s + 0x512C, 1)          # first quest of the event table cleared
     struct.pack_into('>BBHH', d, s + 0xE00, 7, 0, 1, 0)   # a great sword in equipment box place 0
-    struct.pack_into('>9H', d, s + 0x3380 + 0x2A * 2, 0, *[0xFFFF] * 8)   # equipment set 3: that sword
+    struct.pack_into('>9H', d, s + 0x3380 + 0x2A * 2, 0, *[0xFFFF] * 8)   # equipment set 3: that sword (not carried over)
     struct.pack_into('>I', d, 4, sum(d[8:]) & 0xFFFFFFFF)
     return bytes(d)
 
@@ -52,8 +52,8 @@ def run(log=print):
             u, rep, _ = convert.convert(tri, 0, target=target)
             files[target] = region3g.export(u, rep, target)
             assert len(files[target]) == u3save.FILE_SIZE
-            o = u3save.MYSET + 2 * u3save.MYSET_SIZE           # set 3 carried over, default name of the game
-            assert struct.unpack_from('<2H', files[target], o) == (0, 0xFFFF), 'equipment set not carried over'
+            o = u3save.MYSET + 2 * u3save.MYSET_SIZE           # set 3 left empty, default name of the game
+            assert struct.unpack_from('<2H', files[target], o) == (0xFFFF, 0xFFFF), 'equipment set carried over'
             assert files[target][o + 0x38:o + 0x4C].rstrip(b'\0').decode() == \
                 (u3save.SET_NAME_3G if target == 'jp' else u3save.SET_NAME_U3).format(3)
             return '%d bytes, %s' % (len(files[target]), xregion.detect(files[target]))

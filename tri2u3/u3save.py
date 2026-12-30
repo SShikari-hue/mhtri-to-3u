@@ -27,7 +27,6 @@ EQBOX, EQBOX_N = 0x112C, 1000
 # was registered (piece order weapon, head, body, arms, waist, legs, talisman: the loader moves decorations to match
 # them), +0x38 name, 20 bytes UTF-8 (a hunter made in the game has "Set 1".."Set 24", 3G "セット1"..)
 MYSET, MYSET_N, MYSET_SIZE = 0x4FA8 + BLOCK, 24, 0x4C
-MYSET_DECO_ORDER = (0, 5, 1, 2, 3, 4, 6)   # worn slot of decoration list n
 HUNTED = 0x577C          # u16 per monster: entry n = monster name id n + 6
 HR, QUEST_POINTS = 0x5A24, 0x5A22
 RES_POINTS = 0x5B2C
@@ -130,18 +129,6 @@ class U3:
         """slot 0 weapon, 1-5 body/arms/waist/legs/head, 6 talisman."""
         self.d[WORN + 16 * slot: WORN + 16 * slot + 16] = rec
         self.u16(WORN_IDX + 2 * slot, idx)
-
-    def set_myset(self, n, idx, name=None):
-        """Equipment set n (0-23): idx = 7 box indices in WORN order (0xFFFF none); the decoration lists are the
-        decorations those pieces have now in the box, as the game stores them when a set is registered."""
-        o = MYSET + MYSET_SIZE * n
-        struct.pack_into('<7H', self.d, o, *idx)
-        for k, slot in enumerate(MYSET_DECO_ORDER):
-            i = idx[slot]
-            decos = (self.d[EQBOX + 16 * i + 8:EQBOX + 16 * i + 14] if i < EQBOX_N else bytes(6))
-            self.d[o + 0x0E + 6 * k:o + 0x14 + 6 * k] = decos
-        if name is not None:
-            self.set_myset_name(n, name)
 
     def set_myset_name(self, n, name):
         b = name.encode('utf-8')[:19]

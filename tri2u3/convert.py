@@ -509,36 +509,13 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     rep.info.append('Charm table: a random one of the 12 full tables, as for a hunter made in the game; every '
                     'talisman carried over is one this table can produce.')
 
-    # equipment sets: Tri sets 1-20 -> 3U sets 1-20 (3U has 24). A Tri set is in use when it has a weapon
-    # (my_set_used_ck); its 6 armour indices follow the worn order, which is 3U's (body, arms, waist, legs, head,
-    # talisman). A bowgun set is stored as its frame: the frame's assembled 3U bowgun takes its place.
+    # equipment sets are not carried over (user choice 2026-12-30): every 3U set is empty, with the default name
+    # a hunter made in the game has ("Set 1".., 3G "セット1"..: region3g translates them)
     u.myset_names()
-    n_box = len(eq_records)
-    sets_done, sets_part = 0, []
-    for n, ms in enumerate(t['my_sets']):
-        if ms[0] == 0xFFFF:
-            continue
-        idx, miss = [], 0
-        for bi in [ms[0]] + list(ms[3:9]):
-            j = tri_to_u3_idx.get(bi) if bi != 0xFFFF else None
-            if bi != 0xFFFF and (j is None or j >= n_box):
-                miss += 1
-                j = None
-            idx.append(0xFFFF if j is None else j)
-        u.set_myset(n, idx)
-        sets_done += 1
-        if miss:
-            sets_part.append(f'Set {n + 1}' + (' (its weapon too: 3U may show the set as empty)' if idx[0] == 0xFFFF else ''))
-    if sets_done:
-        rep.info.append(f'Equipment sets: {sets_done} Tri set{"s" if sets_done > 1 else ""} carried over to the same '
-                        'number in 3U, with the decorations the pieces have.')
-    if sets_part:
-        rep.lost.append('Equipment sets with pieces that do not exist in 3U (those places are empty): '
-                        + ', '.join(sets_part) + '.')
-    n_gun = sum(g[0] != 0xFFFF for g in t['gun_sets'])
-    if n_gun:
-        rep.info.append(f'Bowgun sets: 3U has none (its bowguns are whole weapons, see the Bowgun lines), so the '
-                        f'{n_gun} Tri bowgun set{"s have" if n_gun > 1 else " has"} no place in 3U.')
+    n_sets = sum(ms[0] != 0xFFFF for ms in t['my_sets']) + sum(g[0] != 0xFFFF for g in t['gun_sets'])
+    if n_sets:
+        rep.lost.append(f'Equipment sets: the {n_sets} set{"s" if n_sets > 1 else ""} saved in Tri {"are" if n_sets > 1 else "is"} '
+                        'not carried over (the pieces are all in the 3U box): register them again in 3U.')
 
     # equipment ever obtained / seen at the smithy (same bits in both games: bit0 obtained, bit1 seen in lists)
     carried = 0

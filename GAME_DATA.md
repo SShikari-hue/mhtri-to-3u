@@ -171,6 +171,7 @@ Conventions:
 - **Tri**: 20 `Q_MySet` at slot 0x3380 (0x2A each): weapon, 2 bowgun parts, 6 armour box indices in the worn order
   (`box_weapon_0x008C`), 0xFFFF = none; in use when the weapon is set (`my_set_used_ck`); no name. 20 `Q_GunSet` at
   0x36C8 (frame, barrel, stock): no 3U equivalent.
+- The converter does not carry sets over (only writes the default names); the layout is kept here for reference.
 - **3U / 3G**: 24 sets at block 0x4FA8 (0x4C each), same offset and code in both games (register 3U 0x99a34c /
   3G 0x98fd10, load 3U 0x5ffb60, clear + default name 0x998fd4, used check 0x999a1c, piece moved 0x99be54):
   - +0x00: 7 u16 box indices copied from the worn indices (block 0x98) in their order: weapon, body, arms, waist,
