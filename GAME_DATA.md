@@ -178,6 +178,11 @@ Conventions:
   urgent quests cleared (12801 -> 8, 12701 -> 7, 12502 -> 6, 12501 -> 5, 12401 -> 4, 12202 -> 3, ... -> 1). Flag 731
   is set by a talk record (USA 0xb8f666, condition port phase flag 0x70). Points accumulate before that (a 40-hour
   HR6 hunter has 57,100).
+- At the unlock: the talk side-effect handler 0x5e6750 sees flag 731 being set and calls the adder with 0
+  (0x5e6d2c), so HR jumps at once to the rank the points reach; afterwards quest rewards add points (0x897484).
+  Checked in the real game (sandbox, 2026-12-30): converted Marzia with flag 731 and HR 8, adder(0) run in the live
+  game -> HR 77 in memory and "GC 77" on the guild card; 3U and 3G HR routines (3G 0x98efd0 / adder 0x9921e0) also
+  give the converter's rank for every tested point value.
 - Presents: 0x60f430 (end of both story chains) clears flags 0x37A-0x37D and sets 0x37A ("present for your HR
   points") when (points - 1) / 20000 > u16 block 0x5E20 (presents taken), via 0x6089fc(0).
 - Converter: same rank, same share of the way to the next (`tri2u3/hrpoints.py`, `data/hr_points.json` from
