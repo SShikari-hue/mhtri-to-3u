@@ -15,7 +15,7 @@ converter fills are copied over, and any converted byte outside the known fields
 """
 import struct
 
-from .u3save import FILE_SIZE, SET_NAME_U3, SET_NAME_3G, rename_default_sets, MYSET, MYSET_N, MYSET_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N
+from .u3save import EQBOX, EQBOX_N, FILE_SIZE, SET_NAME_U3, SET_NAME_3G, rename_default_sets, MYSET, MYSET_N, MYSET_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N
 from .datafiles import load_bytes
 
 VERSION = 0x2B
@@ -93,6 +93,11 @@ def to_3g(u3, u3_template):
                         if struct.unpack_from('<H', u3, o + 4 * i)[0] >= N_ITEMS_3G})
     if bad_items:
         raise UnmappedField('items that exist only in 3U: ' + ', '.join(map(str, bad_items)))
+    from .convert import weapon_row          # equipment both games lack data for (never written by the converter)
+    bad_eq = [(u3[o], struct.unpack_from('<H', u3, o + 2)[0]) for o in range(EQBOX, EQBOX + 16 * EQBOX_N, 16)
+              if u3[o] and not weapon_row(u3[o], struct.unpack_from('<H', u3, o + 2)[0])]
+    if bad_eq:
+        raise UnmappedField('equipment with no weapon data in 3G: ' + ', '.join(map(str, bad_eq)))
     g = template()
     for a, n, b in FIELDS:
         # copy only what the conversion changed: everything else keeps 3G's own new-hunter values

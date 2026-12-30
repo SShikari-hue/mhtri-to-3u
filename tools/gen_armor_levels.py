@@ -21,6 +21,11 @@ from tools.gen_bowgun_tables import rso_exports, f32, GAME
 
 code = open(os.path.join(ROOT, 'rom3u', 'code.bin'), 'rb').read()
 maps = json.load(open(os.path.join(ROOT, 'tri2u3', 'data', 'maps.json')))
+# Tri "+" pieces the converter gives as 3U's base piece (tools/gen_equip_approx.py) need the same rows
+approx = json.load(open(os.path.join(ROOT, 'tri2u3', 'data', 'equip_approx.json')))
+for _k, _v in approx.items():
+    for _i, _hit in _v.items():
+        maps['equip'].setdefault(_k, {}).setdefault(_i, _hit)
 PRICE = [(0.08, 50.0), (0.11, 100.0), (0.14, 250.0), (0.17, 500.0), (0.2, 1500.0), (1.5, 4000.0)]
 SPHERE = [0x147, 0x148, 0x1BC, 0x1BD, 0x1BE]      # item of stages 0-4; stage 5 uses the piece's own materials
 

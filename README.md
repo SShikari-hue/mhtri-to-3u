@@ -242,7 +242,7 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 | Character | Name, sex, face, hair and hair colour, voice and clothing colour are copied. The skin colour is approximated. |
 | Zenny, play time, resource points | Copied (zenny is capped at 9,999,999). |
 | Items | The pouches and the box all go into the 3U item box, merged in stacks of 99. Items that don't exist in 3U (e.g. Cricket, Waterblock Seed, Giggi Stinger) are sold at their Tri price and the zenny is added. |
-| Equipment | Weapons and armour are converted, and the worn set stays worn. Tri's online event weapons came in colour versions ((R), (Y)...) that were separate weapons; 3U has one of each, so they become that one (listed in the report). |
+| Equipment | Weapons and armour are converted, and the worn set stays worn. Tri's online event weapons came in colour versions ((R), (Y)...) that were separate weapons; 3U has one of each, so they become that one (listed in the report). Tri's online "+" pieces 3U has no "+" version of (Helios+, Selene+, Yamato+, Mutsu+, Amagi+ armour, Barbarian Blade+, Inceadeus+...) become 3U's base piece of the same name. Pieces 3U does not have at all are refunded with what they cost at the Tri smithy or shop (pieces Tri never sold or made, like event earrings, have nothing to refund). Seven Tri event weapons (Tenebra, Tenebra D, Rising Soul, Sinister Saints, Lion's Bane, ML001: Baltzenger, Banderlance "Byakko") count as missing: 3U lists their names but has no weapon data for them, in 3U as in 3G. |
 | Equipment sets | Not carried over: register them again in 3U (all the pieces are in the box). The 3U sets get the game's default names ("Set 1"... in 3U, "セット1"... in 3G), as for a hunter made in the game. |
 | Talismans | Every converted hunter gets a random charm table (one of the 12 full ones), as a hunter made in 3U does. 3U makes talismans with other rules and point limits than Tri, so a Tri talisman that 3U could never give this hunter becomes the closest one its table can make (same skills and slots where possible, points cut to the 3U limit). The report lists every change. |
 | Armour level | Every piece keeps its upgrade level. If the 3U piece stops earlier (only the Skull Mask: level 5), the levels above are refunded in zenny and materials. The defence is 3U's own value for that level. |
@@ -319,8 +319,10 @@ Tri assembles a bowgun from three parts and only the frame levels up. 3U has fin
 ### Jewels
 
 Socketed jewels are put back in their original order, following 3U's socket rule. A jewel fits if the jewels already
-socketed plus the new one take no more slots than the piece has. Jewels that don't fit go to the item box; jewels 3U
-doesn't have are sold at their Tri price.
+socketed plus the new one take no more slots than the piece has. This holds for armour, talismans **and weapons**
+(Tri weapons and bowgun parts have jewel slots too; a converted bowgun gets the jewels of its frame, barrel and
+stock). Jewels that don't fit, or that were on a piece 3U doesn't have, go to the item box; jewels 3U doesn't have are
+sold at their Tri price.
 
 ### Things under way
 

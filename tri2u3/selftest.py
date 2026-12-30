@@ -25,6 +25,10 @@ def fake_tri():
     struct.pack_into('>I', d, s + 0x512C, 1)          # first quest of the event table cleared
     struct.pack_into('>iH', d, s + 0x3DE0, 419873, 77)    # HR points / HR (Tri HR 77)
     struct.pack_into('>BBHH', d, s + 0xE00, 7, 0, 1, 0)   # a great sword in equipment box place 0
+    # Iron Impact (2 slots in 3U) with an Expert Jewel (size 1, fits) and a Flashload Jewel (size 2, does not fit)
+    struct.pack_into('>BBHH3H', d, s + 0xE00 + 12, 9, 0, 7, 0, 21, 30, 0)
+    struct.pack_into('>BBHH', d, s + 0xE00 + 24, 14, 0, 41, 0)  # Tenebra: no weapon data in 3U nor 3G
+    struct.pack_into('>H', d, s + 0x8C, 2)                     # ... and worn
     struct.pack_into('>9H', d, s + 0x3380 + 0x2A * 2, 0, *[0xFFFF] * 8)   # equipment set 3: that sword (not carried over)
     struct.pack_into('>I', d, 4, sum(d[8:]) & 0xFFFFFFFF)
     return bytes(d)
@@ -53,6 +57,17 @@ def run(log=print):
             u, rep, _ = convert.convert(tri, 0, target=target)
             files[target] = region3g.export(u, rep, target)
             assert len(files[target]) == u3save.FILE_SIZE
+            f = files[target]
+            recs = [f[u3save.EQBOX + 16 * n:u3save.EQBOX + 16 * n + 16] for n in range(u3save.EQBOX_N)]
+            iron = [r for r in recs if r[0] == 9 and struct.unpack_from('<H', r, 2)[0] == 8]
+            assert iron and struct.unpack_from('<3H', iron[0], 8) == (21, 0, 0), 'weapon jewels not socketed'
+            assert not any(r[0] == 14 and struct.unpack_from('<H', r, 2)[0] == 115 for r in recs), 'Tenebra written'
+            box = {}
+            for n in range(u3save.BOX_N):
+                it, c = struct.unpack_from('<HH', f, u3save.BOX + 4 * n)
+                box[it] = box.get(it, 0) + c
+            assert box.get(1141) == 1, 'jewel that does not fit not in the box'
+            assert f[u3save.WORN] == 7, 'the worn weapon (Tenebra) not replaced'
             hrp = struct.unpack_from('<I', files[target], u3save.HR_POINTS if target != 'jp' else 0x5BA8)[0]
             assert hrp == 545604, 'HR points %d' % hrp        # 3U points of Tri HR 77 at the same share
             o = u3save.MYSET + 2 * u3save.MYSET_SIZE           # set 3 left empty, default name of the game

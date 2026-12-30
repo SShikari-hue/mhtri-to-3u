@@ -28,6 +28,24 @@ ARMOR_LV = load_json('armor_levels.json')
 TRI_SELL = load_json('tri_sell.json')
 # smallest / largest size of each 3U monster (quests + Moga Woods), tools/gen_sizes.py
 U3_SIZES = {int(k): v for k, v in load_json('u3_sizes.json')['ranges'].items()}
+# Tri "+" pieces 3U lacks -> 3U base piece of the same name (tools/gen_equip_approx.py)
+EQUIP_APPROX = load_json('equip_approx.json')
+# 3U weapon jewel slots and number of data rows per weapon kind, the same in 3G (tools/gen_weapon_slots.py). A weapon
+# id beyond its kind's rows has a name in 3U's list but no data: the game would read another kind's empty row.
+WEAPON_SLOTS = load_json('weapon_slots.json')
+# what each Tri weapon / armour piece cost at the Tri smithy or shop (tools/gen_tri_forge.py): refunded for the pieces 3U
+# does not have; pieces never sold or made there (event rewards) have no entry
+TRI_FORGE = load_json('tri_forge.json')
+
+
+def weapon_row(k3, id3):
+    """True when 3U (and 3G) have a data row for weapon (kind, id); kinds below 7 (armour, talismans) always pass."""
+    return k3 < 7 or id3 < WEAPON_SLOTS['rows'].get(str(k3), 0)
+
+
+def weapon_slot_count(k3, id3):
+    sl = WEAPON_SLOTS['slots'].get(str(k3), [])
+    return min(sl[id3], 3) if id3 < len(sl) else 0
 MONSTER_NAMES = load_json('card_tables.json')['monster_names']
 # Tri items that become a different 3U item (jewels 3U lacks, Jhen Mohran materials): reported (tools/gen_approx.py)
 APPROX = load_json('approx.json')
@@ -317,6 +335,14 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         item = M['u3_deco_table'][str(j)][0]
         deco_items[item] = deco_items.get(item, 0) + 1
 
+    def jewels_to_box(tri_decos):
+        """Jewels of a Tri piece that does not become a 3U piece: to the box (3U lacks some: sold)."""
+        nonlocal deco_out
+        for d in tri_decos:
+            if d and (j := u3_deco(d)) is not None:
+                to_box(j)
+                deco_out += 1
+
     def charm_text(c):
         sk = [f"{N['u3_skills'][c[k]]} {c[k + 1]:+d}" for k in (2, 4) if c[k]]
         return f"{u3_equip_name(6, c[0])} ({c[1]} slot{'' if c[1] == 1 else 's'}{', ' if sk else ''}{', '.join(sk)})"
@@ -364,12 +390,12 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         for ser, ids in BOWGUN_SERIES.items():
             if e['kind'] in (11, 12, 13) and e['id'] in ids[e['kind'] - 11]:
                 parts.setdefault((ser, e['kind']), []).append((idx not in worn, idx, e))
-    gun_sets = {}                    # frame box index -> (series, frame record)
+    gun_sets = {}                    # frame box index -> (series, frame, barrel and stock records)
     gun_used = set()
     for ser in BOWGUN_SERIES:
         f, b, st_ = (sorted(parts.get((ser, k), []), key=lambda x: x[:2]) for k in (11, 12, 13))
         for fr, ba, sk in zip(f, b, st_):
-            gun_sets[fr[1]] = (ser, fr[2])
+            gun_sets[fr[1]] = (ser, fr[2], ba[2], sk[2])
             gun_used |= {fr[1], ba[1], sk[1]}
     refund_z, refund_items, gun_lost_mats = 0, OrderedDict(), OrderedDict()
     gun_parts_refunded = []
@@ -399,24 +425,63 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                     gun_lost_mats[it] = gun_lost_mats.get(it, 0) + n_
         return True
 
+    eq_refunded = []
+
+    def forge_refund(k, i):
+        """Adds to the refund what Tri piece (k, i) cost at the Tri smithy / shop; False if it was never sold or made
+        there (nothing was paid for it)."""
+        nonlocal refund_z
+        c = TRI_FORGE.get(str(k), {}).get(str(i))
+        if c is None:
+            return False
+        refund_z += c['zenny']
+        for it, n_ in c['mats']:
+            j = map_item(it)
+            if j:
+                refund_items[j] = refund_items.get(j, 0) + n_
+                if str(it) in APPROX:
+                    approx_used[it] = approx_used.get(it, 0) + n_
+            else:
+                gun_lost_mats[it] = gun_lost_mats.get(it, 0) + n_
+        return True
+
+    def drop_piece(k, i, why=''):
+        """A Tri weapon / armour piece with no 3U piece: its cost is refunded when Tri sold or made it."""
+        if forge_refund(k, i):
+            eq_refunded.append(tri_equip_name(k, i) + why)
+        else:
+            lost_eq.append(tri_equip_name(k, i) + why + ' (never sold or made at the Tri smithy: nothing to refund)')
+
     levels_kept, dyes_kept, dyes_lost = 0, 0, []
+    equip_approx_used = {}
+    no_row_why = {}
     armor_z, armor_items = 0, OrderedDict()
 
     for idx, e in t['equip_box']:
         k, i = e['kind'], e['id']
         hit = M['equip'].get(str(k), {}).get(str(i))
+        if not hit and str(i) in EQUIP_APPROX.get(str(k), {}):        # Tri "+" piece: 3U's base piece, same name
+            hit = EQUIP_APPROX[str(k)][str(i)]
+            equip_approx_used[(tri_equip_name(k, i), u3_equip_name(*hit))] = \
+                equip_approx_used.get((tri_equip_name(k, i), u3_equip_name(*hit)), 0) + 1
+        if hit and not weapon_row(*hit):             # name only in 3U's list, no weapon data in 3U nor 3G
+            no_row_why[idx] = (f' (3U lists the name {u3_equip_name(*hit)!r} but has no weapon data for it, in 3U as in '
+                               '3G: the game would show an empty weapon)')
+            hit = None
         if idx in gun_used and idx not in gun_sets:
             continue                                 # barrel / stock of a converted set
         if idx in gun_sets:
-            ser, fr = gun_sets[idx]
+            ser, fr, ba_, sk_ = gun_sets[idx]
             kind3, id3 = BOWGUN_SERIES[ser][3]
             lv = fr['slots']                         # frame level (_EQUIP byte 1)
             gun_refund(fr['id'], lv)
             rep.info.append(f'Bowgun: {ser} (frame {tri_equip_name(11, fr["id"])} Lv{lv + 1}) -> '
                             f'{u3_equip_name(kind3, id3)} in 3U' + (f', {lv} frame upgrade(s) refunded' if lv else '')
                             + '.')
+            # the jewels of frame, barrel and stock go into the 3U bowgun's slots; the rest to the box
+            decos = socket(fr['sk'] + ba_['sk'] + sk_['sk'], weapon_slot_count(kind3, id3), u3_equip_name(kind3, id3))
             tri_to_u3_idx[idx] = len(eq_records)
-            eq_records.append(U3.pack_equip(kind3, id3))
+            eq_records.append(U3.pack_equip(kind3, id3, decos=decos))
             continue
         if k == 6:                                   # talisman: slots in the record itself (byte 1)
             slots = min(e['slots'], 3)
@@ -437,16 +502,16 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
                         deco_out += 1
                 lost_eq.append(tri_equip_name(k, i))
                 continue
+            tri_slots = slots
             tid, slots, *skills = fix_charm((hit[1], slots, *skills))
-            decos = socket(e['sk'][:slots], slots, u3_equip_name(6, tid))
+            # every jewel of the Tri talisman (its own slot count): those the legal 3U talisman has no room for go to
+            # the box
+            decos = socket(e['sk'][:tri_slots], slots, u3_equip_name(6, tid))
             rec = U3.pack_equip(6, tid, slots, skills, decos)
         elif 1 <= k <= 5:                            # armour: slots from the 3U armour data
             if not hit:
-                for d in e['sk']:
-                    if d and u3_deco(d) is not None:
-                        to_box(M['decos'][str(d)])
-                        deco_out += 1
-                lost_eq.append(tri_equip_name(k, i))
+                jewels_to_box(e['sk'])
+                drop_piece(k, i)
                 continue
             sl = ARMOR_SLOTS.get(str(hit[0]), [])
             slots = sl[hit[1]] if hit[1] < len(sl) else 0
@@ -480,6 +545,7 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
             rec = U3.pack_equip(hit[0], hit[1], lv, decos=decos, dye=dye)
         elif k in (11, 12, 13):                      # bowgun part not in a set: refund what it cost
             nm = tri_equip_name(k, i) + ' ' + ('frame', 'barrel', 'stock')[k - 11]
+            jewels_to_box(e['sk'])
             if gun_refund(i if k == 11 else None, e['slots'] if k == 11 else 0, make=(k, i)):
                 gun_parts_refunded.append(nm + (f' Lv{e["slots"] + 1}' if k == 11 and e['slots'] else ''))
             else:
@@ -488,22 +554,31 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
             continue
         else:                                        # weapons
             if not hit:
-                lost_eq.append(tri_equip_name(k, i))
+                jewels_to_box(e['sk'])
+                drop_piece(k, i, no_row_why.get(idx, ''))
                 continue
             if COLOUR_VARIANT.search(tri_equip_name(k, i)) and not COLOUR_VARIANT.search(u3_equip_name(*hit)):
                 variants[(tri_equip_name(k, i), u3_equip_name(*hit))] = \
                     variants.get((tri_equip_name(k, i), u3_equip_name(*hit)), 0) + 1
-            rec = U3.pack_equip(hit[0], hit[1])
+            # Tri weapons have jewel slots too: back into the 3U weapon's slots, as for armour; the rest to the box
+            decos = socket(e['sk'], weapon_slot_count(*hit), u3_equip_name(*hit))
+            rec = U3.pack_equip(hit[0], hit[1], decos=decos)
         tri_to_u3_idx[idx] = len(eq_records)
         eq_records.append(rec)
 
     if len(eq_records) > 1000:
         rep.deep.append(f'{len(eq_records)} pieces of equipment: the 3U box holds 1000, the rest is lost.')
         eq_records = eq_records[:1000]
+    bad = [r for r in eq_records if not weapon_row(r[0], struct.unpack_from('<H', r, 2)[0])]
+    assert not bad, 'weapon with no 3U data row: %r' % bad      # never written: such pieces are dropped above
     for n, rec in enumerate(eq_records):
         u.set_equip(n, rec)
         u.mark_seen(rec[0], struct.unpack_from('<H', rec, 2)[0])
 
+    if equip_approx_used:
+        rep.approx.append('Tri "+" pieces 3U does not have: you get 3U\'s base piece with the same name (3U has no "+" '
+                          'version of them): ' + '; '.join(f'{a} -> {b}' + (f' (x{c})' if c > 1 else '')
+                                                         for (a, b), c in equip_approx_used.items()) + '.')
     if variants:
         rep.approx.append('Weapons: the colour versions of Tri\'s online event weapons ((R), (Y), (B), (P), (G)) were '
                           'separate weapons with their own attack, affinity or element; 3U has one version of each, '
@@ -585,8 +660,13 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
             rep.approx.append(f'{len(gun_parts_refunded)} bowgun parts not in a frame + barrel + stock set of one '
                               'monster do not exist in 3U: what they cost in Tri is refunded ('
                               + ', '.join(gun_parts_refunded) + ').')
-        rep.info.append(f'Bowgun refund: {refund_z}z and {sum(refund_items.values())} materials put in the box '
-                        '(frame upgrades of the converted bowguns, making + upgrades of the other parts).')
+        if eq_refunded:
+            rep.approx.append(f'{len(eq_refunded)} pieces with no 3U equivalent: what they cost at the Tri smithy or shop '
+                              '(making or the cheapest upgrade path, not armour upgrade levels) is refunded: '
+                              + ', '.join(eq_refunded) + '.')
+        rep.info.append(f'Refund: {refund_z}z and {sum(refund_items.values())} materials put in the box (frame upgrades '
+                        'of the converted bowguns, making + upgrades of the other bowgun parts, cost of the pieces 3U '
+                        'does not have).')
     for it, c in gun_lost_mats.items():      # sold with the other items
         lost_items[it] = lost_items.get(it, 0) + c
 
@@ -595,7 +675,8 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     if deco_back:
         rep.info.append(f'{deco_back} socketed jewels put back into the same pieces in 3U.')
     if deco_out:
-        rep.approx.append(f'{deco_out} socketed jewels did not fit the 3U pieces and were put in the box: socket '
+        rep.approx.append(f'{deco_out} socketed jewels did not fit the 3U pieces (or were on pieces 3U does not have) '
+                          'and were put in the box: socket '
                           'them again at the smithy.')
 
     rows = []
@@ -607,12 +688,19 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         rep.deep.append(f'The items take {len(rows)} box slots: the 3U box has 1000, the last ones are lost.')
         rows = rows[:1000]
     u.set_item_table(0x18C, 1000, rows)
-    sold_z = sum(TRI_SELL[it] * c for it, c in lost_items.items())
-    if lost_items:                           # no 3U item: sold at the Tri sell price
+    # no 3U item: sold at the Tri sell price; the ones Tri gives no price (tickets, special items) are simply lost
+    price = lambda it: TRI_SELL[it] if 0 <= it < len(TRI_SELL) else 0
+    sellable = {it: c for it, c in lost_items.items() if price(it)}
+    priceless = {it: c for it, c in lost_items.items() if not price(it)}
+    sold_z = sum(TRI_SELL[it] * c for it, c in sellable.items())
+    if sellable:
         u.u32(0x24, min(u.u32(0x24) + sold_z, U3_ZENNY_MAX))
         rep.approx.append(f'Items with no 3U equivalent were sold at their Tri price: +{sold_z}z ('
                           + ', '.join(f'{tri_item_name(it)} x{c} = {TRI_SELL[it] * c}z'
-                                      for it, c in lost_items.items()) + ').')
+                                      for it, c in sellable.items()) + ').')
+    if priceless:
+        rep.lost.append('Items with no 3U equivalent and no sell price in Tri (they cannot be sold there either): '
+                        + ', '.join(f'{tri_item_name(it)} x{c}' for it, c in priceless.items()) + '.')
     for nm in lost_eq:
         rep.lost.append(f'Equipment with no 3U equivalent: {nm}')
     rep.info.append(f'Item box: {len(rows)} slots; equipment: {len(eq_records)} pieces')
@@ -642,30 +730,34 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         rep.approx.append(f'Bnahabra: Tri shows {bn} kills (the sum of its four Bnahabra counters); 3U counts every '
                           'Bnahabra in one counter, which stops at 9999.')
     clamped = []
+    merged = {}                       # 3U monster -> (smallest, largest) of the Tri entries that go to it (Bnahabra)
     for tid, uid in sorted(mon.items()):
         if tid >= len(t['sizes']) or uid >= N_MON:
             continue
         lo, hi = t['sizes'][tid]
         if lo or hi:
-            span = U3_SIZES.get(uid)
-            if span:
-                # a size no 3U monster can have (no quest or Moga Woods monster reaches it) becomes the nearest one
-                nlo, nhi = (min(max(v, span[0]), span[1]) if v else 0 for v in (lo, hi))
-                if (nlo, nhi) != (lo, hi):
-                    clamped.append(f'{MONSTER_NAMES[uid]} {lo}-{hi}% -> {nlo}-{nhi}% (3U: {span[0]}-{span[1]}%)')
-                lo, hi = nlo, nhi
-            u.u16(SIZES + 4 * uid, lo)
-            u.u16(SIZES + 4 * uid + 2, hi)
+            plo, phi = merged.get(uid, (0, 0))
+            merged[uid] = (min(x for x in (plo, lo) if x) if (plo or lo) else 0, max(phi, hi))
+    for uid, (lo, hi) in sorted(merged.items()):
+        span = U3_SIZES.get(uid)
+        if span:
+            # a size no 3U monster can have (no quest or Moga Woods monster reaches it) becomes the nearest one
+            nlo, nhi = (min(max(v, span[0]), span[1]) if v else 0 for v in (lo, hi))
+            if (nlo, nhi) != (lo, hi):
+                clamped.append(f'{MONSTER_NAMES[uid]} {lo}-{hi}% -> {nlo}-{nhi}% (3U: {span[0]}-{span[1]}%)')
+            lo, hi = nlo, nhi
+        u.u16(SIZES + 4 * uid, lo)
+        u.u16(SIZES + 4 * uid + 2, hi)
     if clamped:
         rep.approx.append('Monster sizes 3U cannot give (no 3U quest or Moga Woods monster can be that small or that '
                           'large) set to the nearest size it can: ' + '; '.join(clamped) + '.')
-    rep.approx.append('Monster kills, captures and smallest/largest sizes copied into the 3U hunting log (3U crown '
-                      'thresholds may differ from Tri\'s).')
+    rep.info.append('Monster kills, captures and smallest/largest sizes copied into the 3U hunting log (3U crown '
+                    'thresholds may differ from Tri\'s).')
 
     # ---------------- quests
     step('Quests')
     bits = {q: i for i, q in enumerate(M['u3_quest_bits']) if q}
-    set_q, unmapped, held = [], [], []
+    set_q, unmapped, held, other_hub = [], [], [], []
     for q in t['quests_done']:
         nm = quest_name(q, tri=True)
         targets = M['quests'].get(str(q))
@@ -676,7 +768,10 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
         same = [x for x in targets or [] if (x < 10000) == village]
         if not same:
             if q not in CANTEEN_SRC:
-                unmapped.append(nm)
+                if targets:               # the same quest exists in 3U, but in the other hub: a different quest there
+                    other_hub.append(f'{nm} (3U: {"port" if village else "village"} quest)')
+                else:
+                    unmapped.append(nm)
             continue
         x = next((y for y in same if 12000 <= y < 13000), same[0])
         if port == 'manual' and x in PORT_KEYS and 12000 <= x < 13000:   # urgents: HR only rises by clearing them
@@ -688,6 +783,10 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     if unmapped:
         rep.lost.append(f'{len(unmapped)} quests cleared in Tri do not exist in 3U (mostly Loc Lac online quests): '
                         + ', '.join(unmapped))
+    if other_hub:
+        rep.lost.append(f'{len(other_hub)} quests cleared in Tri exist in 3U only in the other hub (Tri village or online '
+                        'quest that 3U has as a port or village quest, a separate quest with its own story place): not '
+                        'marked cleared, play them there: ' + ', '.join(other_hub))
     rep.info.append(f'Quests marked as cleared in 3U: {len(set_q)}')
 
     # ---------------- canteen: 3U raises each ingredient category by story flags (setter 0x6013DC). One of the
@@ -829,7 +928,9 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     if t['hr'] > new_hr and port == 'auto':
         rep.deep.append(f'HR: you were HR {t["hr"]} in Tri, you start at HR {new_hr} in 3U. In 3U the rank rises '
                         'with the port urgent quests: an HR higher than the urgent quests cleared could unlock '
-                        'quests out of order. You can force it with --hr, at your own risk.')
+                        'quests out of order. Your Tri HR points are carried over (the 3U points of the same HR): once '
+                        '3U lets HR rise past HR 8, it goes straight back to the rank they give. You can force an HR '
+                        'with --hr, at your own risk.')
 
     # ---------------- guild card and awards: an award is carried only if 3U has it and 3U's own check confirms it
     step('Guild card and awards')
