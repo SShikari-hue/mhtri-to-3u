@@ -15,7 +15,7 @@ converter fills are copied over, and any converted byte outside the known fields
 """
 import struct
 
-from .u3save import FILE_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N
+from .u3save import FILE_SIZE, SET_NAME_U3, SET_NAME_3G, rename_default_sets, MYSET, MYSET_N, MYSET_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N
 from .datafiles import load_bytes
 
 VERSION = 0x2B
@@ -24,6 +24,7 @@ B = 4                                  # file offset of the block (both games)
 # (3U file offset, length, 3G file offset): plain copies
 FIELDS = [
     (0x0004, 0x4FA8, 0x0004),          # character, pouches, item box, equipment box (identical layout)
+    (0x4FAC, 0x0720, 0x4FAC),          # 24 equipment sets (block 0x4FA8, 0x4C each; default names translated)
     (0x56CC, 0x0008, 0x56E4),          # the 4 random channels = charm table (block 0x56C8 -> 0x56E0, save writers
                                        # 0x99dd54 / 0x99364c)
     (0x570C, 0x0040, 0x5724),          # combination list bits (block 0x5708, +0x18)
@@ -98,6 +99,9 @@ def to_3g(u3, u3_template):
         for i in range(n):
             if u3[a + i] != u3_template[a + i]:
                 g[b + i] = u3[a + i]
+    # equipment sets whole (3G's new hunter already has its default names, 3U's converted one "Set N")
+    g[MYSET:MYSET + MYSET_N * MYSET_SIZE] = u3[MYSET:MYSET + MYSET_N * MYSET_SIZE]
+    rename_default_sets(g, SET_NAME_U3, SET_NAME_3G)
     for part, size in ((0, 2), (2 * N_U3, 2), (4 * N_U3, 4)):
         for m in range(N_U3):
             src = MON_U3 + part + size * m
@@ -126,6 +130,7 @@ def from_3g(g, u3_base):
     u = bytearray(u3_base)
     for a, n, b in FIELDS:
         u[a:a + n] = g[b:b + n]
+    rename_default_sets(u, SET_NAME_3G, SET_NAME_U3)
     for part, size in ((0, 2), (2 * N_U3, 2), (4 * N_U3, 4)):
         for m in range(N_U3):
             src = MON_3G + part * N_3G // N_U3 + size * m

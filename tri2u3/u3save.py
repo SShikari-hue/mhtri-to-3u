@@ -22,6 +22,12 @@ POUCH, POUCH_N = 0xAC, 24
 POUCH2, POUCH2_N = 0x10C, 32
 BOX, BOX_N = 0x18C, 1000
 EQBOX, EQBOX_N = 0x112C, 1000
+# equipment sets (block 0x4FA8, 24 x 0x4C; read by the set loader 0x5ffb60, 3G same block offsets):
+# +0x00 7 x u16 box index in WORN order (0xFFFF = none), +0x0E 7 x 3 u16 decorations each piece had when the set
+# was registered (piece order weapon, head, body, arms, waist, legs, talisman: the loader moves decorations to match
+# them), +0x38 name, 20 bytes UTF-8 (a hunter made in the game has "Set 1".."Set 24", 3G "セット1"..)
+MYSET, MYSET_N, MYSET_SIZE = 0x4FA8 + BLOCK, 24, 0x4C
+MYSET_DECO_ORDER = (0, 5, 1, 2, 3, 4, 6)   # worn slot of decoration list n
 HUNTED = 0x577C          # u16 per monster: entry n = monster name id n + 6
 HR, QUEST_POINTS = 0x5A24, 0x5A22
 RES_POINTS = 0x5B2C
@@ -43,6 +49,19 @@ def template():
     struct.pack_into('<I', f, 0, HEADER)
     f[BLOCK:BLOCK + len(blk)] = blk
     return f
+
+
+SET_NAME_U3, SET_NAME_3G = 'Set {}', 'セット{}'
+
+
+def rename_default_sets(d, src_fmt, dst_fmt):
+    """Equipment sets that still have the game's default name get the other game's default name (3U "Set 1",
+    3G "セット1"); names the player gave are kept. d = file bytes (bytearray), changed in place."""
+    for n in range(MYSET_N):
+        o = MYSET + MYSET_SIZE * n + 0x38
+        if bytes(d[o:o + 20]).rstrip(b'\0') == src_fmt.format(n + 1).encode('utf-8'):
+            b = dst_fmt.format(n + 1).encode('utf-8')
+            d[o:o + 20] = b + bytes(20 - len(b))
 
 
 class U3:
@@ -111,6 +130,27 @@ class U3:
         """slot 0 weapon, 1-5 body/arms/waist/legs/head, 6 talisman."""
         self.d[WORN + 16 * slot: WORN + 16 * slot + 16] = rec
         self.u16(WORN_IDX + 2 * slot, idx)
+
+    def set_myset(self, n, idx, name=None):
+        """Equipment set n (0-23): idx = 7 box indices in WORN order (0xFFFF none); the decoration lists are the
+        decorations those pieces have now in the box, as the game stores them when a set is registered."""
+        o = MYSET + MYSET_SIZE * n
+        struct.pack_into('<7H', self.d, o, *idx)
+        for k, slot in enumerate(MYSET_DECO_ORDER):
+            i = idx[slot]
+            decos = (self.d[EQBOX + 16 * i + 8:EQBOX + 16 * i + 14] if i < EQBOX_N else bytes(6))
+            self.d[o + 0x0E + 6 * k:o + 0x14 + 6 * k] = decos
+        if name is not None:
+            self.set_myset_name(n, name)
+
+    def set_myset_name(self, n, name):
+        b = name.encode('utf-8')[:19]
+        o = MYSET + MYSET_SIZE * n + 0x38
+        self.d[o:o + 20] = b + bytes(20 - len(b))
+
+    def myset_names(self, fmt='Set {}'):
+        for n in range(MYSET_N):
+            self.set_myset_name(n, fmt.format(n + 1))
 
     def mark_seen(self, kind, id_):
         if 1 <= kind < len(SEEN_BASE) and id_:

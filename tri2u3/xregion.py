@@ -26,7 +26,7 @@ import sys
 
 from .u3save import (FILE_SIZE, SEEN_BASE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N, EQBOX, EQBOX_N, WORN,
                      WORN_IDX, NAME, NAME_LEN, CARD)
-from .u3save import template as u3_template
+from .u3save import template as u3_template, rename_default_sets, SET_NAME_U3, SET_NAME_3G
 from .region3g import template as g3_template, SEEN_BASE_3G, SEEN_END_3G, SEEN_END_U3
 from .datafiles import load_json
 
@@ -227,6 +227,7 @@ def translate(src_bytes, name=None, keep_exclusives=False):
     for a, b in m.items():
         out[B + b] = s[B + a]
     out[CARD:CARD + CARD_LEN] = s[CARD:CARD + CARD_LEN]
+    rename_default_sets(out, *((SET_NAME_U3, SET_NAME_3G) if dst == '3g' else (SET_NAME_3G, SET_NAME_U3)))
     lost = _unmapped_changes(s, tpl_src, m, range(0x7A00))
     seen_lo, seen_hi = (SEEN_U3, 0x6E74) if side == 'u3' else (SEEN_3G, 0x6E5C)
     marks = [o for o in lost if seen_lo <= o < seen_hi]
