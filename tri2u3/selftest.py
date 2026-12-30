@@ -23,6 +23,7 @@ def fake_tri():
     struct.pack_into('>i', d, s + 0x18, 12345)        # zenny
     struct.pack_into('>HhHh', d, s + 0x180, 1, 10, 2, 5)   # two box items
     struct.pack_into('>I', d, s + 0x512C, 1)          # first quest of the event table cleared
+    struct.pack_into('>iH', d, s + 0x3DE0, 419873, 77)    # HR points / HR (Tri HR 77)
     struct.pack_into('>BBHH', d, s + 0xE00, 7, 0, 1, 0)   # a great sword in equipment box place 0
     struct.pack_into('>9H', d, s + 0x3380 + 0x2A * 2, 0, *[0xFFFF] * 8)   # equipment set 3: that sword (not carried over)
     struct.pack_into('>I', d, 4, sum(d[8:]) & 0xFFFFFFFF)
@@ -52,6 +53,8 @@ def run(log=print):
             u, rep, _ = convert.convert(tri, 0, target=target)
             files[target] = region3g.export(u, rep, target)
             assert len(files[target]) == u3save.FILE_SIZE
+            hrp = struct.unpack_from('<I', files[target], u3save.HR_POINTS if target != 'jp' else 0x5BA8)[0]
+            assert hrp == 545604, 'HR points %d' % hrp        # 3U points of Tri HR 77 at the same share
             o = u3save.MYSET + 2 * u3save.MYSET_SIZE           # set 3 left empty, default name of the game
             assert struct.unpack_from('<2H', files[target], o) == (0xFFFF, 0xFFFF), 'equipment set carried over'
             assert files[target][o + 0x38:o + 0x4C].rstrip(b'\0').decode() == \

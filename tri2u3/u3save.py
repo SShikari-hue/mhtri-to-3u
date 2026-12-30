@@ -28,7 +28,7 @@ EQBOX, EQBOX_N = 0x112C, 1000
 # them), +0x38 name, 20 bytes UTF-8 (a hunter made in the game has "Set 1".."Set 24", 3G "セット1"..)
 MYSET, MYSET_N, MYSET_SIZE = 0x4FA8 + BLOCK, 24, 0x4C
 HUNTED = 0x577C          # u16 per monster: entry n = monster name id n + 6
-HR, QUEST_POINTS = 0x5A24, 0x5A22
+HR, HR_POINTS = 0x5A24, 0x5A20      # u16 HR, u32 HR points (block 0x5A1C; adder 0x99c888, rank from points 0x9995dc)
 RES_POINTS = 0x5B2C
 EQUIP_SEEN = 0x617C + BLOCK   # one byte per equipment (base[kind] + id), bit 0 = obtained (new)
 QUEST_CLEAR = 0x6E74 + BLOCK  # bit per quest, order = code.bin table 0xc43370

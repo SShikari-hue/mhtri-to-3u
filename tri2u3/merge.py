@@ -15,7 +15,7 @@ brought to the 3U layout (tri2u3.xregion, keeping its own gear); then the hunter
   the two other per-monster counters, weapon use on the guild card;
 - smallest / largest size of every monster: the smallest and the largest of all;
 - union: quests cleared, combination recipes, item log, equipment register, guild card title words and awards;
-- highest: farm area levels and request slots, fleet boat levels, Cha-Cha and Kayamba experience;
+- highest: HR points, farm area levels and request slots, fleet boat levels, Cha-Cha and Kayamba experience;
 - items: all boxes and the pouches of the other hunters go into one box, same items summed (stacks of 99).
   If the 1000 box slots are not enough, the Account Items (the items that exist only to be sold) are sold, for
   their sell price; if still not enough, every item is cut to at most 6 stacks (594) and the rest is dropped;
@@ -29,7 +29,7 @@ import os
 import struct
 import sys
 
-from . import charms, story, xregion
+from . import charms, hrpoints, story, xregion
 from .card import refresh as card_refresh
 from .convert import convert, Report, name_error, MODES
 from .u3save import (FILE_SIZE, POUCH, POUCH_N, POUCH2, POUCH2_N, BOX, BOX_N, EQBOX, EQBOX_N, NAME, NAME_LEN,
@@ -73,6 +73,8 @@ COMPANIONS = [(B + 0x6F40, 'Cha-Cha'), (B + 0x7088, 'Kayamba')]   # records of 0
 COMP_LEN = 0x148
 PRESENTS = B + 0x5E22          # presents taken from the Tanzia Felyne (story.companion_exp_flag)
 HR = B + 0x5A20
+HR_POINTS = B + 0x5A1C       # u32
+HR_PRESENTS = B + 0x5E20     # u16: presents for HR points taken
 
 
 def u16(d, o):
@@ -231,6 +233,11 @@ def merge(sources, identity, target, name, progress=None):
     for boat in range(3):
         o = FLEET + 12 * boat + 2
         out[o] = max(d[o] for d in datas)
+    # HR points: the highest (with HR from points, story flag 731, the HR follows them as in the game's 0x9995dc)
+    struct.pack_into('<I', out, HR_POINTS, max(u32(d, HR_POINTS) for d in datas))
+    if story_flag(out, 731):
+        struct.pack_into('<H', out, HR, max(u16(out, HR), hrpoints.rank(load_json('hr_points.json')['u3'],
+                                                                         u32(out, HR_POINTS))))
     for o, who in COMPANIONS:
         best = max(datas, key=lambda d: u32(d, o + 0xC))
         if best is not out and u32(best, o + 0xC) > u32(out, o + 0xC):
@@ -240,6 +247,9 @@ def merge(sources, identity, target, name, progress=None):
     # then the "present waiting" flag is recomputed as the game does at the end of its story update.
     out[PRESENTS] = max(d[PRESENTS] for d in datas)
     story.companion_exp_flag(out)
+    # the same Felyne's presents for HR points (one every 20000): the most any hunter took, flag recomputed
+    struct.pack_into('<H', out, HR_PRESENTS, max(u16(d, HR_PRESENTS) for d in datas))
+    story.hr_points_present_flag(out)
     # farm requests: the base hunter's, empty request slots filled from the others
     free = [r for r in range(min(3, max(out[FARM_SLOTS], 1))) if not u16(out, FARM_REQ + 8 * r)]
     for d in datas:

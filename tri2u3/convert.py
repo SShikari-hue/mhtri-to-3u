@@ -12,7 +12,8 @@ from collections import OrderedDict
 from . import trisave
 from . import farmfleet
 from . import charms
-from .u3save import U3, EQUIP_SEEN, SEEN_BASE
+from . import hrpoints
+from .u3save import U3, EQUIP_SEEN, SEEN_BASE, HR_POINTS
 from .keys import PORT_KEYS
 from .datafiles import load_json
 
@@ -222,6 +223,17 @@ def convert(tri_path, slot=0, hr=None, rep=None, story=True, port='auto', name=N
     charms_fixed = []
     rep.info.append(f"Hunter: {t['name']} (Tri HR {t['hr']}), {t['zenny']}z, "
                     f"{t['playtime'] // 3600} h {t['playtime'] % 3600 // 60} min")
+    # HR points: the 3U points of the rank Tri's points give, with the same share towards the next rank (3U needs
+    # more points per rank). They count in 3U once HR can rise past the port urgent quests (story flag 731).
+    if t['hr'] and t['hrp'] > 0:
+        pts, tri_rank = hrpoints.tri_to_u3(t['hrp'])
+        u.u32(HR_POINTS, pts)
+        rep.info.append(f'HR points: Tri {t["hrp"]} (HR {tri_rank}) -> 3U {pts}, the points of the same HR in 3U. '
+                        'Up to HR 8, 3U raises HR only with the port urgent quests: the points count from then on.')
+        if (pts - 1) // 20000:
+            rep.info.append(f'HR points: the Felyne in Port Tanzia gives a present every 20000 points, so '
+                            f'{(pts - 1) // 20000} presents are waiting for you there, as for a 3U hunter with '
+                            'these points.')
     # innerwear colour: Tri 0x39BC RGBA -> 3U "Clothing Color" block 0x5768 (same 0xRRGGBBAA value)
     u.u32(0x5768 + 4, t['inner_color'])
     # skin: Tri blends 4 skin textures with a slider tone = face_type + eye/100 (0 darkest .. 3 lightest); 3U tints

@@ -35,6 +35,7 @@ The tools that run game code also need `unicorn` (`pip install unicorn`).
 | `gen_charms.py` | `data/charms.json` | 3U / 3G talisman generation lists and slot weights (charm tables) |
 | `gen_approx.py` | `data/approx.json` | Tri items that become a different 3U item, with the report text (needs `MHTRI_DATA`) |
 | `gen_sizes.py` | `data/u3_sizes.json` | smallest and largest size each 3U / 3G monster can have (quests + Moga Woods); needs both RomFS |
+| `gen_hr_points.py` | `data/hr_points.json` | Hunter Rank point curves of Tri (main.dol) and 3U / 3G (code.bin, checked equal) |
 
 `build_maps.py` uses the quest title lists of both games in `tools/data/`, and `textfmt.py` reads the two games' text
 formats.

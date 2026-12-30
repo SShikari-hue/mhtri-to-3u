@@ -86,6 +86,18 @@ def companion_exp_flag(d):
         set_flag(d, 0x37E)
 
 
+def hr_points_present_flag(d):
+    """Flag 0x37A = the same Felyne has a present for your HR points: one every 20000 points (u16 block 0x5E20 counts
+    the presents taken). Recomputed at the end of the chains (0x60f430 -> 0x6089fc(0); 3G the same): clears
+    0x37A-0x37D and sets 0x37A when (points - 1) / 20000 is more than the presents taken. (0x6089fc(1), flag 0x37C, reads
+    no save data the converter writes and stays off.)"""
+    for i in range(0x37A, 0x37E):
+        d[FLAGS + (i >> 4) * 2 + ((i & 15) >> 3)] &= ~(1 << (i & 7)) & 0xFF
+    pts = _u(d, B + 0x5A1C, 4)
+    if _u(d, B + 0x5E20, 2) < (pts - 1) // 20000 if pts else False:
+        set_flag(d, 0x37A)
+
+
 def _fill(d, cases, rules, prefix, target):
     filled = []
     for c in sorted(cases):
@@ -121,6 +133,7 @@ def run(data, real_cleared, port=True, intro=(), unlocks=(), log=None):
     if 0x28 not in before and flag(d, 0x28):
         kayamba_join(d)
     companion_exp_flag(d)
+    hr_points_present_flag(d)
     filled = _fill(d, CASE_Q, D['rules'], 'v', target)
     if has_port:
         filled += _fill(d, PCASE, D['rules'], 'p', ptarget)
