@@ -56,7 +56,7 @@ have is taken out and listed, as in the move below.
 
 ```
 python -m tri2u3.merge <new file> --tri data00[:character] [--tri ...] --u3 user1 [--u3 ...] --target us|eu|jp \
-                       [--identity N] [--name NAME] [--port auto|manual]
+                       [--identity N] [--name NAME] [--port auto|manual] [--sum-hr-points] [--sum-companion-exp]
 ```
 
 ### Moving a hunter between MH3 Ultimate and Monster Hunter 3G
