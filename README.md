@@ -47,7 +47,8 @@ is only read. You pick which hunter's name, looks and worn gear to keep.
 | Smallest / largest monster sizes | the smallest and the largest of all |
 | Quests cleared, recipes, item log, equipment register, titles, awards | union |
 | Story and Hunter Rank | from the most advanced hunter; the unlocks of all of them are added (farm, fleet, Cha-Cha masks and skills, Poogie costumes, canteen) |
-| Farm and fleet levels, Cha-Cha / Kayamba experience | the highest |
+| Farm and fleet levels | the highest |
+| HR points, Cha-Cha / Kayamba experience | the highest; with the option "Add up" (GUI) or `--sum-hr-points` / `--sum-companion-exp` (command line) the hunters' values are added up instead (HR points capped at 9,999,999, companion experience at 999,999, like the games) |
 | Name, looks, voice, worn gear, equipment sets, pouches | from the hunter you keep |
 
 Each Tri hunter goes through the normal conversion first (same rules and report); gear the chosen game does not

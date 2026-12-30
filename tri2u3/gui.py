@@ -638,7 +638,8 @@ class App(tk.Tk):
         self.save_settings()
         self.target = self.mv['dst']
         job = dict(data=self.mv['data'], name=self.name_var.get().strip(), out=self.out_var.get(),
-                   u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto))
+                   u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto),
+                   sum_hr=self.mg_sum_hr.get(), sum_comp=self.mg_sum_comp.get())
         self.show_progress()
         threading.Thread(target=self.worker_move, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -717,6 +718,14 @@ class App(tk.Tk):
         for key in ('auto', 'manual'):
             ttk.Radiobutton(self.mg_port_box, text=MODES[key][0], value=key, variable=self.mg_port).pack(side='left',
                                                                                                          padx=6)
+        # experience: by default the highest of the hunters is kept; these add it up instead
+        self.mg_sum_hr = tk.BooleanVar(value=False)
+        self.mg_sum_comp = tk.BooleanVar(value=False)
+        ttk.Label(f, text='Experience (unticked: the highest of the hunters is kept):',
+                  style='Card.TLabel').pack(anchor='w', pady=(10, 0))
+        ttk.Checkbutton(f, text='Add up the HR points of all hunters', variable=self.mg_sum_hr).pack(anchor='w')
+        ttk.Checkbutton(f, text="Add up Cha-Cha's and Kayamba's experience of all hunters",
+                        variable=self.mg_sum_comp).pack(anchor='w')
 
         f = self.card(inner, '3. Name', 'Filled in from the hunter you keep; you can change it.')
         self.name_var = tk.StringVar()
@@ -866,7 +875,8 @@ class App(tk.Tk):
                    u3s=[m['path'] for m in self.mg if m['kind'] == '3ds'],
                    identity=next(k for k, m in enumerate(self.mg) if m is self.mg_ident),
                    name=self.name_var.get().strip(), port=self.mg_port.get(), out=self.out_var.get(),
-                   u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto))
+                   u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto),
+                   sum_hr=self.mg_sum_hr.get(), sum_comp=self.mg_sum_comp.get())
         self.show_progress()
         threading.Thread(target=self.worker_merge, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -877,7 +887,8 @@ class App(tk.Tk):
             from .region3g import TARGETS
             src = merge.load_sources(job['tris'], job['u3s'], job['port'], progress=lambda m: self.q.put(('step', m)))
             self.q.put(('step', 'Merging %d hunters' % len(src)))
-            data, rep = merge.merge(src, job['identity'], 'jp' if job['target'] == 'jp' else 'us', job['name'])
+            data, rep = merge.merge(src, job['identity'], 'jp' if job['target'] == 'jp' else 'us', job['name'],
+                                    sum_hr=job['sum_hr'], sum_companions=job['sum_comp'])
             name = job['name']
             r = rep.as_dict()
             if job['install']:

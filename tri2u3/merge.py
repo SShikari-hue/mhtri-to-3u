@@ -1,7 +1,8 @@
 """Merge: one NEW hunter that is the sum of several Tri hunters and several MH3 Ultimate / Monster Hunter 3G hunters.
 
     python -m tri2u3.merge --tri data00[:slot] [--tri ...] --u3 user1 [--u3 ...] --target us|eu|jp
-                           --identity N out [--name NAME] [--port auto|manual] [--force] [--report FILE]
+                           --identity N out [--name NAME] [--port auto|manual] [--sum-hr-points] [--sum-companion-exp] [--force]
+                           [--report FILE]
 
 Every source file is only read. Each Tri hunter is first converted with the normal converter, each 3G hunter is
 brought to the 3U layout (tri2u3.xregion, keeping its own gear); then the hunters are combined field by field:
@@ -15,7 +16,8 @@ brought to the 3U layout (tri2u3.xregion, keeping its own gear); then the hunter
   the two other per-monster counters, weapon use on the guild card;
 - smallest / largest size of every monster: the smallest and the largest of all;
 - union: quests cleared, combination recipes, item log, equipment register, guild card title words and awards;
-- highest: HR points, farm area levels and request slots, fleet boat levels, Cha-Cha and Kayamba experience;
+- highest: HR points, farm area levels and request slots, fleet boat levels, Cha-Cha and Kayamba experience
+  (--sum-hr-points / --sum-companion-exp: the HR points / the companions' experience of all hunters added up instead);
 - items: all boxes and the pouches of the other hunters go into one box, same items summed (stacks of 99).
   If the 1000 box slots are not enough, the Account Items (the items that exist only to be sold) are sold, for
   their sell price; if still not enough, every item is cut to at most 6 stacks (594) and the rest is dropped;
@@ -71,6 +73,7 @@ FARM, FARM_REQ, FARM_SLOTS = B + 0x5E24, B + 0x5E28, B + 0x5E40
 FLEET = B + 0x5B44
 COMPANIONS = [(B + 0x6F40, 'Cha-Cha'), (B + 0x7088, 'Kayamba')]   # records of 0x148 bytes, experience u32 at +0xC
 COMP_LEN = 0x148
+COMP_EXP_MAX = 999999          # cap of the companions' experience adder (3U 0x5ad764, 3G 0x5a508c)
 PRESENTS = B + 0x5E22          # presents taken from the Tanzia Felyne (story.companion_exp_flag)
 HR = B + 0x5A20
 HR_POINTS = B + 0x5A1C       # u32
@@ -142,9 +145,10 @@ def _progress_key(d):
             bin(int.from_bytes(d[STORY:STORY + 0xE8], 'little')).count('1'))
 
 
-def merge(sources, identity, target, name, progress=None):
+def merge(sources, identity, target, name, progress=None, sum_hr=False, sum_companions=False):
     """sources from load_sources; identity = index of the hunter whose looks / name / worn gear are kept;
-    target = 'us' / 'eu' / 'jp'. Returns (file bytes for the target game, Report)."""
+    target = 'us' / 'eu' / 'jp'. sum_hr / sum_companions: add up the HR points / Cha-Cha's and Kayamba's experience
+    of all hunters instead of keeping the highest. Returns (file bytes for the target game, Report)."""
     rep = Report()
     if name is None:
         name = sources[identity]['name']
@@ -233,8 +237,12 @@ def merge(sources, identity, target, name, progress=None):
     for boat in range(3):
         o = FLEET + 12 * boat + 2
         out[o] = max(d[o] for d in datas)
-    # HR points: the highest (with HR from points, story flag 731, the HR follows them as in the game's 0x9995dc)
-    struct.pack_into('<I', out, HR_POINTS, max(u32(d, HR_POINTS) for d in datas))
+    # HR points: the highest, or with sum_hr the sum (capped as the game's adder 0x99c888 caps). With HR from points
+    # (story flag 731) the HR follows them as in the game's 0x9995dc.
+    pts = [u32(d, HR_POINTS) for d in datas]
+    struct.pack_into('<I', out, HR_POINTS, min(sum(pts), hrpoints.U3_POINTS_MAX) if sum_hr else max(pts))
+    if sum_hr and sum(pts) > max(pts):
+        rep.info.append(f'HR points: the {len(datas)} hunters\' points added up: {u32(out, HR_POINTS)}.')
     if story_flag(out, 731):
         struct.pack_into('<H', out, HR, max(u16(out, HR), hrpoints.rank(load_json('hr_points.json')['u3'],
                                                                          u32(out, HR_POINTS))))
@@ -242,6 +250,12 @@ def merge(sources, identity, target, name, progress=None):
         best = max(datas, key=lambda d: u32(d, o + 0xC))
         if best is not out and u32(best, o + 0xC) > u32(out, o + 0xC):
             out[o:o + COMP_LEN] = best[o:o + COMP_LEN]
+        if sum_companions:            # experience of all hunters added up, capped as the game's adder (0x5ad764)
+            total_exp = sum(u32(d, o + 0xC) for d in datas)
+            struct.pack_into('<I', out, o + 0xC, min(total_exp, COMP_EXP_MAX))
+            if total_exp > max(u32(d, o + 0xC) for d in datas):
+                rep.info.append(f'{who}: the experience of the {len(datas)} hunters added up: {u32(out, o + 0xC)}'
+                                + (f' (the game stops at {COMP_EXP_MAX})' if total_exp > COMP_EXP_MAX else '') + '.')
     # Felyne in Tanzia: one present per 20000 points of the two companions' experience, PRESENTS counts those taken.
     # With the experience taken from the best hunter, the most presents any hunter took is kept (no present twice),
     # then the "present waiting" flag is recomputed as the game does at the end of its story update.
@@ -370,6 +384,10 @@ def main():
                          'order given), default 1')
     ap.add_argument('--name', help='hunter name (default: the one of the identity source)')
     ap.add_argument('--port', choices=MODES, default='auto', help='port mode of the Tri conversions')
+    ap.add_argument('--sum-hr-points', action='store_true',
+                    help='add up the HR points of all hunters (default: keep the highest)')
+    ap.add_argument('--sum-companion-exp', action='store_true',
+                    help="add up Cha-Cha's and Kayamba's experience of all hunters (default: keep the highest)")
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--report')
     a = ap.parse_args()
@@ -386,7 +404,8 @@ def main():
         sys.exit(f'--identity must be between 1 and {len(src)}.')
     name = a.name or src[a.identity - 1]['name']
     try:
-        data, rep = merge(src, a.identity - 1, a.target, name)
+        data, rep = merge(src, a.identity - 1, a.target, name, sum_hr=a.sum_hr_points,
+                          sum_companions=a.sum_companion_exp)
     except ValueError as e:
         sys.exit(f'{e} Choose another one with --name.')
     with open(a.out, 'wb') as f:

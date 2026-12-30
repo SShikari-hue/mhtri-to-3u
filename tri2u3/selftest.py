@@ -79,6 +79,15 @@ def run(log=print):
             return xregion.detect(data)
         step('merge -> 3U', lambda: mrg('us'))
         step('merge -> 3G', lambda: mrg('jp'))
+
+        def mrg_sum():                                # the same hunter twice, HR points and companions added up
+            p3 = os.path.join(tmp, 'user1')
+            src = merge.load_sources([(tri, 0)], [p3], 'auto')
+            data, _ = merge.merge(src, 0, 'us', None, sum_hr=True, sum_companions=True)
+            pts = struct.unpack_from('<I', data, u3save.HR_POINTS)[0]
+            assert pts == 2 * 545604, 'summed HR points %d' % pts
+            return 'HR points %d' % pts
+        step('merge, experience added up', mrg_sum)
         step('Tri save reader', lambda: str(dolphin_save.read_file(tri)['chars']))
 
     def japanese():
