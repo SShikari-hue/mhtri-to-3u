@@ -103,6 +103,28 @@ def run(log=print):
             assert pts == 2 * 545604, 'summed HR points %d' % pts
             return 'HR points %d' % pts
         step('merge, experience added up', mrg_sum)
+
+        def taken_slot():                             # a hunter in the slot written is moved first, never lost
+            from .gui import App
+            sv, out = os.path.join(tmp, 'saves'), os.path.join(tmp, 'moved')
+            os.makedirs(sv)
+            os.makedirs(out)
+            old = open(os.path.join(tmp, 'user1'), 'rb').read()
+            for slot, how in (('user1', ('slot', 'user3')), ('user1', ('folder', out))):
+                with open(os.path.join(sv, slot), 'wb') as f:
+                    f.write(old)
+                App.install(dict(out=sv, u3slot=slot, target='na', relocate=how), b'new')
+                assert open(os.path.join(sv, slot), 'rb').read() == b'new'
+            assert open(os.path.join(sv, 'user3'), 'rb').read() == old
+            d = os.listdir(out)
+            assert len(d) == 1 and open(os.path.join(out, d[0], 'user1'), 'rb').read() == old, d
+            try:
+                App.install(dict(out=sv, u3slot='user1', target='na', relocate=None), b'x')
+                raise AssertionError('a taken slot was overwritten')
+            except RuntimeError:
+                pass
+            return 'moved to a free slot and to a folder'
+        step('taken slot', taken_slot)
         step('Tri save reader', lambda: str(dolphin_save.read_file(tri)['chars']))
 
     def japanese():

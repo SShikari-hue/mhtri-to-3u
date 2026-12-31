@@ -147,9 +147,14 @@ North America, Japan), the app asks which one to use, then which `data0X` file i
 
 **Find in Azahar**, under the output folder, finds the save folder of the game you are writing for in Azahar (also
 Lime3DS and Citra). If there are several (for example 3U North America and Europe), the app asks which one. The game
-must have saved at least once. The hunter file then goes **straight into the game's saves**, without a subfolder,
-and only into an empty slot: the app picks a free one and refuses a slot that is taken. The report is shown in the
-app. Close the game in the emulator first.
+must have saved at least once. The hunter file then goes **straight into the game's saves**, without a subfolder.
+The app picks a free slot. If you choose a slot that is taken, the hunter there is never overwritten: you choose
+whether it moves to a free slot of the same game or out of the game, into a new folder inside a folder you pick
+(from there you can put it back later). It is copied and checked before the slot is freed. The report says where it
+went. Close the game in the emulator first.
+
+In the merge, **+ 3U / 3G hunter from Azahar** lists the hunters in Azahar's MH3 Ultimate and 3G save folders: tick
+the ones to add.
 
 With a folder you choose yourself, the app creates a new folder inside it containing:
 - the hunter file;
@@ -269,7 +274,9 @@ All offsets, tables and code addresses are listed in **[GAME_DATA.md](GAME_DATA.
 - The output is a new file. On the command line it refuses to replace an existing file unless you pass `--force`.
 - The app always creates a new folder.
 
-Write into an empty 3U slot only. Your other hunters and the 3U `system` file are never touched.
+Write into an empty 3U slot only. Your other hunters and the 3U `system` file are never touched. The only exception
+is a taken slot you choose in the app with **Find in Azahar**: the hunter in it is moved (to a free slot or to a
+folder you pick), never deleted or overwritten.
 
 ### Port story: automatic or manual
 

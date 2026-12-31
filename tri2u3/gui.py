@@ -168,6 +168,37 @@ def unique_dir(parent, name):
     return d
 
 
+def hunter_name(data):
+    return data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
+
+
+def relocate_hunter(path, how, target):
+    """Moves the hunter file at path out of the way: how = ('slot', 'user3') into another slot of the same folder,
+    or ('folder', dir) into a new folder inside dir. The copy is written and read back before the original goes.
+    Returns the report line."""
+    if not how:
+        raise RuntimeError('slot %s is taken' % os.path.basename(path))
+    data = open(path, 'rb').read()
+    name, slot = hunter_name(data), os.path.basename(path)
+    if how[0] == 'slot':
+        dst = os.path.join(os.path.dirname(path), how[1])
+        where = 'slot %s' % how[1]
+    else:
+        safe = ''.join(c if c.isalnum() or c in ' -_' else '_' for c in name) or 'hunter'
+        d = unique_dir(how[1], '%s - %s (was %s)' % (VERSIONS[target][3], safe, slot))
+        os.makedirs(d)
+        dst = os.path.join(d, slot)
+        where = d
+    with open(dst, 'xb') as f:                       # 'x': never overwrites
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    if open(dst, 'rb').read() != data:
+        raise OSError('the copy of %s in %s does not match: nothing was changed' % (slot, where))
+    os.remove(path)
+    return 'The hunter that was in %s (%s) was moved to %s.' % (slot, name, where)
+
+
 class App(tk.Tk):
     def __init__(self):
         if os.name == 'nt':
@@ -505,7 +536,8 @@ class App(tk.Tk):
                                                            'with the hunter file, the report and the instructions '
                                                            'to put it on your 3DS or emulator. "Find in Azahar" '
                                                            'instead puts the hunter file straight into the game\'s '
-                                                           'saves, in an empty slot. Nothing is ever overwritten.')
+                                                           'saves, in the slot you pick: a hunter already there '
+                                                           'is first moved to a free slot or a folder.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         ttk.Label(row, text='%s save slot you will put it in:' % self.game(), style='Card.TLabel').pack(side='left')
@@ -565,8 +597,9 @@ class App(tk.Tk):
         f = self.card(inner, '3. Where to save the hunter', 'A new folder is created inside the folder you '
                                                                'choose, with the file, the report and the '
                                                                'instructions. "Find in Azahar" instead puts the file '
-                                                               'straight into the game\'s saves, in an empty slot. '
-                                                               'Nothing is ever overwritten.')
+                                                               'straight into the game\'s saves, in the slot you '
+                                                               'pick: a hunter already there is first moved to a '
+                                                               'free slot or a folder.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         ttk.Label(row, text='Save slot you will put it in:', style='Card.TLabel').pack(side='left')
@@ -639,7 +672,7 @@ class App(tk.Tk):
         self.target = self.mv['dst']
         job = dict(data=self.mv['data'], name=self.name_var.get().strip(), out=self.out_var.get(),
                    u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto),
-                   sum_hr=self.mg_sum_hr.get(), sum_comp=self.mg_sum_comp.get())
+                   relocate=self.out_relocate())
         self.show_progress()
         threading.Thread(target=self.worker_move, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -653,7 +686,9 @@ class App(tk.Tk):
             r = rep.as_dict()
             if job['install']:
                 r['info'] = [x for x in r.get('info', []) if not x.startswith('Put the file in')]
-                folder = self.install(job, data)
+                folder, moved = self.install(job, data)
+                if moved:
+                    r['info'] = [moved] + r['info']
                 self.q.put(('done', dict(report=r, name=name, folder=folder, path=os.path.join(folder, job['u3slot']),
                                          installed=True)))
                 return
@@ -700,6 +735,9 @@ class App(tk.Tk):
         ttk.Button(row, text='+ 3U / 3G hunter…', command=self.merge_add_3ds).pack(side='left', padx=8)
         ttk.Button(row, text='+ Tri save from Dolphin',
                    command=lambda: self.find_dolphin(self.merge_add_tri, self.mg_msg)).pack(side='left')
+        row = ttk.Frame(f, style='Row.TFrame')
+        row.pack(fill='x', pady=(6, 0))
+        ttk.Button(row, text='+ 3U / 3G hunter from Azahar', command=self.merge_from_azahar).pack(side='left')
         self.mg_msg = ttk.Label(f, text='', style='CardMuted.TLabel', wraplength=self.px(720), justify='left')
         self.mg_msg.pack(anchor='w', pady=(6, 0))
         self.ident_var = tk.IntVar(value=0)
@@ -737,7 +775,9 @@ class App(tk.Tk):
         f = self.card(inner, '4. Where to save the new hunter', 'A new folder is created inside the folder you choose, '
                                                                'with the file, the report and the instructions. '
                                                                '"Find in Azahar" instead puts the file straight into '
-                                                               'the game\'s saves, in an empty slot.')
+                                                               'the game\'s saves, in the slot you pick: a '
+                                                               'hunter already there is first moved to a free '
+                                                               'slot or a folder.')
         row = ttk.Frame(f, style='Row.TFrame')
         row.pack(fill='x')
         ttk.Label(row, text='Save slot you will put it in:', style='Card.TLabel').pack(side='left')
@@ -779,8 +819,33 @@ class App(tk.Tk):
                               style='CardMuted.TLabel' if added else 'Bad.TLabel')
         self.merge_redraw()
 
-    def merge_add_3ds(self):
-        p = self.ask_path(False, 'Choose an MH3 Ultimate or 3G hunter file (user1, user2 or user3)')
+    def merge_from_azahar(self):
+        """Adds MH3 Ultimate / 3G hunters from the emulators' save folders (Azahar, Lime3DS, Citra)."""
+        from . import emufind
+        found = []
+        for target in ('na', 'jp'):
+            for f in emufind.save_folders_3ds(target):
+                for slot in f['used']:
+                    p = os.path.join(f['folder'], slot)
+                    try:
+                        name = hunter_name(open(p, 'rb').read())
+                    except OSError:
+                        continue
+                    found.append((p, '%s  ·  %s  (%s, %s)\n%s' % (name, slot, f['label'], f['emulator'], f['folder'])))
+        if not found:
+            self.mg_msg.configure(text='No MH3 Ultimate or 3G hunter found in Azahar\'s save folders. Choose the file '
+                                       'yourself (user1-user3).', style='Bad.TLabel')
+            return
+        picked = [0] if len(found) == 1 else self.choose_one(
+            'Hunters in Azahar', 'Which hunters do you want to add?', [o for _, o in found], many=True)
+        if not picked:
+            return
+        for i in picked:
+            self.merge_add_3ds(found[i][0], redraw=False)
+        self.merge_redraw()
+
+    def merge_add_3ds(self, p=None, redraw=True):
+        p = p or self.ask_path(False, 'Choose an MH3 Ultimate or 3G hunter file (user1, user2 or user3)')
         if not p:
             return
         from . import xregion
@@ -790,13 +855,14 @@ class App(tk.Tk):
         except (OSError, ValueError) as e:
             self.mg_msg.configure(text='%s cannot be used: %s' % (os.path.basename(p), e), style='Bad.TLabel')
             return
-        name = data[7:7 + 0x19].split(b'\0')[0].decode('utf-8', 'replace')
+        name = hunter_name(data)
         game = '3U' if side == 'u3' else '3G'
         added = self.merge_append(dict(kind='3ds', path=p, slot=None, name=name,
                                        label='%s  ·  %s  (%s)' % (game, name, os.path.basename(p))))
         self.mg_msg.configure(text='' if added else '%s is already in the list.' % os.path.basename(p),
                               style='CardMuted.TLabel' if added else 'Bad.TLabel')
-        self.merge_redraw()
+        if redraw:
+            self.merge_redraw()
 
     def merge_append(self, m):
         """Adds a hunter unless the same file (and Tri character) is already listed: it would be counted twice."""
@@ -876,7 +942,7 @@ class App(tk.Tk):
                    identity=next(k for k, m in enumerate(self.mg) if m is self.mg_ident),
                    name=self.name_var.get().strip(), port=self.mg_port.get(), out=self.out_var.get(),
                    u3slot=self.slot_var.get(), target=self.target, install=bool(self.out_auto),
-                   sum_hr=self.mg_sum_hr.get(), sum_comp=self.mg_sum_comp.get())
+                   sum_hr=self.mg_sum_hr.get(), sum_comp=self.mg_sum_comp.get(), relocate=self.out_relocate())
         self.show_progress()
         threading.Thread(target=self.worker_merge, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -893,7 +959,9 @@ class App(tk.Tk):
             r = rep.as_dict()
             if job['install']:
                 r['info'] = [x for x in r.get('info', []) if not x.startswith('Put the file in')]
-                folder = self.install(job, data)
+                folder, moved = self.install(job, data)
+                if moved:
+                    r['info'] = [moved] + r['info']
                 self.q.put(('done', dict(report=r, name=name, folder=folder, path=os.path.join(folder, job['u3slot']),
                                          installed=True)))
                 return
@@ -1003,7 +1071,83 @@ class App(tk.Tk):
         ttk.Button(row, text='Find in Azahar', command=self.find_azahar).pack(side='right')
         self.out_msg = ttk.Label(card, text='', style='CardMuted.TLabel', wraplength=self.px(720), justify='left')
         self.out_msg.pack(anchor='w', pady=(4, 0))
+        # a taken slot in the save folder found: the hunter there is moved first, to a free slot or to a folder
+        self.old_box = ttk.Frame(card, style='Row.TFrame')
+        self.old_lbl = ttk.Label(self.old_box, text='', style='Card.TLabel', wraplength=self.px(720),
+                                 justify='left')
+        self.old_lbl.pack(anchor='w')
+        self.old_var = tk.StringVar(value='slot')
+        row = ttk.Frame(self.old_box, style='Row.TFrame')
+        row.pack(fill='x', pady=(4, 0))
+        self.old_rb_slot = ttk.Radiobutton(row, text='moves to the free slot', value='slot', variable=self.old_var,
+                                           command=self.revalidate)
+        self.old_rb_slot.pack(side='left')
+        self.old_slot = tk.StringVar()
+        self.old_slot_cb = ttk.Combobox(row, textvariable=self.old_slot, state='readonly', width=8)
+        self.old_slot_cb.pack(side='left', padx=8)
+        self.old_slot_cb.bind('<<ComboboxSelected>>', lambda e: self.revalidate())
+        row = ttk.Frame(self.old_box, style='Row.TFrame')
+        row.pack(fill='x', pady=(4, 0))
+        ttk.Radiobutton(row, text='is moved out of the game, into a new folder inside:', value='folder',
+                        variable=self.old_var, command=self.revalidate).pack(side='left')
+        ttk.Button(row, text='Choose folder…', command=self.pick_old_dir).pack(side='right')
+        self.old_dir = tk.StringVar()
+        ttk.Label(self.old_box, textvariable=self.old_dir, style='Path.TLabel', wraplength=self.px(720),
+                  justify='left').pack(anchor='w', pady=(2, 0))
         self.slot_var.trace_add('write', lambda *a: self.revalidate())
+
+    def out_taken(self):
+        """(path, free slots) when the slot chosen is taken in the save folder found, else None."""
+        from . import emufind
+        out, a = self.out_var.get(), self.out_auto
+        if not a or not out or not os.path.isdir(out):
+            return None
+        path = os.path.join(out, self.slot_var.get())
+        if not os.path.exists(path):
+            return None
+        return path, [s for s in emufind.SLOTS if not os.path.exists(os.path.join(out, s))]
+
+    def old_refresh(self):
+        """Shows the choice for the hunter in a taken slot, only while there is one."""
+        t = self.out_taken()
+        if not t:
+            self.old_box.pack_forget()
+            return
+        path, free = t
+        try:
+            name = hunter_name(open(path, 'rb').read())
+        except OSError:
+            name = '?'
+        self.old_lbl.configure(text='Slot %s already holds the hunter %s. It is not overwritten: before the new '
+                                    'hunter is written, %s' % (self.slot_var.get(), name, name))
+        self.old_slot_cb.configure(values=free)
+        if self.old_slot.get() not in free:
+            self.old_slot.set(free[0] if free else '')
+        if free:
+            self.old_rb_slot.state(['!disabled'])
+            self.old_slot_cb.state(['!disabled', 'readonly'])
+        else:
+            self.old_rb_slot.state(['disabled'])
+            self.old_slot_cb.state(['disabled'])
+            if self.old_var.get() == 'slot':
+                self.old_var.set('folder')
+        if not self.old_box.winfo_ismapped():
+            self.old_box.pack(fill='x', pady=(8, 0))
+
+    def pick_old_dir(self):
+        p = self.ask_path(True, 'Folder in which to put the hunter that is in the slot', self.old_dir.get() or None)
+        if p:
+            self.old_dir.set(p)
+            self.old_var.set('folder')
+            self.revalidate()
+
+    def out_relocate(self):
+        """Where the hunter in the taken slot goes, for the job (None: the slot is empty)."""
+        if not self.out_auto or not self.out_taken():
+            return None
+        if self.old_var.get() == 'slot':
+            return ('slot', self.old_slot.get())
+        return ('folder', self.old_dir.get())
 
     def out_problems(self):
         out = self.out_var.get()
@@ -1016,12 +1160,25 @@ class App(tk.Tk):
             return []
         if self.out_target() and a['target'] != self.out_target():
             return ['the save folder found is for %s: press "Find in Azahar" again' % a['label']]
-        if os.path.exists(os.path.join(out, self.slot_var.get())):
-            return ['slot %s is already taken in that save folder: choose an empty one' % self.slot_var.get()]
+        self.old_refresh()
+        t = self.out_taken()
+        if t:
+            path, free = t
+            if self.old_var.get() == 'slot':
+                if self.old_slot.get() not in free:
+                    return ['choose where the hunter now in %s goes' % self.slot_var.get()]
+            else:
+                d = self.old_dir.get()
+                if not d:
+                    return ['choose the folder for the hunter now in %s' % self.slot_var.get()]
+                if not os.path.isdir(d):
+                    return ['the folder for the hunter now in %s no longer exists' % self.slot_var.get()]
+                if os.path.normcase(os.path.realpath(d)) == os.path.normcase(os.path.realpath(out)):
+                    return ['the hunter now in %s needs a folder other than the save folder' % self.slot_var.get()]
         return []
 
-    def choose_one(self, title, text, options):
-        """Small modal list; returns the index chosen, or None."""
+    def choose_one(self, title, text, options, many=False):
+        """Small modal list; returns the index chosen, or None (many: tick boxes, returns the list of indexes)."""
         C = self.C
         dlg = tk.Toplevel(self)
         dlg.title(title)
@@ -1031,13 +1188,22 @@ class App(tk.Tk):
         fr.pack(fill='both', expand=True)
         ttk.Label(fr, text=text, wraplength=self.px(640), justify='left').pack(anchor='w', pady=(0, 10))
         var = tk.IntVar(value=0)
+        ticks = [tk.BooleanVar(value=False) for _ in options]
         for i, o in enumerate(options):
-            ttk.Radiobutton(fr, text=o, value=i, variable=var).pack(anchor='w', pady=2)
+            head, _, detail = o.partition('\n')      # a long second line (a folder) is wrapped under the choice
+            if many:
+                ttk.Checkbutton(fr, text=head, variable=ticks[i]).pack(anchor='w', pady=(4, 0))
+            else:
+                ttk.Radiobutton(fr, text=head, value=i, variable=var).pack(anchor='w', pady=(4, 0))
+            if detail:
+                ttk.Label(fr, text=detail, style='Muted.TLabel', wraplength=self.px(600),
+                          justify='left').pack(anchor='w', padx=(self.px(24), 0))
         res = {}
         bar = ttk.Frame(fr)
         bar.pack(fill='x', pady=(14, 0))
-        ttk.Button(bar, text='Use this folder', style='Accent.TButton',
-                   command=lambda: (res.update(i=var.get()), dlg.destroy())).pack(side='right')
+        ttk.Button(bar, text='Add' if many else 'Use this folder', style='Accent.TButton',
+                   command=lambda: (res.update(i=[k for k, t in enumerate(ticks) if t.get()] if many else var.get()),
+                                    dlg.destroy())).pack(side='right')
         ttk.Button(bar, text='Cancel', command=dlg.destroy).pack(side='right', padx=8)
         dlg.bind('<Escape>', lambda e: dlg.destroy())
         dlg.wait_visibility()
@@ -1100,15 +1266,21 @@ class App(tk.Tk):
         self.out_msg.configure(
             text=('%s save folder (%s). The hunter file goes straight in here, as %s. Close the game in the '
                   'emulator before converting.' % (f['label'], f['emulator'], self.slot_var.get())) if free else
-            ('%s save folder (%s): all three slots are taken. Free one in the game, or choose another folder.'
-             % (f['label'], f['emulator'])), style='CardMuted.TLabel' if free else 'Bad.TLabel')
+            ('%s save folder (%s): all three slots are taken. Choose the slot for the new hunter: the one there is '
+             'moved out to a folder you choose. Close the game in the emulator before converting.'
+             % (f['label'], f['emulator'])), style='CardMuted.TLabel')
         self.revalidate()
 
     @staticmethod
     def install(job, data):
-        """Writes the hunter file straight into the save folder found: only into an empty slot."""
+        """Writes the hunter file straight into the save folder found: only into an empty slot. A hunter already in
+        that slot is first moved (never overwritten) where job['relocate'] says. Returns (folder, report line or
+        None)."""
         folder = job['out']
         path = os.path.join(folder, job['u3slot'])
+        moved = None
+        if os.path.exists(path):
+            moved = relocate_hunter(path, job.get('relocate'), job['target'])
         with open(path, 'xb') as f:                  # 'x': fails if the slot is taken, never overwrites
             try:
                 f.write(data)
@@ -1116,7 +1288,7 @@ class App(tk.Tk):
                 f.close()
                 os.remove(path)
                 raise
-        return folder
+        return folder, moved
 
     # ------------------------------------------------------------------ screen 3: conversion
     def start(self):
@@ -1124,7 +1296,8 @@ class App(tk.Tk):
         self.settings.update(slot=self.slot_var.get())
         self.save_settings()
         job = dict(tri=self.tri['path'], slot=self.tri['slot'], name=self.name_var.get().strip(), mode=self.mode,
-                   out=self.out_var.get(), u3slot=self.slot_var.get(), target=target, install=bool(self.out_auto))
+                   out=self.out_var.get(), u3slot=self.slot_var.get(), target=target, install=bool(self.out_auto),
+                   relocate=self.out_relocate())
         self.show_progress()
         threading.Thread(target=self.worker, args=(job,), daemon=True).start()
         self.after(100, self.poll)
@@ -1141,7 +1314,9 @@ class App(tk.Tk):
             r = rep.as_dict()
             if job['install']:
                 r['info'] = [x for x in r.get('info', []) if not x.startswith('Put the file in')]
-                folder = self.install(job, data)
+                folder, moved = self.install(job, data)
+                if moved:
+                    r['info'] = [moved] + r['info']
                 self.q.put(('done', dict(report=r, name=name, folder=folder, path=os.path.join(folder, job['u3slot']),
                                          installed=True)))
                 return
